@@ -10,13 +10,13 @@ If this file and `planning/team-plan.md` disagree, update both.
 
 | ID | Role | Person | Core responsibility | Primary review duty |
 | --- | --- | --- | --- | --- |
-| R1 | Mathematical/numerical core and Lean verification | A | RPCA formulation, IALM, SVT, soft thresholding, weighted-RPCA caveats, reference checks, unit tests; Lean 4 specification, proofs, and trust audit | Numerical correctness of RPCA/SVD changes; Lean theorem statements and trust boundary |
-| R2 | Audio front-end and evaluation | O | STFT/ISTFT, masks, mixtures, dataset manifests, split hygiene, metrics, listening checks | Audio I/O, dataset, metric, and listening claims |
-| R3 | Randomized SVD and performance | L | Truncated/randomized/adaptive SVD, rank selection, conditioning, profiling, benchmark fairness | Performance, memory, reproducibility of SVD runs |
-| R4 | Integration and reporting | K | Pipeline/CLI/config, experiment registry, report, slides, Kanban/Gantt sync, delivery checks | Integration, reproducibility, report/slide consistency |
+| R1 | Weighted RPCA, stability, and Lean verification | A | weighted objective and caveats, convergence diagnostics, conditioning/stability study, parameter ablations, Lean 4 specification, proofs, and trust audit | Weighted-RPCA and Lean changes; numerical semantics proposed by R2 |
+| R2 | Classical RPCA and SVD backends | O | IALM with full SVD/SVT, partial/truncated SVD, randomized SVD, power iterations, adaptive rank, residual checks, full-SVD fallback | Classical RPCA/SVD correctness, rank behavior, approximation diagnostics |
+| R3 | Audio front-end and evaluation | L | STFT/ISTFT, masks, mixtures, dataset manifests, split hygiene, metrics, gammatone/harmonic/VAD extensions, listening checks | Audio I/O, dataset, metric, mask, and listening claims |
+| R4 | Integration, benchmarking, and reporting | K | pipeline/CLI/config, controlled benchmark matrix, experiment registry, report, slides, Kanban/Gantt sync, delivery checks | Integration, benchmark fairness, reproducibility, report/slide consistency |
 
-R1 and R3 must review each other's numerical changes at least once per
-milestone. R2 and R4 pair on result tables so that numbers in the report and
+R1 and R2 must review each other's numerical changes at least once per
+milestone. R3 and R4 pair on result tables so that numbers in the report and
 slides come from the same generated artifact. Lean verification is a
 first-class track, not a side quest: protect time for it in the plan and treat
 its milestones like code milestones.
@@ -33,9 +33,9 @@ and does not claim that IEEE floating-point code is correct.
 | Track responsibility | Primary | Required reviewer |
 | --- | --- | --- |
 | Lean project, toolchain, Mathlib pin (if used), build health | R1 | R4 for CI/reporting |
-| Definitions and theorem statements for RPCA/SVT/soft threshold/masks | R1 | R3 for linear-algebra semantics; R2 for mask/audio model |
-| Proofs and axiom/`sorry` audit | R1 | R3 (or R4 if R3 is unavailable) |
-| Model-to-code mapping and trust boundary statement | R1 | R3 plus R4 |
+| Definitions and theorem statements for RPCA/SVT/soft threshold/masks | R1 | R2 for RPCA/SVD semantics; R3 for mask/audio model |
+| Proofs and axiom/`sorry` audit | R1 | R2 (or R4 if R2 is unavailable) |
+| Model-to-code mapping and trust boundary statement | R1 | R2 plus R4 |
 | Reporting Lean results in report/slides | R4 | R1 |
 
 Track rules:
@@ -70,23 +70,27 @@ and review, not the only person allowed to edit it.
 
 | Path / area | Accountable | Required cross-review |
 | --- | --- | --- |
-| `src/voice_separation/`, `tests/` | R1 | R3 for SVD/linear-algebra changes; R2 for output contract |
-| `proofs/`, `scripts/check_lean.sh`, `docs/lean-verification.md` | R1 | R3 for numerical semantics; R4 for CI/reporting |
-| `src/voice_separation/` audio/eval modules, `data/manifests/` | R2 | R1 for mask math; R4 for reporting contract |
-| SVD/benchmark modules under `src/voice_separation/`, `benchmarks/` | R3 | R1 for rank/accuracy claims; R4 for benchmark tables |
-| `src/voice_separation/` pipeline/CLI, `configs/`, `experiments/` | R4 | R1/R3 for numerical semantics; R2 for evaluation semantics |
+| Weighted-RPCA, stability, and ablation modules under `src/voice_separation/`, `tests/` | R1 | R2 for classical RPCA/SVD interfaces; R3 for mask/audio contracts |
+| Classical RPCA and full/partial/randomized/adaptive SVD modules under `src/voice_separation/`, `tests/` | R2 | R1 for weighted-RPCA/Lean semantics; R3 for audio interfaces |
+| `proofs/`, `scripts/check_lean.sh`, `docs/lean-verification.md` | R1 | R2 for numerical semantics; R3 for mask/audio semantics; R4 for CI/reporting |
+| `src/voice_separation/` audio/eval modules, `data/manifests/` | R3 | R2 for numerical interfaces; R1 for mask math; R4 for reporting contract |
+| `benchmarks/`, controlled benchmark orchestration | R4 | R1 for stability; R2 for SVD backends; R3 for evaluation protocol |
+| `src/voice_separation/` pipeline/CLI, `configs/`, `experiments/` | R4 | R1/R2 for numerical semantics; R3 for evaluation semantics |
 | `report/`, `slides/`, `docs/`, `planning/` | R4 | R1/R2/R3 for their sections before submission |
-| `.agents/` | R4 | R1 for numerical instructions; R2/R3 for their workflows |
+| `.agents/` | R4 | R1/R2/R3 for their workflows |
 
 Rules:
 
-- A change that alters a numerical definition needs R1 sign-off.
-- A change that alters a dataset split, metric implementation, or reported
-  score needs R2 sign-off.
-- A change that alters rank selection, stopping, or benchmarking methodology
-  needs R3 sign-off.
+- A change that alters the weighted objective, stability diagnostics, or Lean
+  model needs R1 sign-off.
+- A change that alters classical RPCA, SVT, an SVD backend, rank selection, or
+  stopping needs R2 sign-off.
+- A change that alters a dataset split, audio representation, mask, metric
+  implementation, or reported score needs R3 sign-off.
+- A change that alters benchmark methodology, aggregation, or cross-method
+  comparison needs R4 sign-off.
 - A Lean theorem, definition, axiom, or trust-boundary change needs R1
-  sign-off plus R3 (numerical semantics) or R2 (mask/audio semantics). Any
+  sign-off plus R2 (numerical semantics) or R3 (mask/audio semantics). Any
   `sorry`/custom-axiom exception also needs R4.
 - A change that alters a reported table, figure, or reproducibility command
   needs R4 sign-off.
@@ -170,14 +174,17 @@ Deadline: <date>
   command has been executed at least once. "It should work" is not a handoff.
 - Reviewer responds within one working day with either approval, blocking
   comments, or a request to split the PR.
-- Numerical handoff (R1 <-> R3): include the matrix shapes, rank/threshold,
-  residual or accuracy metric, and the reference used.
-- Lean handoff (R1 -> R3/R2/R4): include theorem names, exact assumptions,
+- Numerical handoff (R1 <-> R2): include the matrix shapes, objective,
+  rank/threshold, residual or accuracy metric, and the reference used.
+- Lean handoff (R1 -> R2/R3/R4): include theorem names, exact assumptions,
   the model-to-code mapping, the `lake build` command, `#print axioms`
   output, and any `[verify]` trust-boundary item. Reviewers check the theorem
   statement, not only that it compiles.
-- Audio/evaluation handoff (R2 -> R4): include the dataset version, split
-  manifest, metric configuration, aggregate statistic, and per-track artifact.
+- Audio/evaluation handoff (R3 -> R4): include the dataset version, split
+  manifest, representation/mask settings, metric configuration, aggregate
+  statistic, and per-track artifact.
+- SVD/backend handoff (R2 -> R1/R4): include backend parameters, effective
+  rank, approximation residual, fallback behavior, and benchmark environment.
 - Integration handoff (R4 -> everyone): include the report table/figure path,
   the generating script, and the exact command that regenerates it.
 - If ownership changes mid-task, update the table and transfer the open PR to

@@ -125,11 +125,11 @@ Use the handoff template in `.agents/team.md`. Role-specific minimums:
 
 | From -> To | Must include |
 | --- | --- |
-| R1 -> R2/R4 | algorithm/config record, output contract, tests, `[verify]` list |
-| R1 -> R3/R4 | Lean theorem inventory, assumptions, `#print axioms`, trust boundary |
-| R2 -> R4 | dataset/split manifest, metric settings, per-track raw results |
-| R3 -> R1/R4 | SVD backend/rank/tolerance, residual/accuracy, benchmark environment |
-| R4 -> all | report/slide paths, generating scripts, exact reproduction command |
+| R1 -> R2/R4 | weighted-RPCA/stability algorithm, config, output contract, tests, `[verify]` list |
+| R1 -> R2/R3/R4 | Lean theorem inventory, assumptions, `#print axioms`, trust boundary |
+| R2 -> R1/R4 | classical RPCA/SVD backend, rank/tolerance, residual/accuracy, fallback behavior |
+| R3 -> R4 | dataset/split manifest, audio/mask settings, metrics, per-track raw results |
+| R4 -> all | report/slide paths, benchmark configuration, generating scripts, exact reproduction command |
 
 Rules:
 

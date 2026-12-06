@@ -11,21 +11,21 @@
 
 | ID | Task | Owner | Milestone | Weeks | Depends on | Acceptance |
 |---|---|---|---|---:|---|---|
-| DATA-01 | Select datasets and create split manifest | O | M1 | 1–2 | SCOPE-01 | Dataset licenses, splits, checksums, and subset are documented |
-| AUDIO-01 | Implement STFT/ISTFT and mixture invariants | O | M1 | 2–3 | DATA-01 | Round-trip and x=v+a tests pass on fixtures |
-| EVAL-01 | Implement evaluation harness and metrics | O | M1 | 3–4 | AUDIO-01 | Metrics reproduce on deterministic synthetic fixtures |
-| RPCA-01 | Implement classical IALM with full SVT | A | M2 | 3–4 | AUDIO-01 | Primal/dual residuals and convergence are tested |
-| RPCA-02 | Validate baseline on synthetic low-rank plus sparse data | A | M2 | 4–5 | RPCA-01 | Recovery and failure cases are documented |
-| MASK-01 | Implement complementary soft masks and reconstruction | O | M2 | 4–5 | RPCA-01 | Mixture consistency and mask edge cases are tested |
+| DATA-01 | Select datasets and create split manifest | L | M1 | 1–2 | SCOPE-01 | Dataset licenses, splits, checksums, and subset are documented |
+| AUDIO-01 | Implement STFT/ISTFT and mixture invariants | L | M1 | 2–3 | DATA-01 | Round-trip and x=v+a tests pass on fixtures |
+| EVAL-01 | Implement evaluation harness and metrics | L | M1 | 3–4 | AUDIO-01 | Metrics reproduce on deterministic synthetic fixtures |
+| RPCA-01 | Implement classical IALM with full SVD and SVT | O | M2 | 3–4 | AUDIO-01 | Primal/dual residuals and convergence are tested |
+| RPCA-02 | Validate classical full-SVD RPCA on synthetic data | O | M2 | 4–5 | RPCA-01 | Recovery and failure cases are documented |
+| MASK-01 | Implement complementary soft masks and reconstruction | L | M2 | 4–5 | RPCA-01 | Mixture consistency and mask edge cases are tested |
 | WRPCA-01 | Implement weighted singular-value penalty | A | M3 | 5–6 | RPCA-02 | Weights, nonconvex caveat, and convergence are documented |
-| GAM-01 | Prototype gammatone front-end and compare with STFT | O | M3 | 7–7 | WRPCA-01 | Front-end comparison is controlled and reproducible |
-| HARM-01 | Prototype harmonic and VAD mask extensions | O | M3 | 8–8 | WRPCA-01 | Ablations isolate each extension and failure modes are logged |
-| SVD-01 | Implement partial/truncated SVD backend | L | M4 | 5–6 | RPCA-01 | Backend matches full SVT on test matrices |
-| RSVD-01 | Implement randomized SVD with oversampling | L | M4 | 6–7 | SVD-01 | Approximation error and runtime are measured |
-| RSVD-02 | Add power iterations and subspace residual checks | L | M4 | 7–8 | RSVD-01 | Residual trigger and fallback behavior are tested |
-| ADAPT-01 | Implement adaptive rank and full-SVD fallback | L | M4 | 8–9 | RSVD-02 | Rank decisions are logged and never silently truncate |
+| GAM-01 | Prototype gammatone front-end and compare with STFT | L | M3 | 7–7 | WRPCA-01 | Front-end comparison is controlled and reproducible |
+| HARM-01 | Prototype harmonic and VAD mask extensions | L | M3 | 8–8 | WRPCA-01 | Ablations isolate each extension and failure modes are logged |
+| SVD-01 | Implement partial/truncated SVD backend | O | M4 | 5–6 | RPCA-01 | Backend matches full SVT on test matrices |
+| RSVD-01 | Implement randomized SVD with oversampling | O | M4 | 6–7 | SVD-01 | Approximation error and runtime are measured |
+| RSVD-02 | Add power iterations and subspace residual checks | O | M4 | 7–8 | RSVD-01 | Residual trigger and fallback behavior are tested |
+| ADAPT-01 | Implement adaptive rank and full-SVD fallback | O | M4 | 8–9 | RSVD-02 | Rank decisions are logged and never silently truncate |
 | STAB-01 | Run conditioning and numerical-stability study | A | M5 | 9–9 | RPCA-02;ADAPT-01 | Residual, rank, tolerance, and conditioning results are reported |
-| BENCH-01 | Run controlled quality/runtime/memory benchmark matrix | L | M5 | 9–10 | EVAL-01;WRPCA-01;GAM-01;HARM-01;ADAPT-01;STAB-01 | Same preprocessing, masks, hardware, and stopping policy are enforced |
+| BENCH-01 | Run controlled quality/runtime/memory benchmark matrix | K | M5 | 9–10 | EVAL-01;WRPCA-01;GAM-01;HARM-01;ADAPT-01;STAB-01 | Same preprocessing, masks, hardware, and stopping policy are enforced |
 | TUNE-01 | Run predeclared parameter and ablation experiments | A | M5 | 10–10 | BENCH-01 | Search space and selected settings are documented without test leakage |
 | LEAN-01 | Define exact Lean model and theorem inventory | A | M3 | 4–4 | SCOPE-01 | Definitions mirror implemented scalar/operator semantics and assumptions are explicit |
 | LEAN-02 | Prove scalar threshold and mask invariants | A | M3 | 5–6 | LEAN-01 | Theorems compile without sorry and are linked to implementation tests |

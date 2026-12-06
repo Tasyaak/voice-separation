@@ -16,8 +16,8 @@ gantt
     AUDIO-01 Implement STFT/ISTFT and mixture invariants :backlog, 2, 2w
     EVAL-01 Implement evaluation harness and metrics :backlog, 3, 2w
     section M2
-    RPCA-01 Implement classical IALM with full SVT :backlog, 3, 2w
-    RPCA-02 Validate baseline on synthetic low-rank plus sparse data :backlog, 4, 2w
+    RPCA-01 Implement classical IALM with full SVD and SVT :backlog, 3, 2w
+    RPCA-02 Validate classical full-SVD RPCA on synthetic data :backlog, 4, 2w
     MASK-01 Implement complementary soft masks and reconstruction :backlog, 4, 2w
     section M3
     WRPCA-01 Implement weighted singular-value penalty :backlog, 5, 2w

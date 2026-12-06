@@ -7,13 +7,14 @@ The initials come from the existing repository README. Reassign owners by editin
 
 | Person | Primary role | Owns | Must review |
 |---|---|---|---|
-| A | Mathematical core and formal verification | RPCA/IALM, weighted objective, convergence diagnostics, Lean 4 exact-arithmetic proofs and proof audit | Numerical changes by L; proof statements by K |
-| O | Audio front-end and evaluation | STFT/ISTFT, masks, datasets, metrics, listening checks | Audio-facing changes by A |
-| L | SVD acceleration and performance | full/partial/randomized/adaptive SVD, benchmarks, stability | Performance claims by A |
-| K | Integration, reproducibility, delivery | pipeline, experiment manifests, report, slides, planning, CI coordination | Every milestone release; Lean claims against proof status |
+| A | Weighted RPCA, stability, and formal verification | weighted objective, convergence diagnostics, conditioning/stability study, parameter ablations, Lean 4 proofs and proof audit | Classical RPCA/SVD changes by O; proof statements by K |
+| O | Classical RPCA and SVD backends | IALM with full SVD/SVT, partial/truncated SVD, randomized SVD, power iterations, adaptive rank, full-SVD fallback | Weighted-RPCA and Lean semantics by A; audio contracts by L |
+| L | Audio front-end and evaluation | datasets, STFT/ISTFT, masks, metrics, gammatone front end, harmonic/VAD masks, listening checks | Numerical interfaces by O; result reporting by K |
+| K | Integration, benchmarking, reproducibility, delivery | pipeline, controlled benchmark matrix, experiment manifests, report, slides, planning, CI coordination | Every milestone release; inputs from A, O, and L |
 
-Roles are not silos. Each person should review one other person's pull request
-before merge, and K should not become the only person who understands integration.
+Roles are not silos. A and O review each other's numerical changes, L reviews
+audio/evaluation contracts, and K coordinates cross-cutting benchmarks and
+integration. K should not become the only person who understands integration.
 
 ## Working agreement
 
