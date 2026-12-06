@@ -17,13 +17,26 @@ TEXT_SUFFIXES = {
     ".csv",
     ".lean",
     ".md",
+    ".nix",
     ".py",
     ".sh",
     ".toml",
     ".txt",
     ".typ",
 }
-EXCLUDED_DIRECTORIES = {".git", ".lake", ".mypy_cache", ".pytest_cache", ".ruff_cache"}
+EXCLUDED_DIRECTORIES = {
+    ".direnv",
+    ".git",
+    ".lake",
+    ".mypy_cache",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".venv",
+    "__pycache__",
+    "node_modules",
+    "result",
+    "venv",
+}
 CYRILLIC_RANGES = ((0x0401, 0x0401), (0x0410, 0x044F), (0x0451, 0x0451))
 
 

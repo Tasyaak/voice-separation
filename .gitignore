@@ -10,10 +10,13 @@ venv/
 htmlcov/
 *.egg-info/
 
-# Editors / OS
+# Editors / OS / Nix
 .DS_Store
 .idea/
 .vscode/
+.direnv/
+result
+result-*
 
 # Local data and experiment products
 /data/
