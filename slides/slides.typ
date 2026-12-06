@@ -31,7 +31,7 @@
   project-long: "Singing Voice Separation via Robust PCA",
   course: "Numerical Linear Algebra",
   affiliation: "Skoltech",
-  author: "TODO: команда",
+  author: "TODO: team",
   date: "2026",
 )
 
@@ -44,214 +44,215 @@
 // ===========================================================================
 // 1 — title
 #title-slide(
-  title: [Разделение вокала и аккомпанемента],
+  title: [Vocal and Accompaniment Separation],
   subtitle: [Singing Voice Separation via Robust Principal Component Analysis],
 )
 
 // ===========================================================================
 // 2 — motivation
-#slide(title: [Зачем разделять вокал и музыку])[
-  - Вход: одна моно-запись — смесь вокала и инструментального аккомпанемента
-  - Выход: оценка вокальной дорожки (и, при желании, аккомпанемента)
-  - Применения: караоке, ремиксы, транскрипция, анализ исполнения
-  - Классические методы разделения источников требуют нескольких каналов
-    или обученной модели
+#slide(title: [Why Separate Vocals and Music])[
+  - Input: a single mono recording — a mixture of vocals and instrumental accompaniment
+  - Output: an estimate of the vocal track (and, optionally, the accompaniment)
+  - Applications: karaoke, remixes, transcription, performance analysis
+  - Classical source separation methods require multiple channels
+    or a trained model
   #v(10pt)
-  #keybox(title: [Ключевая идея RPCA])[
-    В спектрограмме аккомпанемент повторяется и хорошо описывается
-    низкоранговой матрицей, а вокал — разреженной.
+  #keybox(title: [Key Idea of RPCA])[
+    In the spectrogram, the accompaniment repeats and is well described by a
+    low-rank matrix, while the vocals are sparse.
   ]
   #v(8pt)
-  #gloss[Нужен метод без обучения, с интерпретируемой линейно-алгебраической моделью]
+  #gloss[We need a training-free method with an interpretable linear-algebraic model]
 ]
 
 // ===========================================================================
 // 3 — problem formulation
-#slide(title: [Формулировка задачи])[
-  Пусть $V in RR^(m times n)$ — магнитудная спектрограмма смеси
-  (частоты $times$ время). Ищем разложение
+#slide(title: [Problem Formulation])[
+  Let $V in RR^(m times n)$ be the magnitude spectrogram of the mixture
+  (frequency $times$ time). We seek the decomposition
   #v(4pt)
   #eq[$ V = L + S, $]
-  #gloss[$L$ — низкоранговая матрица аккомпанемента; $S$ — разреженная матрица вокала]
+  #gloss[$L$ — low-rank accompaniment matrix; $S$ — sparse vocal matrix]
   #v(10pt)
   #eq[$ min_(L,S) norm(L)_* + lambda norm(S)_1 quad "s.t." quad V = L + S $]
-  #gloss[$norm(dot)_*$ — ядерная норма (сумма сингулярных чисел); $norm(dot)_1$ — сумма модулей]
+  #gloss[$norm(dot)_*$ — nuclear norm (sum of singular values); $norm(dot)_1$ — sum of absolute values]
   #v(8pt)
-  - Типичный выбор: $lambda = 1 \/ sqrt(max(m, n))$
-  - После разложения: маска по $S$, обратное STFT, оценка сигнала
-  - #note[TODO: зафиксировать параметры STFT (окно, hop, $n_("fft")$)]
+  - Typical choice: $lambda = 1 \/ sqrt(max(m, n))$
+  - After decomposition: a mask from $S$, inverse STFT, signal estimate
+  - #note[TODO: fix the STFT parameters (window, hop, $n_("fft")$)]
 ]
 
 // ===========================================================================
 // 4 — RPCA / IALM
-#slide(title: [RPCA и алгоритм IALM])[
-  Задача RPCA выпукла, но содержит негладкие нормы. Решаем через
+#slide(title: [RPCA and the IALM Algorithm])[
+  The RPCA problem is convex but contains nonsmooth norms. We solve it via the
   augmented Lagrangian:
   #v(2pt)
   #eq[$
     cal(L)_mu (L,S,Y) = norm(L)_* + lambda norm(S)_1 + <Y, V - L - S> + frac(mu, 2) norm(V - L - S)_F^2
   $]
   #v(4pt)
-  IALM: чередуем два проксимальных шага и обновляем множитель
+  IALM: alternate two proximal steps and update the multiplier
   #v(2pt)
   #eq[$ L_(k+1) = cal(S)_(1\/mu_k)(V - S_k + Y_k\/mu_k) $]
   #eq[$ S_(k+1) = cal(T)_(lambda\/mu_k)(V - L_(k+1) + Y_k\/mu_k) $]
   #eq[$ Y_(k+1) = Y_k + mu_k (V - L_(k+1) - S_(k+1)) $]
   #v(4pt)
-  #gloss[$cal(S)_tau$ — сингулярное сжатие (SVT), $cal(T)_tau$ — soft-thresholding]
+  #gloss[$cal(S)_tau$ — singular value shrinkage (SVT), $cal(T)_tau$ — soft-thresholding]
 ]
 
 // ===========================================================================
 // 5 — weighted RPCA
 #slide(title: [Weighted RPCA: Li et al. (2023)])[
-  Обычный RPCA путает вокал с громкими ударными и реверберацией.
-  Li et al. добавляют веса из слуховой модели и детектора вокала:
+  Plain RPCA confuses vocals with loud drums and reverberation.
+  Li et al. add weights from an auditory model and a vocal detector:
   #v(4pt)
   #eq[$
     min_(L,S) norm(L)_* + lambda norm(W dot S)_1 quad "s.t." quad V = L + S
   $]
-  #gloss[$W$ — матрица весов; $dot$ — поэлементное произведение]
+  #gloss[$W$ — weight matrix; $dot$ — elementwise product]
   #v(8pt)
-  - Веса строятся по gammatone-фильтрбанку (cochleagram) и vocal activity
+  - Weights are built from a gammatone filterbank (cochleagram) and vocal activity
     detection (VAD)
-  - В областях вероятного вокала вес меняется так, чтобы не штрафовать
-    полезную разреженную структуру
-  - Дополнительно: coalescent masking на gammatone-представлении
-  - #note[TODO: воспроизвести точную формулу весов и порядок масок по статье]
+  - In regions of likely vocals, the weight is adjusted so as not to penalize
+    useful sparse structure
+  - Additionally: coalescent masking on the gammatone representation
+  - #note[TODO: reproduce the exact weight formula and mask order from the paper]
 ]
 
 // ===========================================================================
 // 6 — randomized SVD
-#slide(title: [Randomized SVD для ускорения])[
-  На каждой итерации IALM нужен SVD матрицы $m times n$ для SVT.
-  Полный SVD стоит $O(m n min(m, n))$ — дорого для длинных треков.
+#slide(title: [Randomized SVD for Speedup])[
+  Each IALM iteration needs an SVD of the $m times n$ matrix for SVT.
+  A full SVD costs $O(m n min(m, n))$ — expensive for long tracks.
   #v(6pt)
-  Идея randomized range finder:
+  The randomized range finder idea:
   #v(2pt)
   #eq[$ Omega in RR^(n times (k+p)), quad Y = (V V^T)^q V Omega $]
   #eq[$ Q = op("qr")(Y), quad B = Q^T V, quad B = U_B Sigma_B V_B^T $]
-  #gloss[Приближённый SVD: $L approx Q U_B Sigma_B V_B^T$; берём только $k$ главных компонент]
+  #gloss[Approximate SVD: $L approx Q U_B Sigma_B V_B^T$; keep only the $k$ leading components]
   #v(6pt)
-  - Сложность $O(m n k)$ вместо полного SVD; память $O((m+n)k)$
-  - $p$ — oversampling, $q$ — число power iterations
-  - #note[TODO: сравнить точность и время с полным SVD на реальных спектрограммах]
+  - Complexity $O(m n k)$ instead of a full SVD; memory $O((m+n)k)$
+  - $p$ — oversampling, $q$ — number of power iterations
+  - #note[TODO: compare accuracy and runtime against a full SVD on real spectrograms]
 ]
 
 // ===========================================================================
 // 7 — Lean 4 verification (small exact-arithmetic kernel + roadmap)
-#slide(title: [Верификация в Lean 4])[
+#slide(title: [Verification in Lean 4])[
   #grid(
     columns: (1fr, 1fr),
     column-gutter: 36pt,
     [
-      *Уже доказано в `proofs/`*
-      - $cal(S)_0(x)=x$ для целочисленной модели
-      - Невязка равна нулю $arrow.l.r.double m=l+s$
-      - Дополнительные веса и маски сохраняют смесь
+      *Already proved in `proofs/`*
+      - $cal(S)_0(x)=x$ for the integer model
+      - Residual is zero $arrow.l.r.double m=l+s$
+      - Additional weights and masks preserve the mixture
     ],
     [
-      *Границы применимости*
-      - Это точные скалярные утверждения, не полный RPCA/SVD
-      - Lean не доказывает поведение `f32`/`f64`
-      - Матричные, SVT и сходимость — roadmap
+      *Scope and Limits*
+      - These are exact scalar statements, not full RPCA/SVD
+      - Lean does not prove `f32`/`f64` behavior
+      - Matrix-level results, SVT, and convergence are roadmap
     ],
   )
   #v(10pt)
-  - Локальный аудит: `make lean` → `lake build` + `#print axioms`
-  - В исходниках запрещены `sorry` и объявленные проектом `axiom`
-  - #note[TODO: подключить аудит к CI; сейчас работает локально]
+  - Local audit: `make lean` → `lake build` + `#print axioms`
+  - `sorry` and project-declared `axiom` are forbidden in the sources
+  - #note[TODO: wire the audit into CI; it currently runs locally]
 ]
 
 // ===========================================================================
 // 8 — experiment design
-#slide(title: [План эксперимента])[
+#slide(title: [Experiment Plan])[
   #grid(
     columns: (1fr, 1fr),
     column-gutter: 36pt,
     [
-      *Данные*
-      - Публичные наборы: ccMixter, DSD100
-      - #note[TODO: выбрать подмножество треков и split]
-      - Моно, единая частота дискретизации
-      - #note[TODO: указать sample rate]
+      *Data*
+      - Public datasets: ccMixter, DSD100
+      - #note[TODO: choose a subset of tracks and the split]
+      - Mono, uniform sampling rate
+      - #note[TODO: specify the sample rate]
     ],
     [
-      *Пайплайн*
-      - STFT $arrow.r$ магнитуда $arrow.r$ RPCA
-      - Маска $arrow.r$ обратный STFT
+      *Pipeline*
+      - STFT $arrow.r$ magnitude $arrow.r$ RPCA
+      - Mask $arrow.r$ inverse STFT
       - Baselines: RPCA, weighted RPCA
-      - #note[TODO: добавить oracle-маску / IRM для верхней границы]
+      - #note[TODO: add an oracle mask / IRM as an upper bound]
     ],
   )
   #v(10pt)
-  - Протокол: разбиение по трекам, без утечки между train/val/test
-  - Все методы получают одинаковые STFT-параметры и постобработку
-  - #note[TODO: зафиксировать бюджет итераций IALM и критерий остановки]
+  - Protocol: track-level split, no leakage between train/val/test
+  - All methods receive identical STFT parameters and postprocessing
+  - #note[TODO: fix the IALM iteration budget and stopping criterion]
 ]
 
 // ===========================================================================
 // 9 — metrics
-#slide(title: [Метрики качества])[
-  Оцениваем восстановленный сигнал $hat(s)$ относительно чистого $s$:
+#slide(title: [Quality Metrics])[
+  We evaluate the reconstructed signal $hat(s)$ against the clean $s$:
   #v(4pt)
   #eq[$ "SDR" = 10 log_10 frac(norm(s)^2, norm(s - hat(s))^2) $]
   #v(2pt)
-  #gloss[SDR — общая ошибка; SIR — интерференция; SAR — артефакты; SI-SDR — scale-invariant вариант]
+  #gloss[SDR — overall error; SIR — interference; SAR — artifacts; SI-SDR — scale-invariant variant]
   #v(8pt)
-  - BSS Eval: SDR, SIR, SAR (выше — лучше)
-  - SI-SDR удобен, когда громкость оценки произвольна
-  - Дополнительно: субъективная оценка или MUSHRA — при возможности
-  - #note[TODO: таблица результатов; сейчас чисел нет и они не выдумываются]
+  - BSS Eval: SDR, SIR, SAR (higher is better)
+  - SI-SDR is convenient when the estimate's loudness is arbitrary
+  - Additionally: subjective evaluation or MUSHRA, when possible
+  - #note[TODO: results table; there are no numbers yet and none are invented]
 ]
 
 // ===========================================================================
 // 10 — team plan
-#slide(title: [Команда и план работы])[
-  *Роли (A/O/L/K; имена уточнить)*
-  - A — RPCA/IALM, сходимость, Lean 4 и аудит доказательств
-  - O — STFT/маски, данные, метрики и аудио-проверка
-  - L — partial/randomized/adaptive SVD и производительность
-  - K — интеграция, воспроизводимость, отчёт, слайды и план
+#slide(title: [Team and Work Plan])[
+  *Roles (A/O/L/K; names to be confirmed)*
+  - A — RPCA/IALM, convergence, Lean 4, and proof audit
+  - O — STFT/masks, data, metrics, and listening checks
+  - L — partial/randomized/adaptive SVD and performance
+  - K — integration, reproducibility, report, slides, and plan
   #v(10pt)
-  *График (12 недель; детали в `planning/`)*
-  - Недели 1–4: данные, STFT, метрики, baseline RPCA
-  - Недели 5–8: weighted RPCA, SVD-ускорение, Lean-ядро
-  - Недели 9–10: устойчивость, benchmark и ablation
-  - Недели 11–12: воспроизведение, аудит, отчёт и защита
+  *Schedule (12 weeks; details in `planning/`)*
+  - Weeks 1–4: data, STFT, metrics, RPCA baseline
+  - Weeks 5–8: weighted RPCA, SVD speedup, Lean kernel
+  - Weeks 9–10: robustness, benchmark, and ablation
+  - Weeks 11–12: reproduction, audit, report, and defense
 ]
 
 // ===========================================================================
 // 11 — risks
-#slide(title: [Риски и способы снижения])[
-  - *Низкоранговое допущение нарушается* (ударные, реверберация)
-    $arrow.r$ веса, робастные нормы, предобработка
-  - *Выбор ранга и $lambda$* $arrow.r$ валидация на отложенных треках,
-    сетка параметров
-  - *Ошибка randomized SVD* $arrow.r$ oversampling, power iterations,
-    контроль по остатку
-  - *Несопоставимая оценка* $arrow.r$ единый preprocessing, BSS Eval + SI-SDR
-  - *Вычислительное время* $arrow.r$ randomized SVD, кэширование STFT, GPU
-  - #note[TODO: обновить после первых замеров]
+#slide(title: [Risks and Mitigations])[
+  - *The low-rank assumption breaks* (drums, reverberation)
+    $arrow.r$ weights, robust norms, preprocessing
+  - *Choosing the rank and $lambda$* $arrow.r$ validation on held-out tracks,
+    parameter grid
+  - *Randomized SVD error* $arrow.r$ oversampling, power iterations,
+    residual monitoring
+  - *Incomparable evaluation* $arrow.r$ unified preprocessing, BSS Eval + SI-SDR
+  - *Compute time* $arrow.r$ randomized SVD, STFT caching, GPU
+  - #note[TODO: update after the first measurements]
 ]
 
 // ===========================================================================
 // 12 — conclusion
-#slide(title: [Что планируем получить])[
-  #keybox(title: [Цель проекта])[
-    Рабочая реализация RPCA и weighted RPCA для single-channel singing voice
-    separation, ускоренная randomized SVD, с честным сравнением по SDR/SI-SDR.
+#slide(title: [Expected Outcome])[
+  #keybox(title: [Project Goal])[
+    A working implementation of RPCA and weighted RPCA for single-channel
+    singing voice separation, accelerated by randomized SVD, with an honest
+    comparison on SDR/SI-SDR.
   ]
   #v(12pt)
-  - Линейно-алгебраическая модель: низкоранговый аккомпанемент + разреженный вокал
-  - IALM даёт практический алгоритм; SVT — ключевой вычислительный шаг
-  - Weighted RPCA добавляет акустические веса; randomized SVD снижает стоимость
+  - Linear-algebraic model: low-rank accompaniment + sparse vocals
+  - IALM provides a practical algorithm; SVT is the key computational step
+  - Weighted RPCA adds acoustic weights; randomized SVD reduces the cost
   #v(10pt)
-  #note[TODO: вписать итоговые числа и выводы после экспериментов]
+  #note[TODO: fill in the final numbers and conclusions after the experiments]
 ]
 
 // ===========================================================================
 // 13 — references
-#slide(title: [Ссылки])[
+#slide(title: [References])[
   #set text(size: 19pt)
   #set par(leading: 0.62em)
   #enum(

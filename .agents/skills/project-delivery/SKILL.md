@@ -155,7 +155,8 @@ A task is done only when all applicable items hold:
    sorry/axiom audit); the trust statement is updated if the model/code
    boundary changed.
 9. No generated build artifacts, credentials, or unlicensed data are committed.
-10. A teammate can reproduce the result from the handoff without asking the
+10. Human-facing documents remain English; `make english` passes.
+11. A teammate can reproduce the result from the handoff without asking the
     author for missing steps.
 
 ## Drift checks before submission
@@ -166,6 +167,7 @@ A task is done only when all applicable items hold:
 - Every dataset and metric has a licence/definition note.
 - Report, slides, and abstract use the same method names and values.
 - Lean claims state exactly what is proved and what is not.
+- `make english` reports no Cyrillic prose in human-facing repository files.
 - Placeholders (`TBD`, `TODO`, `[verify]`) are intentional, visible, and
   assigned; none are silently shipped as final claims.
 

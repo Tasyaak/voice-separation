@@ -199,8 +199,8 @@ Typst reports `unknown font family: liberation sans`.
 Do not add `"Arial"` to the font stack unless Arial is actually installed on
 the machine; Typst will otherwise warn about an unknown family.
 
-Liberation Sans includes Cyrillic, so the Russian text in this deck renders
-without extra fonts.
+Liberation Sans includes Cyrillic coverage, so any Cyrillic text renders
+without extra fonts. The current deck is fully in English.
 
 ## Template assets vs. content assets
 
@@ -234,9 +234,11 @@ No old-project result figures or generated PDFs are included.
   `author`, `date`.
 - Search for `TODO` and `#note[...]` to find every unfinished item. Replace
   placeholders with measured values only after the experiments exist.
-- The Lean 4 slide is explicitly a plan. It does not claim that any theorem
-  has been formalized or proved. Update it only when proofs and CI actually
-  exist.
+- The Lean 4 slide is deliberately narrow. It states four exact scalar
+  theorems for an integer model that are already proved in `proofs/`, and it
+  marks matrix-level RPCA/SVD, SVT, and floating-point correctness as roadmap.
+  Do not claim more than that; update the slide only when proofs and CI
+  actually exist.
 - Keep body text near 24 pt, titles at 42 pt, and formulas readable from the
   back of a room. Prefer cutting words over shrinking fonts.
 - For long formulas, use the local `eq(...)` helper (31 pt) instead of

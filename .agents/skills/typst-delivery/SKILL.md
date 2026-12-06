@@ -211,6 +211,7 @@ Slides:
 ## Definition of done
 
 - Report and slides compile from a clean checkout with the pinned Typst version.
+- All report and slide prose is English; `make english` passes.
 - No unexplained warnings; all citations, labels, and image paths resolve.
 - Every figure/table is reproducible or has a documented manual source.
 - Report and slides are numerically consistent with the result artifacts.

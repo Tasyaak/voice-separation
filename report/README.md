@@ -1,20 +1,19 @@
 # Report — Typst starter
 
-**Разделение поющих голосов на основе робастного анализа главных компонент**
-(Singing Voice Separation via Robust Principal Component Analysis).
+**Singing Voice Separation via Robust Principal Component Analysis.**
 
 This directory is a reusable course-report starter built on the Typst port of
-the Skoltech thesis template (`skthesis.typ`). The report is written in Russian;
-the bundled CMU Serif fonts include Cyrillic. All experimental numbers and
-conclusions are intentionally absent and marked `TODO` or in red placeholder
-boxes.
+the Skoltech thesis template (`skthesis.typ`). The report is written in
+English; the bundled CMU Serif fonts also include Cyrillic coverage. All
+experimental numbers and conclusions are intentionally absent and marked `TODO`
+or in red placeholder boxes.
 
 ## Files
 
 | Path | Purpose |
 | --- | --- |
 | `main.typ` | Report source (edit this) |
-| `skthesis.typ` | Skoltech-style template, adapted to thread Russian cover labels, `lang`, `chapter-supplement`, and localized front-matter list titles |
+| `skthesis.typ` | Skoltech-style template, adapted to thread cover labels, `lang`, `chapter-supplement`, and localized front-matter list titles |
 | `references.bib` | Bibliography (source paper + foundational references) |
 | `fonts/` | Bundled CMU Serif TTFs (`cmun*.ttf`) and `LICENSE.txt` |
 | `images/sklogo-eps-converted-to.pdf` | Skoltech logo used on the title page |
@@ -164,7 +163,7 @@ git rm --cached main.pdf
 Do not ignore `images/*.pdf` or `fonts/*.ttf`; they are source assets needed for
 reproducible builds.
 
-## Missing fonts and Cyrillic
+## Missing fonts and character coverage
 
 The report sets `CMU Serif`, supplied by the four TTFs in `fonts/`.
 
@@ -190,9 +189,9 @@ Common fixes:
 - **macOS system-wide install:** copy `fonts/*.ttf` to `~/Library/Fonts/`.
 - **Windows system-wide install:** select the TTFs in Explorer, choose
   *Install*, or copy them to `%LOCALAPPDATA%\Microsoft\Windows\Fonts`.
-- **Cyrillic missing glyphs** — CMU Serif supports Cyrillic. If you replace the
-  font, choose a family with Cyrillic coverage and set it in `main.typ` or in
-  the `font:` argument passed to `thesis.with(...)`.
+- **Missing glyphs** — CMU Serif covers Latin and Cyrillic. If you replace the
+  font, choose a family with the required character coverage and set it in
+  `main.typ` or in the `font:` argument passed to `thesis.with(...)`.
 - **Wrong font in math** — Typst uses its own math font; changing the text font
   does not automatically change math glyphs. Keep the template defaults unless
   you have a specific reason to change them.
@@ -232,7 +231,7 @@ broad “verified” claim. Keep formal statements synchronized with `main.typ`.
 ## Typical edit workflow
 
 1. Replace the title-page placeholders in the `thesis.with(...)` block of
-   `main.typ` (`TODO: ФИО`, program, date, supervisor).
+   `main.typ` (`TODO: author name`, program, date, supervisor).
 2. Fill in the abstract and the introduction.
 3. Add real dataset, STFT, RPCA, and metric parameters in the experimental
    setup. Do not invent values.

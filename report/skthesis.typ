@@ -42,11 +42,10 @@
 ]
 
 #let default-copyright-notice-ru = [
-  Все права защищены.©\
-  Автор настоящим дает Сколковскому институту науки и технологий разрешение
-  на воспроизводство и свободное распространение бумажных и электронных
-  копий настоящей диссертации в целом или частично на любом ныне
-  существующем или созданном в будущем носителе.
+  All rights reserved.©\
+  The author hereby grants to Skoltech permission to reproduce and to
+  distribute publicly paper and electronic copies of this thesis document in
+  whole or in part in any medium now known or hereafter created.
 ]
 
 // ---------------------------------------------------------------------------
@@ -147,21 +146,21 @@
   pagebreak()
 }
 
-// Russian title page (LaTeX \rusmaketitle). Only override copyright-notice
+// Localized title page wrapper (LaTeX \rusmaketitle). Only override copyright-notice
 // or the label arguments when needed; they are consumed by this wrapper and
 // must not be passed twice.
 #let title-page-ru(
-  document-type: "МАГИСТЕРСКАЯ ДИССЕРТАЦИЯ",
+  document-type: "MASTER'S THESIS",
   copyright-notice: default-copyright-notice-ru,
   ..args,
 ) = title-page(
   document-type: document-type,
-  program-label: "Магистерская образовательная программа:",
-  student-label: "Студент:",
-  advisor-label: "Научный руководитель:",
-  co-advisor-label: "Со-руководитель:",
+  program-label: "Master's Educational Program:",
+  student-label: "Student:",
+  advisor-label: "Research Advisor:",
+  co-advisor-label: "Co-Advisor:",
   copyright-notice: copyright-notice,
-  lang: "ru",
+  lang: "en",
   ..args,
 )
 
@@ -204,16 +203,16 @@
   pagebreak()
 }
 
-// Russian abstract page (LaTeX \abstractpagerus). Label arguments are fixed
-// for RU; pass only title/author/submission-line/supervisors as named args.
+// Localized abstract page wrapper (LaTeX \abstractpagerus). Label arguments
+// are fixed; pass only title/author/submission-line/supervisors as named args.
 #let abstract-page-ru(body, ..args) = abstract-page(
-  heading-text: "Аннотация",
-  role-label: "Научный руководитель:",
-  co-role-label: "Со-руководитель:",
-  name-label: "Имя:",
-  degree-label: "Ученое звание, степень:",
-  title-label: "Должность:",
-  lang: "ru",
+  heading-text: "Abstract",
+  role-label: "Research Advisor:",
+  co-role-label: "Co-Advisor:",
+  name-label: "Name:",
+  degree-label: "Degree:",
+  title-label: "Title:",
+  lang: "en",
   ..args,
   body,
 )
@@ -468,7 +467,7 @@
   program-label: "Master's Educational Program:",
   student-label: "Student:",
   document-type: "MASTER'S THESIS",
-  document-type-ru: "МАГИСТЕРСКАЯ ДИССЕРТАЦИЯ",
+  document-type-ru: "MASTER'S THESIS",
   copyright-notice: default-copyright-notice,
   copyright-notice-ru: default-copyright-notice-ru,
   // --- layout ---
@@ -540,8 +539,8 @@
       date: thesis-date-ru,
       supervisors: supervisors-ru,
       co-supervisors: co-supervisors-ru,
-      city-year: if degree-year != none { "Москва " + degree-year } else {
-        "Москва"
+      city-year: if degree-year != none { "Moscow " + degree-year } else {
+        "Moscow"
       },
       copyright-notice: copyright-notice-ru,
     )
@@ -560,7 +559,7 @@
     abstract-page-ru(
       title: title-ru,
       author: author-ru,
-      submission-line: [Представлено в Сколковский институт науки и технологий \ #thesis-date-ru],
+      submission-line: [Submitted to the Skolkovo Institute of Science and Technology \ #thesis-date-ru],
       supervisors: supervisors-ru,
       co-supervisors: co-supervisors-ru,
       abstract-ru,

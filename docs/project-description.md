@@ -4,7 +4,7 @@
 
 **Team.** Four MSc students (A, O, L, K). A owns the Lean 4 verification track; the remaining empirical work is shared. This document is a research plan, not a report of completed results.
 
-**Language note.** The main text is the working English description; the full Russian source brief, with grammar and formatting corrected, is preserved in Appendix A.
+**Language note.** This document is written in English. An earlier source brief, with grammar and formatting corrected, is preserved as an English translation in Appendix A; its technical content is unchanged.
 
 **Status of claims.** The baseline, the source-paper method, and the proposed extensions are kept separate below. A statement is marked as reported only when it is attributable to the source paper. All numerical comparisons in this repository are hypotheses until measured. The source paper's reported dataset-level improvements are not reproduced or independently verified here.
 
@@ -246,44 +246,44 @@ No quality or speedup claim should be made until the corresponding experiment ha
 
 ---
 
-## Appendix A. Russian source brief (edited)
+## Appendix A. Source brief (English translation)
 
-Ниже сохранено полное исходное описание проекта на русском языке с исправленной грамматикой и форматированием. Техническое содержание не изменено; английская версия выше является рабочей.
+The full original project description is preserved below as an English translation, with corrected grammar and formatting. The technical content is unchanged; the version above is the working description.
 
-### A.1. Задача и её актуальность
+### A.1. Task and its relevance
 
-Singing Voice Separation (SVS) — восстановление вокала `v[n]` и инструментального сопровождения `a[n]` по одной аудиозаписи:
+Singing Voice Separation (SVS) is the recovery of the vocal `v[n]` and the instrumental accompaniment `a[n]` from a single audio recording:
 
 $$
 x[n] = v[n] + a[n].
 $$
 
-Задача полезна для создания караоке, ремиксов, восстановления аудиозаписей, распознавания текстов песен и анализа вокальных мелодий. В одноканальном случае она недоопределена: одной наблюдаемой смеси соответствует бесконечно много пар источников. Обычный полосовой фильтр не решает проблему, поскольку частотные диапазоны голоса и инструментов перекрываются. Поэтому необходимо использовать дополнительные предположения об их структуре.
+The task is useful for creating karaoke, remixes, audio restoration, lyric recognition, and the analysis of vocal melodies. In the single-channel case it is underdetermined: one observed mixture corresponds to infinitely many source pairs. A conventional band-pass filter does not solve the problem because the frequency ranges of the voice and the instruments overlap. Additional assumptions about their structure are therefore necessary.
 
-Цель проекта — выяснить, насколько низкоранговое и разреженное матричное разложение подходит для разделения музыки, и можно ли ускорить его с помощью частичного и рандомизированного SVD без существенной потери качества.
+The goal of the project is to determine how well a low-rank-plus-sparse matrix decomposition is suited to music separation, and whether it can be accelerated with partial and randomized SVD without a substantial loss of quality.
 
-### A.2. Математическая постановка
+### A.2. Mathematical formulation
 
-С помощью STFT сигнал преобразуется в комплексную матрицу `X ∈ C^{m×n}`, где строки соответствуют частотам, а столбцы — временным кадрам. Рассматривается амплитудная спектрограмма `M = |X|`.
+Using the STFT, the signal is transformed into a complex matrix `X ∈ C^{m×n}`, where rows correspond to frequencies and columns to time frames. The magnitude spectrogram `M = |X|` is considered.
 
-Основная гипотеза RPCA: сопровождение содержит повторяющиеся и коррелированные спектральные шаблоны, тогда как изменяющийся вокал концентрируется в сравнительно небольшом числе частотно-временных ячеек. Поэтому
+The central RPCA hypothesis is that the accompaniment contains recurring and correlated spectral patterns, whereas the changing vocal is concentrated in a comparatively small number of time-frequency cells. Hence
 
 $$
 M \approx L + S,
 $$
 
-где `L` — низкоранговая компонента (аккомпанемент), а `S` — разреженная компонента (вокал). Это приближённая модель: STFT линеен, но `|V + A| ≠ |V| + |A|` в общем случае.
+where `L` is the low-rank component (accompaniment) and `S` is the sparse component (vocal). This is an approximate model: the STFT is linear, but `|V + A| ≠ |V| + |A|` in general.
 
 Principal Component Pursuit:
 
 $$
 \min_{L,S}\ \|L\|_* + \lambda \|S\|_1
-\quad\text{при}\quad L + S = M;
+\quad\text{subject to}\quad L + S = M;
 $$
 
-ядерная норма и поэлементная `ℓ1`-норма определены выше. Значение `λ = 1/√max(m,n)` является начальной ориентировочной оценкой и требует проверки.
+the nuclear norm and the elementwise `ℓ1` norm are defined above. The value `λ = 1/√max(m,n)` is an initial guide and requires testing.
 
-Мягкие маски:
+Soft masks:
 
 $$
 W_v = \frac{|S|^p}{|S|^p + |L|^p + \varepsilon},
@@ -297,13 +297,13 @@ $$
 \widehat a = \operatorname{ISTFT}(W_a \odot X),
 $$
 
-где `p = 1` или `2`. Комплементарные маски сохраняют согласованность с наблюдаемой смесью, но не восстанавливают истинные фазы источников.
+where `p = 1` or `2`. The complementary masks preserve consistency with the observed mixture, but they do not recover the true source phases.
 
-Проблемы: барабаны разрежены; повторяющийся вокал может быть низкоранговым; сложные аранжировки могут иметь высокий ранг; разложение неоднозначно, а условия incoherence для RPCA не выполняются автоматически; спектральное перекрытие и фазовые ошибки; дорогостоящие повторные SVD.
+Problems: drums are sparse; repeated vocals may be low-rank; complex arrangements may be high-rank; the decomposition is ambiguous, and the incoherence conditions for RPCA do not hold automatically; spectral overlap and phase errors; expensive repeated SVDs.
 
-### A.3. Классический RPCA: IALM
+### A.3. Classical RPCA: IALM
 
-Итерации IALM:
+IALM iterations:
 
 $$
 \begin{aligned}
@@ -313,21 +313,21 @@ Y_{k+1} &= Y_k + \mu_k\left(M - L_{k+1} - S_{k+1}\right),
 \end{aligned}
 $$
 
-где `T_τ` — мягкое пороговое сжатие, `D_τ` — сингулярное пороговое сжатие (SVT). Полное плотное SVD стоит `O(mn min(m,n))`.
+where `T_τ` is soft thresholding and `D_τ` is singular-value thresholding (SVT). A full dense SVD costs `O(mn min(m,n))`.
 
-### A.4. Взвешенный RPCA из статьи Li, Hu, Wang (2023)
+### A.4. Weighted RPCA from Li, Hu, Wang (2023)
 
-Используются гамматоновый слуховой фильтрбанк и кохлеаграмма; веса
+A gammatone auditory filterbank and a cochleagram are used; the weights are
 
 $$
 w_i^{(k+1)} = \frac{C}{\sigma_i(L_k) + \varepsilon};
 $$
 
-гармоническая маска строится по оценке `F0(t)`; применяется VAD. Авторы сообщают об улучшении разделения на ccMixter и DSD100 по сравнению с RPCA. Дополнительные параметры и ошибки оценки мелодии могут ухудшать результат; невыпуклая взвешенная штрафная функция означает, что классические выпуклые гарантии не переносятся автоматически.
+a harmonic mask is constructed from an estimate of `F0(t)`, and VAD is applied. The authors report improved separation on ccMixter and DSD100 compared with RPCA. Additional parameters and melody-estimation errors can degrade the result; the nonconvex weighted penalty means that classical convex guarantees do not transfer automatically.
 
-### A.5. Ускорение SVD
+### A.5. SVD acceleration
 
-Сравниваются полное, частичное/усечённое и рандомизированное SVD. Рандомизированное SVD:
+Full, partial/truncated, and randomized SVD are compared. Randomized SVD:
 
 $$
 \Omega \in \mathbb{R}^{n \times (r+b)},\quad
@@ -338,12 +338,12 @@ B = \widetilde U \Sigma V^*,\quad
 U \approx Q\widetilde U,
 $$
 
-стоимость `O(mnℓ + (m+n)ℓ²)`, где `ℓ = r + b`; степенные итерации улучшают приближение. Адаптивный ранг должен находить компоненты выше порога SVT и контролировать невязку `||(I - QQ^*)A||_2` или консервативную оценку; при необходимости — увеличивать ранг или переходить к полному SVD.
+has cost `O(mnℓ + (m+n)ℓ²)`, where `ℓ = r + b`; power iterations improve the approximation. Adaptive rank should identify components above the SVT threshold and monitor the residual `||(I - QQ^*)A||_2` or a conservative bound; when necessary, it should increase the rank or fall back to a full SVD.
 
-### A.6. Альтернативы
+### A.6. Alternatives
 
-HPSS, NMF и предварительно обученная нейронная сеть — только как внешний ориентир качества; обучать нейронный разделитель с нуля в проекте не планируется.
+HPSS, NMF, and a pretrained neural network serve only as an external quality reference; training a neural separator from scratch is not planned in the project.
 
-### A.7. Варианты сложности
+### A.7. Complexity variants
 
-Расширения должны быть сгруппированы вокруг взвешенного RPCA, гамматонового front-end, гармонических/VAD-масок, рандомизированного/частичного/адаптивного SVD, степенных итераций, численной устойчивости и эффективности.
+The extensions should be grouped around weighted RPCA, the gammatone front end, harmonic/VAD masks, randomized/partial/adaptive SVD, power iterations, numerical stability, and efficiency.

@@ -22,8 +22,16 @@ GANTT = ROOT / "planning" / "gantt.md"
 KANBAN = ROOT / "planning" / "kanban.md"
 STATUSES = ["Backlog", "Ready", "In Progress", "Review", "Blocked", "Done"]
 FIELDS = {
-    "id", "title", "owner", "status", "milestone", "start_week", "end_week",
-    "depends_on", "priority", "acceptance",
+    "id",
+    "title",
+    "owner",
+    "status",
+    "milestone",
+    "start_week",
+    "end_week",
+    "depends_on",
+    "priority",
+    "acceptance",
 }
 
 
@@ -124,7 +132,12 @@ def render_kanban(rows: list[dict[str, str]]) -> str:
         "",
     ]
     for status in STATUSES:
-        lines += [f"## {status}", "", "| ID | Task | Owner | Milestone | Weeks | Depends on | Acceptance |", "|---|---|---|---|---:|---|---|"]
+        lines += [
+            f"## {status}",
+            "",
+            "| ID | Task | Owner | Milestone | Weeks | Depends on | Acceptance |",
+            "|---|---|---|---|---:|---|---|",
+        ]
         selected = [row for row in rows if row["status"] == status]
         if not selected:
             lines.append("| — | No tasks | — | — | — | — | — |")

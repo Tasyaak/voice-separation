@@ -70,6 +70,8 @@ that area.
 - Use `[verify]` for uncertain paper details, licences, dataset splits, or
   metric settings. Remove the marker only after checking the source.
 - No fabricated results, citations, parameter values, or dataset statistics.
+- Keep all human-facing documents in English. Run `make english` before
+  committing documentation, report, slide, planning, or agent-instruction changes.
 
 ## Ownership at a glance
 

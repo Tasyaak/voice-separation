@@ -1,10 +1,11 @@
-.PHONY: help install test lint plan lean report slides clean
+.PHONY: help install test lint english plan lean report slides clean
 
 help:
 	@printf '%s\n' \
 	  'make install  Create .venv and install package + dev dependencies' \
 	  'make test     Run tests' \
 	  'make lint     Run Ruff' \
+	  'make english  Reject Cyrillic prose in human-facing files' \
 	  'make plan     Regenerate planning/gantt.md and planning/kanban.md' \
 	  'make lean     Build Lean proofs and run sorry/axiom audit' \
 	  'make report   Compile report/main.typ to report/main.pdf' \
@@ -20,6 +21,9 @@ test:
 
 lint:
 	uv run ruff check .
+
+english:
+	./scripts/check_english.py
 
 plan:
 	python scripts/render_plan.py

@@ -7,15 +7,13 @@
 // Compile from this directory:
 //   typst compile --font-path fonts main.typ main.pdf
 //
-// The report is written in Russian; the template supports Cyrillic through
-// the bundled CMU Serif fonts. English section names may be used as a fallback
-// if a course requires an English report.
+// The report is written in English and uses the bundled CMU Serif fonts.
 
 #import "skthesis.typ": *
 
 #set document(
-  title: "Разделение поющих голосов на основе робастного анализа главных компонент",
-  author: "TODO: ФИО автора(ов)",
+  title: "Singing Voice Separation via Robust Principal Component Analysis",
+  author: "TODO: Author name(s)",
 )
 
 // --------------------------------------------------------------------- helpers
@@ -44,199 +42,198 @@
 // ------------------------------------------------------------------ frontmatter
 
 #show: thesis.with(
-  title-ru: "Разделение поющих голосов на основе робастного анализа главных компонент",
-  author-ru: "TODO: ФИО студента(ов)",
-  department-ru: "TODO: образовательная программа / курс «Численные методы линейной алгебры»",
-  document-type-ru: "ОТЧЁТ ПО ПРОЕКТУ",
-  thesis-date-ru: "TODO: месяц, год",
+  title-ru: "Singing Voice Separation via Robust Principal Component Analysis",
+  author-ru: "TODO: Student name(s)",
+  department-ru: "TODO: educational program / course “Numerical Methods in Linear Algebra”",
+  document-type-ru: "PROJECT REPORT",
+  thesis-date-ru: "TODO: month, year",
   degree-year: "2026",
-  short-title: "Разделение поющих голосов (RPCA)",
-  lang: "ru",
-  chapter-supplement: [Раздел],
-  contents-title: [Содержание],
-  figures-title: [Список рисунков],
-  tables-title: [Список таблиц],
+  short-title: "Singing Voice Separation (RPCA)",
+  lang: "en",
+  chapter-supplement: [Chapter],
+  contents-title: [Contents],
+  figures-title: [List of Figures],
+  tables-title: [List of Tables],
   supervisors-ru: (
     person(
-      "TODO: ФИО руководителя",
-      "TODO: должность",
-      degree: "TODO: учёная степень",
+      "TODO: Supervisor name",
+      "TODO: position",
+      degree: "TODO: academic degree",
     ),
   ),
   abstract-ru: [
-    В отчёте рассматривается задача разделения монофонической музыкальной смеси
-    на вокальную и аккомпанирующую составляющие. В качестве исходной работы
-    используется статья Li, Hu и Wang (2023) о разделении поющих голосов на
-    основе робастного анализа главных компонент (robust PCA, RPCA). Мы
-    приводим математическую постановку задачи, связываем RPCA с разложением
-    спектрограммы на низкоранговую и разреженную компоненты, описываем
-    алгоритм решения через дополненную функцию Лагранжа, сингулярное
-    сглаживание и мягкое пороговое преобразование, а также обсуждаем
-    построение масок и обратное STFT.
+    This report addresses the separation of a monophonic musical mixture into
+    its vocal and accompaniment components. The starting point is the paper by
+    Li, Hu, and Wang (2023) on singing voice separation based on robust
+    principal component analysis (robust PCA, RPCA). We present the
+    mathematical formulation of the problem, relate RPCA to the decomposition
+    of the spectrogram into low-rank and sparse components, describe the
+    solution algorithm based on the augmented Lagrangian, singular value
+    thresholding, and soft thresholding, and discuss mask construction and the
+    inverse STFT.
 
-    Отчёт содержит постановку задачи, обзор литературы, описание метода,
-    план эксперимента, шаблоны для таблиц и рисунков с результатами,
-    обсуждение ограничений и заключение. Численные результаты в этой версии
-    не приводятся: все соответствующие места помечены TODO и должны быть
-    заполнены после проведения экспериментов.
+    The report contains the problem statement, a literature review, a
+    description of the method, an experimental plan, templates for result
+    tables and figures, a discussion of limitations, and a conclusion.
+    Numerical results are not included in this version: all corresponding
+    places are marked TODO and must be filled in after the experiments are
+    run.
   ],
 )
 
-// Russian labels for the body. The front matter already has its own Russian
+// English labels for the body. The front matter already has its own English
 // labels inside skthesis.typ.
-#show heading.where(level: 1): set heading(supplement: [Раздел])
-#show figure.where(kind: image): set figure(supplement: [Рисунок])
-#show figure.where(kind: table): set figure(supplement: [Таблица])
+#show heading.where(level: 1): set heading(supplement: [Chapter])
+#show figure.where(kind: image): set figure(supplement: [Figure])
+#show figure.where(kind: table): set figure(supplement: [Table])
 
 // ===========================================================================
-= Введение
+= Introduction
 
-Смесь музыкального сигнала, записанная одним микрофоном, содержит одновременно
-голос и аккомпанемент. Задача *singing voice separation* (SVS) состоит в том,
-чтобы восстановить две составляющие по наблюдаемой смеси:
+A single-microphone recording of a musical signal contains both the voice and
+the accompaniment at the same time. The task of *singing voice separation*
+(SVS) is to recover the two components from the observed mixture:
 $
   x(t) = v(t) + a(t),
 $
-где $v(t)$ — поющий голос, $a(t)$ — аккомпанемент, а $x(t)$ — доступная
-запись. В реальных записях число источников, реверберация и фазовые искажения
-заранее неизвестны, поэтому задача относится к классу слепого разделения
-источников (blind source separation).
+where $v(t)$ is the singing voice, $a(t)$ is the accompaniment, and $x(t)$ is
+the available recording. In real recordings, the number of sources,
+reverberation, and phase distortions are unknown a priori, so the task belongs
+to the class of blind source separation.
 
-Методы разделения можно условно разбить на три группы: методы неотрицательной
-матричной факторизации, методы на основе разреженных представлений и обучаемые
-нейросетевые модели. В данной работе нас интересует матричный подход,
-основанный на робастном анализе главных компонент (RPCA). Идея состоит в том,
-что спектрограмма аккомпанемента часто обладает повторяющейся структурой и
-хорошо приближается матрицей низкого ранга, тогда как вокальная составляющая
-занимает сравнительно немного точек в частотно-временной области и может
-моделироваться разреженной матрицей.
+Separation methods can be broadly divided into three groups: non-negative
+matrix factorization methods, sparse-representation methods, and learned
+neural-network models. This work focuses on a matrix-based approach based on
+robust principal component analysis (RPCA). The idea is that the accompaniment
+spectrogram often has a repeating structure and is well approximated by a
+low-rank matrix, whereas the vocal component occupies relatively few points in
+the time-frequency domain and can be modeled by a sparse matrix.
 
-*Цель работы* — воспроизвести и проанализировать подход к разделению поющих
-голосов на основе RPCA, описанный в работе @li2023, и исследовать его
-поведение на выбранном наборе данных.
+*Goal of the work* — to reproduce and analyze the RPCA-based singing voice
+separation approach described in @li2023 and to study its behavior on a chosen
+dataset.
 
-*Задачи работы:*
+*Tasks of the work:*
 
-+ изучить математическую постановку RPCA и условия, при которых возможно
-  разделение низкоранговой и разреженной компонент;
-+ описать вычислительный алгоритм решения задачи RPCA и построение масок для
-  восстановления сигналов;
-+ реализовать или воспроизвести вычислительный конвейер разделения;
-+ провести эксперименты и сравнить качество разделения с выбранными базовыми
-  методами;
-+ обсудить ограничения метода и направления дальнейшей работы.
++ study the mathematical formulation of RPCA and the conditions under which
+  separation into low-rank and sparse components is possible;
++ describe the computational algorithm for solving the RPCA problem and the
+  construction of masks for signal reconstruction;
++ implement or reproduce the computational separation pipeline;
++ run experiments and compare separation quality against chosen baseline
+  methods;
++ discuss the limitations of the method and directions for further work.
 
 #placeholder[
-  Уточните здесь актуальность темы для вашего курса и сформулируйте, какие
-  именно вопросы вы собираетесь исследовать. Если проект выполняется по
-  статье, добавьте 2–3 предложения о том, что именно вы воспроизводите.
+  Clarify here the relevance of the topic for your course and state which
+  questions you intend to investigate. If the project is based on a paper, add
+  2–3 sentences about what exactly you are reproducing.
 ]
 
-== Вклад работы
+== Contribution of the work
 
 #todo[
-  Кратко перечислите вклад команды: реализация, экспериментальный протокол,
-  анализ, визуализация. Если отчёт выполняется одним студентом, замените
-  этот раздел на «Структура отчёта».
+  Briefly list the team's contributions: implementation, experimental
+  protocol, analysis, visualization. If the report is by a single student,
+  replace this section with “Report structure”.
 ]
 
 // ===========================================================================
-= Постановка задачи
+= Problem statement
 
-== Входные данные
+== Input data
 
-На вход подаётся монофоническая запись $x(t)$ с частотой дискретизации $f_s$.
-Требуется оценить сигналы $hat(v)(t)$ и $hat(a)(t)$ так, чтобы
-$hat(v)(t) + hat(a)(t) approx x(t)$, а $hat(v)(t)$ было как можно ближе к
-истинному вокальному сигналу.
+The input is a monophonic recording $x(t)$ with sampling rate $f_s$. The goal
+is to estimate signals $hat(v)(t)$ and $hat(a)(t)$ such that
+$hat(v)(t) + hat(a)(t) approx x(t)$, with $hat(v)(t)$ as close as possible to
+the true vocal signal.
 
-В экспериментах обычно используется размеченный набор данных, в котором для
-каждой смеси известны отдельные дорожки голоса и аккомпанемента. Такие дорожки
-нужны для вычисления объективных метрик качества; в реальном применении они
-недоступны.
+Experiments typically use an annotated dataset in which the separate voice and
+accompaniment tracks are known for each mixture. Such tracks are needed to
+compute objective quality metrics; in real applications they are unavailable.
 
-== Частотно-временное представление
+== Time-frequency representation
 
-Сигнал переводится в частотно-временную область с помощью короткого
-преобразования Фурье (STFT):
+The signal is transformed into the time-frequency domain using the short-time
+Fourier transform (STFT):
 $
   X(f,t) = sum_(n) x(n) w(n-t H) e^(-2 pi i f n / N),
 $
-где $w$ — оконная функция, $N$ — размер окна, $H$ — шаг окна. В дальнейшем
-$X$ обозначает матрицу модулей STFT размера $F times T$, а $tilde(X)$ —
-комплексную спектрограмму, сохраняющую фазу.
+where $w$ is the window function, $N$ is the window size, and $H$ is the hop
+size. In what follows, $X$ denotes the magnitude STFT matrix of size
+$F times T$, and $tilde(X)$ denotes the complex spectrogram that preserves
+phase.
 
-== Критерии качества
+== Quality criteria
 
-Для оценки разделения используются стандартные метрики blind source separation:
-SDR (signal-to-distortion ratio), SIR (signal-to-interference ratio), SAR
-(signal-to-artifact ratio) и, при необходимости, SI-SDR. Точный набор метрик и
-способ их усреднения фиксируются в разделе о экспериментальной установке.
+Separation is evaluated using standard blind source separation metrics: SDR
+(signal-to-distortion ratio), SIR (signal-to-interference ratio), SAR
+(signal-to-artifact ratio), and, where necessary, SI-SDR. The exact set of
+metrics and the averaging procedure are fixed in the experimental setup
+section.
 
 #placeholder[
-  Укажите, какие метрики будут основными, а какие — вспомогательными.
-  Зафиксируйте, усредняются ли они по кадрам, по трекам или по всему набору
-  данных.
+  State which metrics are primary and which are secondary. Specify whether
+  they are averaged over frames, over tracks, or over the entire dataset.
 ]
 
 // ===========================================================================
-= Математическая формулировка
+= Mathematical formulation
 
-== Разложение на низкоранговую и разреженную компоненты
+== Low-rank and sparse decomposition
 
-Пусть $X in RR^(F times T)$ — неотрицательная матрица амплитудной
-спектрограммы смеси. Модель RPCA предполагает, что
+Let $X in RR^(F times T)$ be the non-negative magnitude spectrogram of the
+mixture. The RPCA model assumes that
 $
   X approx L + S,
 $
-где $L$ — низкоранговая матрица, отвечающая повторяющемуся аккомпанементу, а
-$S$ — разреженная матрица, отвечающая вокальным событиям. В идеализированной
-постановке без шума ищется решение задачи
+where $L$ is a low-rank matrix corresponding to the repeating accompaniment
+and $S$ is a sparse matrix corresponding to vocal events. In the idealized
+noise-free formulation, one seeks the solution of
 $
   min_(L,S) norm(L)_* + lambda norm(S)_1
-  quad "при условии" quad X = L + S,
+  quad "subject to" quad X = L + S,
 $
-где $norm(dot)_*$ — ядерная норма (сумма сингулярных чисел), $norm(dot)_1$ —
-сумма модулей элементов, а $lambda > 0$ управляет балансом между
-низкоранговостью и разреженностью.
+where $norm(dot)_*$ is the nuclear norm (the sum of singular values),
+$norm(dot)_1$ is the sum of absolute values of the entries, and $lambda > 0$
+controls the balance between low rank and sparsity.
 
-В реальных данных равенство $X = L + S$ нарушается шумом и ошибками модели,
-поэтому используется ослабленная постановка
+In real data, the equality $X = L + S$ is violated by noise and model errors,
+so the relaxed formulation is used:
 $
   min_(L,S) norm(L)_* + lambda norm(S)_1
   + frac(mu, 2) norm(X - L - S)_F^2,
 $
-где $mu > 0$ — параметр штрафа. Эквивалентная форма с ограничением на
-невязку имеет вид
+where $mu > 0$ is the penalty parameter. The equivalent constrained form is
 $
   min_(L,S) norm(L)_* + lambda norm(S)_1
-  quad "при условии" quad norm(X - L - S)_F <= delta.
+  quad "subject to" quad norm(X - L - S)_F <= delta.
 $
 
 #placeholder[
-  Проверьте, какая именно постановка используется в воспроизводимой статье
-  (@li2023): точное разложение, ослабленная версия или модификация с
-  взвешенной ядерной нормой. Замените формулы выше, если в статье применяется
-  другая модель.
+  Check which formulation is used in the reproduced paper (@li2023): exact
+  decomposition, the relaxed version, or a modification with a weighted
+  nuclear norm. Replace the formulas above if the paper uses a different
+  model.
 ]
 
-== Дополненная функция Лагранжа
+== Augmented Lagrangian
 
-Для численного решения используется метод множителей Лагранжа с
-дополненной функцией
+For the numerical solution, the method of Lagrange multipliers is used with
+the augmented function
 $
   cal(L)_mu (L,S,Y) = norm(L)_* + lambda norm(S)_1
   + op("tr")(Y^top (X - L - S))
   + frac(mu, 2) norm(X - L - S)_F^2,
 $
-где $Y$ — матрица множителей Лагранжа. Схема итераций имеет вид
+where $Y$ is the Lagrange multiplier matrix. The iteration scheme is
 $
   L^(k+1) & = cal(D)_(1 / mu)(X - S^k + Y^k / mu), \
   S^(k+1) & = cal(S)_(lambda / mu)(X - L^(k+1) + Y^k / mu), \
   Y^(k+1) & = Y^k + mu (X - L^(k+1) - S^(k+1)),
 $
-где $cal(D)_tau$ — оператор сингулярного сглаживания (singular value
-thresholding), а $cal(S)_tau$ — поэлементное мягкое пороговое преобразование:
+where $cal(D)_tau$ is the singular value thresholding operator and
+$cal(S)_tau$ is the element-wise soft thresholding operator:
 $
   cal(D)_tau(M) = U cal(S)_tau(Sigma) V^top, quad M = U Sigma V^top,
 $
@@ -244,436 +241,446 @@ $
   [cal(S)_tau(M)]_(i j) = op("sign")(M_(i j)) max(abs(M_(i j)) - tau, 0).
 $
 
-Остановка итераций контролируется относительной невязкой
+Iteration stopping is controlled by the relative residual
 $
   frac(norm(X - L^(k) - S^(k))_F, norm(X)_F) <= epsilon
 $
-или максимальным числом итераций. Параметры $lambda$, $mu$, $epsilon$ и
-начальное приближение выбираются по сетке или по рекомендациям исходной
-работы.
+or by the maximum number of iterations. The parameters $lambda$, $mu$,
+$epsilon$, and the initial approximation are chosen by a grid search or
+according to the recommendations of the original work.
 
-== Восстановление сигналов
+== Signal reconstruction
 
-После получения матриц $L$ и $S$ строится маска вокальной составляющей. Один
-из простых вариантов — отношение амплитуд:
+After the matrices $L$ and $S$ are obtained, a mask for the vocal component is
+constructed. One simple option is the amplitude ratio:
 $
   M_V(f,t) = frac(
     abs(S(f,t))^p,
     abs(S(f,t))^p + abs(L(f,t))^p + epsilon_0
   ),
 $
-где $p > 0$ и $epsilon_0 > 0$ — малые константы, предотвращающие деление на
-ноль. Оценка комплексной спектрограммы голоса получается применением маски к
-исходной спектрограмме:
+where $p > 0$ and $epsilon_0 > 0$ are small constants that prevent division by
+zero. The estimate of the complex vocal spectrogram is obtained by applying
+the mask to the original spectrogram:
 $
   hat(V)(f,t) = M_V(f,t) tilde(X)(f,t),
 $
-после чего выполняется обратное STFT:
+after which the inverse STFT is computed:
 $
   hat(v)(t) = "ISTFT"(hat(V)).
 $
-Аналогично можно построить маску аккомпанемента $M_A = 1 - M_V$ и оценить
-$hat(a)(t)$. Вместо мягкой маски можно использовать бинарную маску или
-маску Винера; выбор маски является отдельным гиперпараметром эксперимента.
+An accompaniment mask $M_A = 1 - M_V$ can be constructed similarly to estimate
+$hat(a)(t)$. Instead of a soft mask, a binary mask or a Wiener mask can be
+used; the choice of mask is a separate experimental hyperparameter.
 
 #placeholder[
-  Опишите, какая маска используется в вашей реализации и в исходной статье.
-  Отметьте, применяется ли фаза смеси, фаза восстановленного источника или
-  оценка фазы отдельным методом.
+  Describe which mask is used in your implementation and in the original
+  paper. Note whether the mixture phase, the phase of the reconstructed
+  source, or a separately estimated phase is used.
 ]
 
 // ===========================================================================
-= Обзор литературы и исходная работа
+= Literature review and source work
 
-Классическая работа @candes2011 формулирует RPCA как задачу разложения
-матрицы на низкоранговую и разреженную компоненты и устанавливает условия
-точного восстановления при определённых предположениях о несовместности
-подпространств и разреженности. Эта постановка стала основой для применений в
-обработке изображений, видео и аудио.
+The classical paper @candes2011 formulates RPCA as the problem of decomposing a
+matrix into low-rank and sparse components and establishes conditions for
+exact recovery under certain assumptions about subspace incoherence and
+sparsity. This formulation became the basis for applications in image, video,
+and audio processing.
 
-В работе @li2023 (Sensors, 23(6), 3015; DOI 10.3390/s23063015) метод RPCA применяется к разделению поющих голосов. Авторы
-исследуют представление музыкальной смеси в частотно-временной области и
-используют различие между низкоранговой структурой аккомпанемента и
-разреженной структурой вокальной составляющей. Для решения задачи применяется
-итерационная схема на основе дополненной функции Лагранжа; параметры метода и
-способ построения маски задаются в экспериментальной части статьи.
+In @li2023 (Sensors, 23(6), 3015; DOI 10.3390/s23063015), the RPCA method is
+applied to singing voice separation. The authors study the time-frequency
+representation of a musical mixture and exploit the difference between the
+low-rank structure of the accompaniment and the sparse structure of the vocal
+component. The problem is solved with an iterative scheme based on the
+augmented Lagrangian; the method parameters and the mask construction are
+specified in the experimental part of the paper.
 
 #placeholder[
-  Добавьте сюда краткое, но точное описание исходной статьи: какие наборы
-  данных использовались, какие метрики приведены, какие базовые методы
-  сравнивались и какие ограничения отмечены авторами. Не переносите числа из
-  статьи без проверки; если вы их цитируете, укажите таблицу или раздел.
+  Add a brief but precise description of the original paper here: which
+  datasets were used, which metrics were reported, which baseline methods were
+  compared, and which limitations the authors noted. Do not copy numbers from
+  the paper without verification; if you cite them, give the table or section.
 ]
 
-Смежное направление — оценка качества разделения. Метрики SDR, SIR и SAR,
-описанные в @vincent2006, позволяют сравнивать оценки источников с эталонными
-дорожками и являются стандартными в литературе по blind source separation.
+A related direction is the evaluation of separation quality. The SDR, SIR, and
+SAR metrics described in @vincent2006 allow source estimates to be compared
+with reference tracks and are standard in the blind source separation
+literature.
 
 #placeholder[
-  При необходимости добавьте 3–5 ссылок на современные методы разделения
-  вокала (NMF, U-Net, Demucs и т.п.) и сравните их с RPCA по качеству,
-  вычислительной стоимости и требованиям к обучающим данным.
+  If necessary, add 3–5 references to modern vocal separation methods (NMF,
+  U-Net, Demucs, etc.) and compare them with RPCA in terms of quality,
+  computational cost, and training-data requirements.
 ]
 
 // ===========================================================================
-= Методы
+= Methods
 
-== Вычислительный конвейер
+== Computational pipeline
 
-Предлагаемый конвейер состоит из следующих шагов:
+The proposed pipeline consists of the following steps:
 
-+ загрузка смеси и, если доступны, эталонных дорожек голоса и аккомпанемента;
-+ приведение сигналов к одной частоте дискретизации и длине;
-+ вычисление STFT и амплитудной спектрограммы;
-+ решение задачи RPCA для получения $L$ и $S$;
-+ построение маски и восстановление комплексной спектрограммы голоса;
-+ обратное STFT и сохранение оценки $hat(v)(t)$;
-+ вычисление метрик и сохранение результатов эксперимента.
++ load the mixture and, if available, the reference voice and accompaniment
+  tracks;
++ resample the signals to a common sampling rate and length;
++ compute the STFT and the magnitude spectrogram;
++ solve the RPCA problem to obtain $L$ and $S$;
++ construct the mask and reconstruct the complex vocal spectrogram;
++ perform the inverse STFT and save the estimate $hat(v)(t)$;
++ compute the metrics and save the experimental results.
 
-== Реализация
+== Implementation
 
 #todo[
-  Укажите язык программирования, библиотеки, структуру репозитория и команду
-  запуска эксперимента. Например: Python, NumPy/SciPy, librosa, mir_eval;
-  путь к скрипту обучения и путь к скрипту оценки.
+  Specify the programming language, libraries, repository structure, and the
+  command for running the experiment. For example: Python, NumPy/SciPy,
+  librosa, mir_eval; the path to the training script and the path to the
+  evaluation script.
 ]
 
 #todo[
-  Опишите, реализован ли алгоритм RPCA самостоятельно или используется
-  готовая библиотека. Если используется готовая реализация, укажите версию и
-  ссылку.
+  Describe whether the RPCA algorithm is implemented from scratch or uses an
+  existing library. If an existing implementation is used, specify its version
+  and reference.
 ]
 
-== Базовые методы и абляции
+== Baselines and ablations
 
-Для содержательного сравнения необходимо выбрать хотя бы один базовый метод.
-Возможные варианты: разделение по идеальной бинарной маске (oracle IBM),
-разделение по идеальной мягкой маске (oracle IRM), неотрицательная матричная
-факторизация (NMF) или нейросетевой метод. Абляции могут включать:
+For a meaningful comparison, at least one baseline method must be chosen.
+Possible options are ideal binary mask separation (oracle IBM), ideal ratio
+mask separation (oracle IRM), non-negative matrix factorization (NMF), or a
+neural-network method. Ablations may include:
 
-+ точную и ослабленную постановку RPCA;
-+ разные значения $lambda$ и $mu$;
-+ мягкую, бинарную и винеровскую маску;
-+ разные размеры окна STFT и шага окна.
++ the exact and relaxed RPCA formulations;
++ different values of $lambda$ and $mu$;
++ soft, binary, and Wiener masks;
++ different STFT window sizes and hop sizes.
 
 #placeholder[
-  Зафиксируйте окончательный список базовых методов и абляций. Не добавляйте
-  метод в таблицу результатов, если его реализация не проверена.
+  Fix the final list of baseline methods and ablations. Do not add a method to
+  the results table if its implementation has not been validated.
 ]
 
 // ===========================================================================
-= Экспериментальная установка
+= Experimental setup
 
-== Набор данных
+== Dataset
 
 #todo[
-  Укажите название набора данных (например, MUSDB18, DSD100, MedleyDB или
-  собственный набор), лицензию, число треков, длительность, частоту
-  дискретизации и способ формирования смесей. Опишите разбиение на
-  обучение/валидацию/тест, если оно используется.
+  Specify the dataset name (for example, MUSDB18, DSD100, MedleyDB, or a
+  custom dataset), license, number of tracks, duration, sampling rate, and the
+  method used to form mixtures. Describe the train/validation/test split if one
+  is used.
 ]
 
 #placeholder[
-  Если набор данных небольшой, объясните, как выбирались треки и как
-  обеспечивалась воспроизводимость. Для курсового проекта достаточно
-  фиксированного тестового набора и фиксированного seed.
+  If the dataset is small, explain how tracks were selected and how
+  reproducibility was ensured. For a course project, a fixed test set and a
+  fixed seed are sufficient.
 ]
 
-== Параметры STFT и RPCA
+== STFT and RPCA parameters
 
 #figure(
   datatable(
     (auto, 1fr),
-    [Параметр],
-    [Значение],
-    [Частота дискретизации $f_s$],
-    [#todo[Гц]],
-    [Размер окна $N$],
-    [#todo[отсчётов]],
-    [Шаг окна $H$],
-    [#todo[отсчётов]],
-    [Оконная функция],
-    [#todo[например, Hann]],
-    [Параметр $lambda$],
-    [#todo[значение или правило выбора]],
-    [Параметр $mu$],
-    [#todo[значение или правило выбора]],
-    [Порог остановки $epsilon$],
-    [#todo[значение]],
-    [Максимум итераций],
-    [#todo[число]],
-    [Показатель маски $p$],
-    [#todo[значение]],
+    [Parameter],
+    [Value],
+    [Sampling rate $f_s$],
+    [#todo[Hz]],
+    [Window size $N$],
+    [#todo[samples]],
+    [Hop size $H$],
+    [#todo[samples]],
+    [Window function],
+    [#todo[e.g., Hann]],
+    [Parameter $lambda$],
+    [#todo[value or selection rule]],
+    [Parameter $mu$],
+    [#todo[value or selection rule]],
+
+    [Stopping threshold $epsilon$],
+    [#todo[value]],
+    [Maximum number of iterations],
+    [#todo[number]],
+    [Mask exponent $p$],
+    [#todo[value]],
   ),
-  caption: [Параметры частотно-временного представления и алгоритма RPCA. TODO: заполнить после фиксации экспериментального протокола.],
+  caption: [Parameters of the time-frequency representation and the RPCA algorithm. TODO: fill in after the experimental protocol is fixed.],
 )
 
-== Метрики и протокол оценки
+== Metrics and evaluation protocol
 
 #todo[
-  Опишите, как вычисляются SDR, SIR, SAR и SI-SDR: по какому инструменту,
-  с каким окном, как обрабатываются тишина и короткие треки. Укажите,
-  приводятся ли среднее и стандартное отклонение по трекам.
+  Describe how SDR, SIR, SAR, and SI-SDR are computed: with which tool, with
+  which window, and how silence and short tracks are handled. State whether
+  the mean and standard deviation over tracks are reported.
 ]
 
 #todo[
-  Опишите вычислительную среду: CPU/GPU, объём памяти, версии библиотек,
-  время одного запуска. Эти данные понадобятся для обсуждения стоимости
-  метода.
+  Describe the computational environment: CPU/GPU, memory size, library
+  versions, and the runtime of a single run. This information is needed to
+  discuss the cost of the method.
 ]
 
 // ===========================================================================
-= Результаты
+= Results
 
 #placeholder[
-  Этот раздел намеренно оставлен без чисел. После запуска экспериментов
-  замените каждый блок ниже на реальные таблицы, рисунки и текст. Не
-  заполняйте таблицы предполагаемыми значениями.
+  This section is intentionally left without numbers. After the experiments
+  are run, replace each block below with real tables, figures, and text. Do not
+  fill the tables with assumed values.
 ]
 
-== Количественное сравнение
+== Quantitative comparison
 
 #figure(
   datatable(
     (auto, 1fr, 1fr, 1fr, 1fr),
-    [Метод],
-    [SDR, дБ],
-    [SIR, дБ],
-    [SAR, дБ],
-    [SI-SDR, дБ],
-    [RPCA (наша реализация)],
+    [Method],
+    [SDR, dB],
+    [SIR, dB],
+    [SAR, dB],
+    [SI-SDR, dB],
+    [RPCA (our implementation)],
     [#todo[]],
     [#todo[]],
     [#todo[]],
     [#todo[]],
-    [Базовый метод A],
+    [Baseline method A],
     [#todo[]],
     [#todo[]],
     [#todo[]],
     [#todo[]],
-    [Базовый метод B],
+    [Baseline method B],
     [#todo[]],
     [#todo[]],
     [#todo[]],
     [#todo[]],
   ),
-  caption: [TODO: средние метрики на тестовом наборе. Укажите число треков, разброс и способ усреднения.],
+  caption: [TODO: mean metrics on the test set. State the number of tracks, the spread, and the averaging method.],
 )
 
-== Влияние гиперпараметров
+== Effect of hyperparameters
 
 #figure(
   datatable(
     (auto, 1fr, 1fr, 1fr),
     [$lambda$],
-    [SDR, дБ],
-    [SIR, дБ],
-    [Время, с],
-    [#todo[значение]],
+    [SDR, dB],
+    [SIR, dB],
+    [Time, s],
+    [#todo[value]],
     [#todo[]],
     [#todo[]],
     [#todo[]],
-    [#todo[значение]],
+    [#todo[value]],
     [#todo[]],
     [#todo[]],
     [#todo[]],
-    [#todo[значение]],
+    [#todo[value]],
     [#todo[]],
     [#todo[]],
     [#todo[]],
   ),
-  caption: [TODO: зависимость качества и времени работы от параметра $lambda$.],
+  caption: [TODO: dependence of quality and runtime on the parameter $lambda$.],
 )
 
 #placeholder[
-  Добавьте графики зависимости метрик от $lambda$, $mu$ и размера окна STFT.
-  Для каждого графика укажите число запусков, усреднение и доверительные
-  интервалы, если они есть.
+  Add plots of the metrics as functions of $lambda$, $mu$, and the STFT window
+  size. For each plot, state the number of runs, the averaging procedure, and
+  the confidence intervals, if any.
 ]
 
-== Качественные примеры
+== Qualitative examples
 
 #placeholder[
-  Вставьте спектрограммы смеси, эталонного голоса, восстановленного голоса и
-  разностной матрицы для 2–3 треков. Подпишите оси, нормировку цвета и
-  единицы измерения. Не включайте рисунки без подписей и ссылок в тексте.
+  Insert spectrograms of the mixture, the reference voice, the reconstructed
+  voice, and the residual matrix for 2–3 tracks. Label the axes, the color
+  normalization, and the units. Do not include figures without captions and
+  references in the text.
 ]
 
-== Вычислительная стоимость
+== Computational cost
 
 #todo[
-  Приведите время работы RPCA и всего конвейера, число итераций до остановки,
-  потребление памяти и сравнение с базовыми методами. Отделите стоимость
-  построения спектрограммы от стоимости итераций RPCA.
+  Report the runtime of RPCA and of the entire pipeline, the number of
+  iterations until stopping, memory consumption, and a comparison with the
+  baseline methods. Separate the cost of computing the spectrogram from the
+  cost of the RPCA iterations.
 ]
 
 // ===========================================================================
-= Обсуждение
+= Discussion
 
-== Интерпретация результатов
+== Interpretation of results
 
 #placeholder[
-  Обсудите, подтверждают ли эксперименты гипотезу о низкоранговости
-  аккомпанемента и разреженности вокала. Сравните результаты с числами из
-  исходной статьи, если вы их воспроизводили. Отдельно отметьте случаи, где
-  метод работает хуже базовых.
+  Discuss whether the experiments support the hypothesis that the
+  accompaniment is low-rank and the vocals are sparse. Compare the results
+  with the numbers from the original paper if you reproduced them. Separately
+  note the cases where the method performs worse than the baselines.
 ]
 
-== Ограничения
+== Limitations
 
-Метод RPCA опирается на сильные предположения о структуре данных. В реальных
-записях аккомпанемент не всегда низкоранговый, а вокал не всегда разреженный;
-кроме того, разделение в амплитудной области и использование фазы смеси могут
-вносить артефакты. Качество также зависит от выбора $lambda$, размера окна
-STFT и маски.
+The RPCA method relies on strong assumptions about the structure of the data.
+In real recordings, the accompaniment is not always low-rank and the vocals are
+not always sparse; in addition, separation in the magnitude domain and the use
+of the mixture phase can introduce artifacts. Quality also depends on the
+choice of $lambda$, the STFT window size, and the mask.
 
 #todo[
-  Добавьте ограничения, обнаруженные в ваших экспериментах: неустойчивость к
-  шуму, реверберации, полифонии, смене инструментов, а также ограничения
-  вычислительного бюджета.
+  Add the limitations discovered in your experiments: sensitivity to noise,
+  reverberation, polyphony, instrument changes, as well as computational
+  budget constraints.
 ]
 
-== Воспроизводимость
+== Reproducibility
 
 #todo[
-  Опишите, какие файлы содержат код, параметры и результаты; как запустить
-  эксперимент с нуля; какие seed зафиксированы; где хранятся выходные
-  спектрограммы и метрики.
+  Describe which files contain the code, parameters, and results; how to run
+  the experiment from scratch; which seeds are fixed; and where the output
+  spectrograms and metrics are stored.
 ]
 
 // ===========================================================================
-= Формальная верификация в Lean 4
+= Formal verification in Lean 4
 
-В репозитории уже есть отдельный Lean 4-проект `proofs/`. В нём доказаны четыре
-малых утверждения о точной целочисленной модели: тождество soft thresholding
-при нулевом пороге, критерий нулевой невязки, сумма дополнительных весов и
-сохранение смеси дополнительными масками. Они не доказывают корректность
-полного RPCA/SVD или Python-реализации на числах с плавающей точкой.
+The repository already contains a separate Lean 4 project `proofs/`. It proves
+four small statements about the exact integer model: the identity of soft
+thresholding at zero threshold, the zero-residual criterion, the sum of
+complementary weights, and preservation of the mixture by complementary masks.
+They do not prove the correctness of the full RPCA/SVD or of the Python
+implementation on floating-point numbers.
 
-== Что имеет смысл верифицировать
+== What is worth verifying
 
-Формализация в Lean 4 (с Mathlib) реалистична для конечномерных
-вещественных утверждений, которые не зависят от аудиоконвейера:
+Formalization in Lean 4 (with Mathlib) is realistic for finite-dimensional
+real-valued statements that do not depend on the audio pipeline:
 
-+ свойства поэлементного мягкого порогового преобразования, включая его
-  связь с проксимальным оператором $norm(dot)_1$ в одномерном случае;
-+ оценка $0 <= M_V(f,t) <= 1$ для маски при $p > 0$ и $epsilon_0 > 0$;
-+ алгебраические тождества для дополненной функции Лагранжа и шагов
-  обновления при явно заданных предположениях;
-+ сохранение неотрицательности или ограниченности матриц в упрощённой
-  дискретной модели итерации.
++ properties of element-wise soft thresholding, including its relation to the
+  proximal operator of $norm(dot)_1$ in the one-dimensional case;
++ the bound $0 <= M_V(f,t) <= 1$ for the mask when $p > 0$ and
+  $epsilon_0 > 0$;
++ algebraic identities for the augmented Lagrangian and the update steps under
+  explicitly stated assumptions;
++ preservation of non-negativity or boundedness of matrices in a simplified
+  discrete iteration model.
 
 #placeholder[
-  Выберите 1–2 утверждения, которые действительно нужны проекту. Начните с
-  простой леммы о мягком пороге или маске: она полезна, проверяема и не
-  требует полной формализации SVD. Для каждого утверждения укажите точную
-  формулировку, предположения и файл Lean.
+  Choose 1–2 statements that the project actually needs. Start with a simple
+  lemma about soft thresholding or the mask: it is useful, checkable, and does
+  not require a full formalization of SVD. For each statement, give the exact
+  formulation, the assumptions, and the Lean file.
 ]
 
-== Кандидаты на доказательство
+== Candidates for proof
 
 #todo[
-  Заполните таблицу: утверждение, математическая формулировка, статус
-  (не начато / в работе / доказано), файл, зависимость от Mathlib. Не
-  записывайте «доказано», пока `lake build` не проходит без `sorry` и
-  нежелательных аксиом.
+  Fill in the table: statement, mathematical formulation, status (not started,
+  in progress, or proved), file, and dependence on Mathlib. Do not record
+  “proved” until `lake build` passes without `sorry` and without unwanted
+  axioms.
 ]
 
 #figure(
   datatable(
     (auto, 2fr, auto, 1fr),
-    [Утверждение],
-    [Формулировка],
-    [Статус],
-    [Файл],
-    [Мягкий порог],
-    [$cal(S)_0(x)=x$ в целочисленной модели],
-    [доказано],
+    [Statement],
+    [Formulation],
+    [Status],
+    [File],
+    [Soft threshold],
+    [$cal(S)_0(x)=x$ in the integer model],
+    [proved],
     [`proofs/VoiceSeparation/Scalar.lean`],
-    [Невязка],
+    [Residual],
     [$m-l-s=0 arrow.l.r.double m=l+s$],
-    [доказано],
+    [proved],
     [`proofs/VoiceSeparation/Scalar.lean`],
-    [Дополнительные маски],
-    [$w+(1-w)=1$ и $w x+(1-w)x=x$],
-    [доказано для скаляров],
+    [Complementary masks],
+    [$w+(1-w)=1$ and $w x+(1-w)x=x$],
+    [proved for scalars],
     [`proofs/VoiceSeparation/Scalar.lean`],
-    [Вещественный порог],
-    [свойства $cal(S)_tau$ при $tau>=0$],
-    [#todo[не начато]],
+    [Real threshold],
+    [properties of $cal(S)_tau$ for $tau>=0$],
+    [#todo[not started]],
     [#todo[]],
-    [Шаг Лагранжа],
-    [алгебраическое тождество при заданных предположениях],
-    [#todo[не начато]],
+    [Lagrange step],
+    [algebraic identity under stated assumptions],
+    [#todo[not started]],
     [#todo[]],
   ),
-  caption: [Текущее ядро и кандидаты на формальную верификацию. Доказанные строки относятся только к точной целочисленной модели.],
+  caption: [Current core and candidates for formal verification. Proved rows refer only to the exact integer model.],
 )
 
-== Границы применимости
+== Scope of applicability
 
-Формальная верификация в Lean 4 проверяет математические утверждения о
-вещественных числах и конечных структурах, а не поведение программы на
-IEEE-754 с плавающей точкой. Следующие аспекты остаются вне области
-доказательства: округление и накопление ошибок, устойчивость SVD,
-производительность, корректность STFT/ISTFT и внешних библиотек, а также
-статистическая валидность экспериментов. Утверждения должны явно
-фиксировать предположения; перенос результата на реальный аудиоконвейер
-требует отдельного анализа.
+Formal verification in Lean 4 checks mathematical statements about real numbers
+and finite structures, not the behavior of a program on IEEE-754 floating point.
+The following aspects remain outside the scope of the proof: rounding and error
+accumulation, SVD stability, performance, correctness of STFT/ISTFT and external
+libraries, and the statistical validity of experiments. Statements must state
+their assumptions explicitly; transferring a result to the real audio pipeline
+requires separate analysis.
 
 #placeholder[
-  Опишите, какие численные свойства вы проверяете тестами, а не в Lean:
-  например, относительную невязку, число итераций, диапазон значений маски
-  и совпадение с эталонной реализацией. Не смешивайте формальное
-  доказательство с эмпирической проверкой.
+  Describe which numerical properties you check with tests rather than in Lean:
+  for example, the relative residual, the number of iterations, the range of
+  mask values, and agreement with a reference implementation. Do not mix formal
+  proof with empirical validation.
 ]
 
-== Аудит `sorry` и аксиом
+== `sorry` and axiom audit
 
-Из корня репозитория выполните:
+From the repository root, run:
 
 ```text
 make lean
 ```
 
-Команда запускает `scripts/check_lean.sh`: отклоняет `sorry` и объявленные в
-проекте `axiom`, собирает `proofs/` и печатает аксиомы текущих теорем через
-`proofs/VoiceSeparation/Audit.lean`. Сейчас аудит локальный; CI ещё не создан.
+The command runs `scripts/check_lean.sh`: it rejects `sorry` and project-level
+`axiom` declarations, builds `proofs/`, and prints the axioms of the current
+theorems via `proofs/VoiceSeparation/Audit.lean`. The audit is currently local;
+CI has not been set up yet.
 
 #todo[
-  Расширьте аудит на `admit`, `unsafe`, `@[extern]`, `implemented_by` и
-  `native_decide`, добавьте явный allowlist стандартных аксиом и подключите
-  проверку к CI.
+  Extend the audit to `admit`, `unsafe`, `@[extern]`, `implemented_by`, and
+  `native_decide`, add an explicit allowlist of standard axioms, and connect
+  the check to CI.
 ]
 
-== CI и синхронизация с отчётом
+== CI and synchronization with the report
 
 #todo[
-  Добавьте в CI запуск `make lean` и, при необходимости, кэширование
-  зависимостей. Не добавляйте бейдж «verified» до появления зелёного CI.
+  Add `make lean` to CI and, if necessary, dependency caching. Do not add a
+  “verified” badge until CI is green.
 ]
 
 #placeholder[
-  Свяжите формализованные утверждения с разделами отчёта: для каждой
-  леммы укажите, какую формулу или предположение она поддерживает. При
-  изменении модели в отчёте обновите и формулировку в Lean.
+  Link the formalized statements to the sections of the report: for each
+  lemma, state which formula or assumption it supports. When the model in the
+  report changes, update the Lean formulation as well.
 ]
 
 // ===========================================================================
-= Заключение
+= Conclusion
 
-В работе рассмотрена задача разделения поющих голосов на основе робастного
-анализа главных компонент. Приведена математическая постановка RPCA,
-описаны низкоранговая и разреженная компоненты спектрограммы, алгоритм
-дополненной функции Лагранжа и способ восстановления сигналов с помощью маски.
-Сформулирован план эксперимента и шаблоны для сравнения с базовыми методами.
+This work considered the task of singing voice separation based on robust
+principal component analysis. It presented the mathematical formulation of
+RPCA, described the low-rank and sparse components of the spectrogram, the
+augmented Lagrangian algorithm, and the method for reconstructing signals with
+a mask. An experimental plan and templates for comparison with baseline methods
+were formulated.
 
 #placeholder[
-  Замените этот абзац итоговыми выводами после получения результатов.
-  Сформулируйте 2–4 главных вывода и перечислите направления дальнейшей
-  работы: например, взвешенная ядерная норма, учёт фазы, комбинация RPCA с
-  нейросетевой маской или оценка на более сложных наборах данных.
+  Replace this paragraph with final conclusions after the results are obtained.
+  State 2–4 main conclusions and list directions for further work: for example,
+  a weighted nuclear norm, phase handling, combining RPCA with a neural-network
+  mask, or evaluation on more complex datasets.
 ]
 
 // ===========================================================================
-#bibliography-page("references.bib", title: "Список литературы")
+#bibliography-page("references.bib", title: "Bibliography")
