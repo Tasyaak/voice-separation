@@ -61,10 +61,10 @@ do not automatically prove the correctness of a floating-point implementation.
 
 | Member | Primary area |
 |---|---|
-| A | RPCA mathematics, convergence, Lean 4 verification |
-| O | STFT/ISTFT, masks, datasets, metrics, audio checks |
-| L | full/partial/randomized/adaptive SVD and performance |
-| K | integration, reproducibility, report, slides, planning |
+| A | weighted RPCA, numerical stability, parameter ablations, Lean 4 verification |
+| O | classical RPCA and full/partial/randomized/adaptive SVD backends |
+| L | STFT/ISTFT, masks, datasets, metrics, gammatone/harmonic/VAD extensions |
+| K | integration, controlled benchmarks, reproducibility, report, slides, planning |
 
 Roles can be reassigned in `planning/plan.csv` and `planning/team-plan.md`.
 
@@ -260,12 +260,12 @@ environment. The complete platform-specific graph, including hashes, is in
 
 | Package | Constraint | Locked version | Purpose | Main users |
 |---|---|---:|---|---|
-| `numpy` | `>=1.26` | 2.5.5 | arrays, masks, dense SVD, randomized linear algebra | A, L, O |
-| `scipy` | `>=1.11` | 1.18.1 | scientific computing, signal processing, sparse operations | A, L, O |
-| `soundfile` | `>=0.12` | 0.14.0 | WAV/FLAC reading and writing | O, K |
-| `librosa` | `>=0.10` | 1.0.1 | STFT/ISTFT, resampling, audio utilities | O |
-| `mir_eval` | `>=0.8` | 0.8.2 | SDR/SIR/SAR and related evaluation metrics | O, K |
-| `matplotlib` | `>=3.8` | 3.11.2 | experiment and diagnostic plots | O, L, K |
+| `numpy` | `>=1.26` | 2.5.5 | arrays, masks, dense SVD, randomized linear algebra | O, A, L |
+| `scipy` | `>=1.11` | 1.18.1 | scientific computing, signal processing, sparse operations | O, A, L |
+| `soundfile` | `>=0.12` | 0.14.0 | WAV/FLAC reading and writing | L, K |
+| `librosa` | `>=0.10` | 1.0.1 | STFT/ISTFT, resampling, audio utilities | L |
+| `mir_eval` | `>=0.8` | 0.8.2 | SDR/SIR/SAR and related evaluation metrics | L, K |
+| `matplotlib` | `>=3.8` | 3.11.2 | experiment and diagnostic plots | L, A, K |
 | `pytest` | `>=8` | 9.2.0 | tests | all |
 | `ruff` | `>=0.6` | 0.17.6 | linting and formatting checks | all |
 
@@ -360,7 +360,7 @@ The Python package is currently a scaffold: it has no experiment CLI yet. The
 commands below describe the available workflows and the intended dependency
 profiles; they do not imply that an RPCA implementation already exists.
 
-### A — RPCA mathematics and Lean verification
+### A — weighted RPCA, stability, and Lean verification
 
 Recommended profile:
 
@@ -376,9 +376,16 @@ uv run --locked --extra dev ruff check .
 make lean
 ```
 
+Planned responsibilities include:
+
+- the weighted singular-value objective and its nonconvex caveats;
+- convergence and conditioning diagnostics;
+- numerical-stability and parameter-ablation studies;
+- Lean 4 exact-arithmetic proofs and the axiom audit.
+
 Primary paths:
 
-- `src/voice_separation/` — planned RPCA/IALM/SVT modules;
+- `src/voice_separation/` — planned weighted-RPCA and stability modules;
 - `tests/` — numerical and invariant tests;
 - `proofs/` — Lean 4 exact-arithmetic model;
 - `docs/lean-verification.md` — proof scope and trust boundary.
@@ -386,7 +393,43 @@ Primary paths:
 Lean does not require the Python scientific dependencies. The Nix shell uses
 its pinned Lean 4.35.0 directly; non-Nix users can install it through `elan`.
 
-### O — audio front-end and evaluation
+### O — classical RPCA and SVD backends
+
+Recommended profile:
+
+```bash
+make install-dev
+```
+
+The base dependencies provide NumPy/SciPy. Planned responsibilities include:
+
+- classical IALM/RPCA with full SVD and singular-value thresholding;
+- partial/truncated SVD;
+- randomized range finding, oversampling, and power iterations;
+- adaptive rank, subspace residual checks, and full-SVD fallback;
+- backend-level approximation and convergence tests.
+
+Primary paths:
+
+- `src/voice_separation/` — planned classical-RPCA and SVD modules;
+- `tests/` — backend correctness and numerical invariants;
+- `configs/experiment.example.toml` — SVD/RPCA configuration template;
+- `docs/research-questions.md` — SVD research questions and experiment matrix.
+
+For backend benchmarks, explicitly record thread settings and BLAS/LAPACK
+implementation. For example, a single-thread run can be requested with:
+
+```bash
+OMP_NUM_THREADS=1 \
+OPENBLAS_NUM_THREADS=1 \
+MKL_NUM_THREADS=1 \
+uv run --locked --extra dev python <benchmark-command>
+```
+
+Do not assume that one thread setting is optimal. K must use the same setting
+for all methods in a controlled comparison and record it in the manifest.
+
+### L — audio front-end and evaluation
 
 Recommended profile:
 
@@ -397,9 +440,10 @@ make install-evaluation
 This installs `librosa`, `mir_eval`, and `matplotlib` in addition to the base
 dependencies. Planned responsibilities include:
 
+- dataset manifests, licences, checksums, and split hygiene;
 - STFT/ISTFT and magnitude/complex spectrogram handling;
 - soft and complementary masks;
-- dataset manifests and split hygiene;
+- gammatone/cochleagram and harmonic/VAD mask extensions;
 - SDR/SIR/SAR/SI-SDR evaluation;
 - listening checks and result plots.
 
@@ -412,37 +456,7 @@ Primary paths:
 Datasets are not included. Keep them under the ignored `data/` directory and
 record dataset version, licence, checksums, split, and preprocessing.
 
-### L — SVD acceleration and performance
-
-Recommended profile:
-
-```bash
-make install-dev
-```
-
-The base dependencies provide NumPy/SciPy. Planned work includes:
-
-- full and partial/truncated SVD;
-- randomized range finding and oversampling;
-- power iterations;
-- adaptive rank and residual checks;
-- full-SVD fallback;
-- runtime, memory, conditioning, and seed-sensitivity benchmarks.
-
-For fair benchmarks, explicitly record thread settings and BLAS/LAPACK
-implementation. For example, a single-thread run can be requested with:
-
-```bash
-OMP_NUM_THREADS=1 \
-OPENBLAS_NUM_THREADS=1 \
-MKL_NUM_THREADS=1 \
-uv run --locked --extra dev python <benchmark-command>
-```
-
-Do not assume that one thread setting is optimal. Use the same setting for all
-methods in a comparison and record it in the experiment manifest.
-
-### K — integration, report, slides, and planning
+### K — integration, benchmarking, report, slides, and planning
 
 Recommended profile:
 
@@ -461,6 +475,15 @@ make slides
 make test
 make lint
 ```
+
+Planned responsibilities include:
+
+- integrating the audio, RPCA, weighted-RPCA, and SVD components;
+- orchestrating the controlled quality/runtime/memory benchmark matrix;
+- enforcing identical preprocessing, masks, stopping rules, hardware, and
+  thread settings across compared methods;
+- maintaining experiment manifests and reproduction commands;
+- synchronizing the report, slides, Kanban, and Gantt.
 
 Primary paths:
 

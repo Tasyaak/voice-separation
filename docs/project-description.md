@@ -2,7 +2,7 @@
 
 **Project brief.** Reproduction and extension of Li, Hu & Wang (2023), *Sensors* **23**(6):3015, DOI [10.3390/s23063015](https://doi.org/10.3390/s23063015).
 
-**Team.** Four MSc students (A, O, L, K). A owns the Lean 4 verification track; the remaining empirical work is shared. This document is a research plan, not a report of completed results.
+**Team.** Four MSc students (A, O, L, K). A owns weighted RPCA, numerical stability, parameter ablations, and Lean 4 verification. O owns classical RPCA and the full, partial/truncated, randomized, and adaptive-rank SVD backends. L owns the audio front end, masks, datasets, metrics, and gammatone/harmonic/VAD extensions. K owns integration, controlled benchmarking, reproducibility, the report, and the slides. This document is a research plan, not a report of completed results.
 
 **Language note.** This document is written in English. An earlier source brief, with grammar and formatting corrected, is preserved as an English translation in Appendix A; its technical content is unchanged.
 

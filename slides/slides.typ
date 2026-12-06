@@ -208,10 +208,10 @@
 // 10 — team plan
 #slide(title: [Team and Work Plan])[
   *Roles (A/O/L/K; names to be confirmed)*
-  - A — RPCA/IALM, convergence, Lean 4, and proof audit
-  - O — STFT/masks, data, metrics, and listening checks
-  - L — partial/randomized/adaptive SVD and performance
-  - K — integration, reproducibility, report, slides, and plan
+  - A — weighted RPCA, stability, ablations, Lean 4, and proof audit
+  - O — classical RPCA and full/partial/randomized/adaptive SVD
+  - L — STFT/masks, data, metrics, gammatone/harmonic/VAD, and listening checks
+  - K — integration, controlled benchmarks, reproducibility, report, slides, and plan
   #v(10pt)
   *Schedule (12 weeks; details in `planning/`)*
   - Weeks 1–4: data, STFT, metrics, RPCA baseline

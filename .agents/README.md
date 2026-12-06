@@ -77,11 +77,10 @@ that area.
 
 | Area | Primary owner | Typical paths |
 | --- | --- | --- |
-| Mathematical/numerical core | Role 1 | `src/voice_separation/`, `tests/` |
-| Lean verification | Role 1 (A) | `proofs/`, `scripts/check_lean.sh`, `docs/lean-verification.md` |
-| Audio front-end and evaluation | Role 2 | `src/voice_separation/`, `data/manifests/`, evaluation scripts |
-| Randomized SVD and performance | Role 3 | `src/voice_separation/`, `benchmarks/` |
-| Integration and reporting | Role 4 | `src/voice_separation/`, `configs/`, `planning/`, `report/`, `slides/` |
+| Weighted RPCA, stability, and Lean verification | Role 1 (A) | weighted/stability modules, `proofs/`, `scripts/check_lean.sh`, `docs/lean-verification.md` |
+| Classical RPCA and SVD backends | Role 2 (O) | IALM/full SVD, partial/randomized/adaptive SVD modules and tests |
+| Audio front-end and evaluation | Role 3 (L) | STFT/masks, `data/manifests/`, metrics, gammatone/harmonic/VAD extensions |
+| Integration, benchmarking, and reporting | Role 4 (K) | pipeline, `benchmarks/`, `configs/`, `planning/`, `report/`, `slides/` |
 
 Final ownership and reassignment live in `.agents/team.md`. The table above
 is only a summary. Paths are proposed defaults and should be adjusted once the
