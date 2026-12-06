@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Local data and experiment products
+/data/
+/artifacts/
+/outputs/
+/runs/
+*.wav
+*.flac
+*.mp3
+*.npy
+*.npz
+
+# Typst build products
+/report/*.pdf
+/report/.typst-cache/
+/slides/*.pdf
+/slides/.typst-cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Lean/Lake build products. The manifest is committed for reproducible builds.
+/proofs/.lake/

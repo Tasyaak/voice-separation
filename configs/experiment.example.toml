@@ -1,0 +1,21 @@
+# Copy to configs/experiment.toml and edit. Never commit dataset paths containing
+# personal data or credentials.
+[experiment]
+name = "rpca-baseline"
+seed = 0
+output_dir = "artifacts/rpca-baseline"
+
+[audio]
+sample_rate = 44100
+n_fft = 2048
+hop_length = 512
+window = "hann"
+
+[rpca]
+lambda_scale = 1.0             # lambda = scale / sqrt(max(m, n))
+max_iterations = 100
+tolerance = 1e-7
+mu = 1.0
+rho = 1.5
+svd_backend = "full"           # full | partial | randomized | adaptive
+mask_power = 1.0

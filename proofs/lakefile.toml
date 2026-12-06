@@ -1,0 +1,6 @@
+name = "voice-separation-proofs"
+version = "0.1.0"
+defaultTargets = ["VoiceSeparation"]
+
+[[lean_lib]]
+name = "VoiceSeparation"

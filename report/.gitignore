@@ -1,0 +1,9 @@
+# Generated report outputs (keep source assets in fonts/ and images/)
+/main.pdf
+/*.pdf
+/*.png
+
+# Typst/LSP scratch files, if any
+*.aux
+*.log
+*.toc
