@@ -1,0 +1,3 @@
+# Keep the slide source tree source-only.
+/*.pdf
+/slide-*.png

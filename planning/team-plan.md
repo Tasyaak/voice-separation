@@ -1,0 +1,58 @@
+# Team plan
+
+The initials come from the existing repository README. Reassign owners by editing
+`planning/plan.csv`; the Gantt and Kanban views are regenerated from that file.
+
+## Roles
+
+| Person | Primary role | Owns | Must review |
+|---|---|---|---|
+| A | Mathematical core and formal verification | RPCA/IALM, weighted objective, convergence diagnostics, Lean 4 exact-arithmetic proofs and proof audit | Numerical changes by L; proof statements by K |
+| O | Audio front-end and evaluation | STFT/ISTFT, masks, datasets, metrics, listening checks | Audio-facing changes by A |
+| L | SVD acceleration and performance | full/partial/randomized/adaptive SVD, benchmarks, stability | Performance claims by A |
+| K | Integration, reproducibility, delivery | pipeline, experiment manifests, report, slides, planning, CI coordination | Every milestone release; Lean claims against proof status |
+
+Roles are not silos. Each person should review one other person's pull request
+before merge, and K should not become the only person who understands integration.
+
+## Working agreement
+
+1. One task = one owner and one acceptance criterion in `planning/plan.csv`.
+2. Keep changes small; open a pull request or ask for review before merging.
+3. Record every experiment in a manifest: commit, config, dataset subset, seed,
+   command, runtime, hardware, and output path.
+4. Never compare methods with different preprocessing, masks, stopping rules, or
+   hardware unless the difference is the declared experimental variable.
+5. Report failed runs and numerical failures; do not silently discard them.
+6. Keep Lean claims precise: a theorem about an exact model does not automatically prove the
+   floating-point Python implementation correct. Record the model, assumptions, axioms, and
+   any `sorry` declarations.
+7. Update task status when work starts and immediately when it finishes.
+
+## Suggested cadence
+
+- **Weekly planning:** 30 minutes; K facilitates, owners update statuses.
+- **Technical checkpoint:** 45 minutes; demonstrate runnable output, not slides.
+- **Milestone review:** all four people; verify acceptance criteria and decide
+  whether the next milestone is unblocked.
+
+## Branches and handoffs
+
+- Branch: `feat/<task-id>-short-name`, for example `feat/RPCA-01-ialm-baseline`.
+- Commit messages should include the task ID when practical.
+- A handoff must state: what changed, how to run it, tests/evidence, known risks,
+  and the next task ID.
+- Integration branch: `main`; require one review for code and two reviews for
+  changes that affect reported results.
+
+## Definition of done
+
+A task is done only when:
+
+- acceptance criteria in `planning/plan.csv` are satisfied;
+- code/config is committed and another team member can reproduce the result;
+- tests or a documented numerical validation pass;
+- Lean tasks additionally require `lake build`, a `sorry`/axiom audit, and a note mapping
+  each theorem to the exact model it verifies;
+- limitations and failed cases are recorded;
+- report/slide implications are noted in the task or experiment log.
