@@ -34,7 +34,7 @@
 | REPORT-01 | Draft methods and experimental setup in report | K | M6 | 10–10 | RPCA-02;BENCH-01 | Claims map to experiment manifests and citations |
 | SLIDES-01 | Draft results-oriented presentation | K | M6 | 10–11 | REPORT-01 | Slides contain verified results and clear limitations |
 | REPRO-01 | Create clean reproduction command and audit | K | M6 | 11–11 | BENCH-01;REPORT-01 | Fresh checkout reproduces headline table or documents blockers |
-| REVIEW-01 | Cross-review code report slides Lean proofs and results | K | M6 | 11–11 | SLIDES-01;REPRO-01;LEAN-05 | Every team member signs off; open issues are triaged |
+| REVIEW-01 | Cross-review code report slides Lean proofs and results | K | M6 | 11–11 | SLIDES-01;REPRO-01 | Every team member signs off; open issues are triaged |
 | FINAL-01 | Finalize report slides and repository release | K | M6 | 12–12 | REVIEW-01 | Report and slides compile; final commit is tagged |
 
 ## Ready
