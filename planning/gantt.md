@@ -21,7 +21,7 @@ gantt
     MASK-01 Implement complementary soft masks and reconstruction :backlog, 4, 2w
     PIPE-01 Implement end-to-end separation pipeline and consistent RPCA input scaling :backlog, 5, 2w
     section M3
-    WRPCA-01 Implement weighted singular-value penalty :backlog, 5, 2w
+    WRPCA-01 Implement weighted singular-value penalty :review, 5, 2w
     GAM-01 Prototype gammatone front-end and compare with STFT :backlog, 7, 1w
     HARM-01 Prototype harmonic and VAD mask extensions :backlog, 8, 1w
     LEAN-01 Define exact Lean model and theorem inventory :backlog, 4, 1w

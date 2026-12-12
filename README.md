@@ -376,16 +376,20 @@ uv run --locked --extra dev ruff check .
 make lean
 ```
 
-Planned responsibilities include:
+Responsibilities include:
 
 - the weighted singular-value objective and its nonconvex caveats;
 - convergence and conditioning diagnostics;
 - numerical-stability and parameter-ablation studies;
 - Lean 4 exact-arithmetic proofs and the axiom audit.
 
+The weighted penalty is implemented in
+`src/voice_separation/weighted_rpca.py`; see [WRPCA-01](docs/wrpca-01.md).
+Stability and ablation studies remain planned.
+
 Primary paths:
 
-- `src/voice_separation/` — planned weighted-RPCA and stability modules;
+- `src/voice_separation/` — weighted-RPCA implementation and planned stability modules;
 - `tests/` — numerical and invariant tests;
 - `proofs/` — Lean 4 exact-arithmetic model;
 - `docs/lean-verification.md` — proof scope and trust boundary.
@@ -655,6 +659,9 @@ Generated PDFs are not committed.
 
 - `docs/project-description.md` — detailed problem statement and methods;
 - `docs/research-questions.md` — hypotheses and experiment matrix;
+- `docs/rpca-01.md` — classical IALM/full-SVT baseline interface and evidence;
+- `docs/wrpca-01.md` — weighted singular-value penalty, reweighting,
+  nonconvexity caveats, and paper deviations;
 - `docs/lean-verification.md` — formal-verification scope and roadmap;
 - `docs/references.md` — starter bibliography.
 
