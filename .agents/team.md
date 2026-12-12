@@ -10,10 +10,10 @@ If this file and `planning/team-plan.md` disagree, update both.
 
 | ID | Role | Person | Core responsibility | Primary review duty |
 | --- | --- | --- | --- | --- |
-| R1 | Weighted RPCA, stability, and Lean verification | A | weighted objective and caveats, convergence diagnostics, conditioning/stability study, parameter ablations, Lean 4 specification, proofs, and trust audit | Weighted-RPCA and Lean changes; numerical semantics proposed by R2 |
+| R1 | Weighted RPCA, stability, and Lean verification | A | weighted objective and caveats, convergence diagnostics, conditioning/stability study, bounded parameter and convergence experiments, Lean 4 specification, proofs, and trust audit | Weighted-RPCA and Lean changes; numerical semantics proposed by R2 |
 | R2 | Classical RPCA and SVD backends | O | IALM with full SVD/SVT, partial/truncated SVD, randomized SVD, power iterations, adaptive rank, residual checks, full-SVD fallback | Classical RPCA/SVD correctness, rank behavior, approximation diagnostics |
 | R3 | Audio front-end and evaluation | L | STFT/ISTFT, masks, mixtures, dataset manifests, split hygiene, metrics, gammatone/harmonic/VAD extensions, listening checks | Audio I/O, dataset, metric, mask, and listening claims |
-| R4 | Integration, benchmarking, and reporting | K | pipeline/CLI/config, controlled benchmark matrix, experiment registry, report, slides, Kanban/Gantt sync, delivery checks | Integration, benchmark fairness, reproducibility, report/slide consistency |
+| R4 | Integration, benchmarking, and reporting | K | pipeline/CLI/config and consistent RPCA input scaling, controlled benchmark matrix, experiment registry, report, slides, Kanban/Gantt sync, delivery checks | Integration, benchmark fairness, reproducibility, report/slide consistency |
 
 R1 and R2 must review each other's numerical changes at least once per
 milestone. R3 and R4 pair on result tables so that numbers in the report and

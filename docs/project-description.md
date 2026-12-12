@@ -100,6 +100,56 @@ This preserves consistency with the observed mixture at the complex-STFT level. 
 - Spectral overlap and phase errors limit achievable separation.
 - Repeated full SVDs are expensive for realistic spectrograms.
 
+### 2.4 End-to-end separation pipeline (PIPE-01)
+
+The integration task connects the independently tested audio, numerical, and
+masking components. It does not reimplement them.
+
+```text
+Mixture -> complex STFT X -> magnitude M = |X|
+                             |
+                             v
+                       normalize M
+                             |
+                             v
+                    RPCA / WRPCA solver
+                   (selected SVD backend)
+                             |
+                             v
+                      inverse scaling
+                             |
+                             v
+                       masks Wv, Wa
+                             |
+                 apply to original complex X
+                             |
+                             v
+                   ISTFT -> estimated sources
+```
+
+For nonzero inputs the common classical-RPCA convention is
+
+$$
+c = \|M\|_F,\qquad \widetilde M = M/c,\qquad
+(L,S) = (c\widetilde L,c\widetilde S).
+$$
+
+Handle zero input without division. Positive homogeneity preserves the
+classical PCP minimizers under scaling, but the finite-tolerance IALM stopping
+policy depends on the input scale; see [RPCA-01](rpca-01.md). Apply scaling once
+outside the solver, retain the original complex STFT for masking, and restore
+component units before constructing masks. Keep the full-SVD reference policy
+unchanged. Record the scaling factor, effective solver settings (including
+penalty units), convergence status, and diagnostics. If weighted RPCA uses
+scale-dependent weights or parameters, document and validate that convention
+rather than assume classical scale invariance transfers to it.
+
+K owns this common pipeline; O and A review the numerical contract and L
+reviews the audio contract. Integrate the baseline first and add other methods
+as their interfaces become available. Final benchmarks compare identical
+inputs and frozen settings, with IALM parameter changes evaluated separately
+from changes to the SVD backend.
+
 ## 3. Baseline: PCP solved by IALM with full SVD
 
 The repository baseline is unweighted PCP solved by the inexact augmented Lagrange multiplier (IALM) method, with a full dense SVD at each iteration and soft ratio masks for reconstruction. Exact initialization, stopping tolerances, and penalty update rules must be taken from the source paper or a documented implementation; they should not be guessed.
