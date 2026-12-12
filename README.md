@@ -457,8 +457,17 @@ Primary paths:
 - `configs/experiment.example.toml` — configuration template;
 - `docs/research-questions.md` — evaluation protocol and experiment matrix.
 
-Datasets are not included. Keep them under the ignored `data/` directory and
-record dataset version, licence, checksums, split, and preprocessing.
+Dataset archives are versioned with Git LFS; extracted audio stays under the
+ignored `data/` directory. Fetch and extract them with:
+
+```bash
+make data-fetch
+make data-extract
+```
+
+`docs/datasets.md` records the archives, sizes, SHA-256 checksums, sources,
+licence constraints, and the tracked split inventory. Do not add extracted
+audio to Git; see that file before adding another dataset.
 
 ### K — integration, benchmarking, report, slides, and planning
 

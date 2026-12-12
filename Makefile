@@ -1,4 +1,4 @@
-.PHONY: help install install-core install-audio install-evaluation install-dev lock-check versions test lint english plan lean report slides clean
+.PHONY: help install install-core install-audio install-evaluation install-dev lock-check versions test lint english plan lean report slides data-fetch data-extract clean
 
 help:
 	@printf '%s\n' \
@@ -16,6 +16,8 @@ help:
 	  'make lean                Build Lean proofs and run sorry/axiom audit' \
 	  'make report              Compile report/main.typ to report/main.pdf' \
 	  'make slides              Compile slides/slides.typ to slides/slides.pdf' \
+	  'make data-fetch          Download LFS dataset archives into data/raw/' \
+	  'make data-extract        Extract data/raw archives into data/extracted/' \
 	  'make clean               Remove generated planning and Typst outputs'
 
 install:
@@ -59,6 +61,15 @@ report:
 
 slides:
 	typst compile --root . --font-path slides/fonts slides/slides.typ slides/slides.pdf
+
+data-fetch:
+	git lfs pull
+
+# Extracted audio is deliberately untracked; see docs/datasets.md.
+data-extract:
+	mkdir -p data/extracted/MUSDB18-7-STEMS data/extracted/DSD100subset
+	unzip -q -o data/raw/MUSDB18-7-STEMS.zip -d data/extracted/MUSDB18-7-STEMS
+	unzip -q -o data/raw/DSD100subset-2024-06-02.zip -d data/extracted/DSD100subset
 
 clean:
 	rm -f report/main.pdf slides/slides.pdf
