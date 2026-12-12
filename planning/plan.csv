@@ -3,7 +3,7 @@ SCOPE-01,Freeze research questions and success criteria,K,Done,M0,1,1,,High,"Res
 DATA-01,Select datasets and create split manifest,L,Backlog,M1,1,2,SCOPE-01,High,"Dataset licenses, splits, checksums, and subset are documented"
 AUDIO-01,Implement STFT/ISTFT and mixture invariants,L,Backlog,M1,2,3,DATA-01,High,"Round-trip and x=v+a tests pass on fixtures"
 EVAL-01,Implement evaluation harness and metrics,L,Backlog,M1,3,4,AUDIO-01,High,"Metrics reproduce on deterministic synthetic fixtures"
-RPCA-01,Implement classical IALM with full SVD and SVT,O,Backlog,M2,3,4,AUDIO-01,High,"Primal/dual residuals and convergence are tested"
+RPCA-01,Implement classical IALM with full SVD and SVT,O,Review,M2,3,4,AUDIO-01,High,"Primal/dual residuals and convergence are tested"
 RPCA-02,Validate classical full-SVD RPCA on synthetic data,O,Backlog,M2,4,5,RPCA-01,High,"Recovery and failure cases are documented"
 MASK-01,Implement complementary soft masks and reconstruction,L,Backlog,M2,4,5,RPCA-01,High,"Mixture consistency and mask edge cases are tested"
 WRPCA-01,Implement weighted singular-value penalty,A,Backlog,M3,5,6,RPCA-02,High,"Weights, nonconvex caveat, and convergence are documented"
