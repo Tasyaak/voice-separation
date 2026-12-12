@@ -27,8 +27,7 @@ gantt
     LEAN-02 Prove scalar threshold and mask invariants :backlog, 5, 2w
     section M4
     SVD-01 Implement partial/truncated SVD backend :backlog, 5, 2w
-    RSVD-01 Implement randomized SVD with oversampling :backlog, 6, 2w
-    RSVD-02 Add power iterations and subspace residual checks :backlog, 7, 2w
+    RSVD-01 Implement randomized SVD with oversampling, power iterations, and residual checks :backlog, 6, 3w
     ADAPT-01 Implement adaptive rank and full-SVD fallback :backlog, 8, 2w
     LEAN-03 Prove decomposition and residual invariants :backlog, 7, 2w
     section M5
