@@ -53,7 +53,7 @@
 
 | ID | Task | Owner | Milestone | Weeks | Depends on | Acceptance |
 |---|---|---|---|---:|---|---|
-| RPCA-01 | Implement classical IALM with full SVD and SVT | O | M2 | 3–4 | AUDIO-01 | Primal/dual residuals and convergence are tested |
+| — | No tasks | — | — | — | — | — |
 
 ## Blocked
 
@@ -66,6 +66,7 @@
 | ID | Task | Owner | Milestone | Weeks | Depends on | Acceptance |
 |---|---|---|---|---:|---|---|
 | SCOPE-01 | Freeze research questions and success criteria | K | M0 | 1–1 | — | Research questions and metrics are documented and reviewed |
+| RPCA-01 | Implement classical IALM with full SVD and SVT | O | M2 | 3–4 | AUDIO-01 | Primal/dual residuals and convergence are tested |
 
 ## Tracking rules
 
