@@ -20,6 +20,7 @@ result-*
 
 # Local data and experiment products
 /data/
+/docs/papers/
 /artifacts/
 /outputs/
 /runs/
