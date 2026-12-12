@@ -20,9 +20,8 @@
 | GAM-01 | Prototype gammatone front-end and compare with STFT | L | M3 | 7–7 | WRPCA-01 | Front-end comparison is controlled and reproducible |
 | HARM-01 | Prototype harmonic and VAD mask extensions | L | M3 | 8–8 | WRPCA-01 | Ablations isolate each extension and failure modes are logged |
 | SVD-01 | Implement partial/truncated SVD backend | O | M4 | 5–6 | RPCA-01 | Backend matches full SVT on test matrices |
-| RSVD-01 | Implement randomized SVD with oversampling | O | M4 | 6–7 | SVD-01 | Approximation error and runtime are measured |
-| RSVD-02 | Add power iterations and subspace residual checks | O | M4 | 7–8 | RSVD-01 | Residual trigger and fallback behavior are tested |
-| ADAPT-01 | Implement adaptive rank and full-SVD fallback | O | M4 | 8–9 | RSVD-02 | Rank decisions are logged and never silently truncate |
+| RSVD-01 | Implement randomized SVD with oversampling, power iterations, and residual checks | O | M4 | 6–8 | RPCA-01 | Configurable oversampling and power iterations are implemented; approximation error, orthogonality, residual checks, reproducibility, and runtime are evaluated against full SVD |
+| ADAPT-01 | Implement adaptive rank and full-SVD fallback | O | M4 | 8–9 | RSVD-01 | Rank decisions are logged and never silently truncate |
 | STAB-01 | Run conditioning and numerical-stability study | A | M5 | 9–9 | RPCA-02;ADAPT-01 | Residual, rank, tolerance, and conditioning results are reported |
 | BENCH-01 | Run controlled quality/runtime/memory benchmark matrix | K | M5 | 9–10 | EVAL-01;WRPCA-01;GAM-01;HARM-01;ADAPT-01;STAB-01 | Same preprocessing, masks, hardware, and stopping policy are enforced |
 | TUNE-01 | Run predeclared parameter and ablation experiments | A | M5 | 10–10 | BENCH-01 | Search space and selected settings are documented without test leakage |
