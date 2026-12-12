@@ -7,10 +7,10 @@ The initials come from the existing repository README. Reassign owners by editin
 
 | Person | Primary role | Owns | Must review |
 |---|---|---|---|
-| A | Weighted RPCA, stability, and formal verification | weighted objective, convergence diagnostics, conditioning/stability study, parameter ablations, Lean 4 proofs and proof audit | Classical RPCA/SVD changes by O; proof statements by K |
+| A | Weighted RPCA, stability, and formal verification | weighted objective, convergence diagnostics, conditioning/stability study, bounded parameter and convergence experiments, Lean 4 proofs and proof audit | Classical RPCA/SVD changes by O; proof statements by K |
 | O | Classical RPCA and SVD backends | IALM with full SVD/SVT, partial/truncated SVD, randomized SVD, power iterations, adaptive rank, full-SVD fallback | Weighted-RPCA and Lean semantics by A; audio contracts by L |
 | L | Audio front-end and evaluation | datasets, STFT/ISTFT, masks, metrics, gammatone front end, harmonic/VAD masks, listening checks | Numerical interfaces by O; result reporting by K |
-| K | Integration, benchmarking, reproducibility, delivery | pipeline, controlled benchmark matrix, experiment manifests, report, slides, planning, CI coordination | Every milestone release; inputs from A, O, and L |
+| K | Integration, benchmarking, reproducibility, delivery | pipeline and consistent RPCA input scaling, controlled benchmark matrix, experiment manifests, report, slides, planning, CI coordination | Every milestone release; inputs from A, O, and L |
 
 Roles are not silos. A and O review each other's numerical changes, L reviews
 audio/evaluation contracts, and K coordinates cross-cutting benchmarks and
@@ -29,6 +29,12 @@ integration. K should not become the only person who understands integration.
    floating-point Python implementation correct. Record the model, assumptions, axioms, and
    any `sorry` declarations.
 7. Update task status when work starts and immediately when it finishes.
+8. Preserve the classical full-SVD reference policy; use the same recorded
+   input scaling across compared backends. Evaluate changes to IALM parameters
+   or penalty updates separately from SVD acceleration.
+9. Begin baseline integration and development benchmarks as soon as their inputs
+   are runnable. Final benchmarks require the declared methods and frozen
+   validation settings; record failed or missing runs explicitly.
 
 ## Suggested cadence
 

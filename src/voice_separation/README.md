@@ -12,7 +12,9 @@ Package modules (including planned work)
 - `svd.py` - full-SVD thresholding reference. Partial, randomized, and adaptive backends are planned.
 - `masks.py` — soft/complementary time-frequency masks.
 - `metrics.py` — separation metrics and evaluation helpers.
-- `pipeline.py` — end-to-end mixture → vocals/accompaniment workflow.
+- `pipeline.py` — end-to-end mixture → vocals/accompaniment workflow, including
+  consistent RPCA input scaling, inverse scaling, zero-input handling, backend
+  selection, and convergence status (planned `PIPE-01`).
 
 Keep numerical kernels independent from audio I/O so they can be unit-tested on
 small deterministic matrices.

@@ -118,11 +118,13 @@ The matrix separates the baseline, the source-paper method, and the proposed ext
 ## 5. Protocol
 
 1. **Data.** Use ccMixter and DSD100 as in the source paper, subject to license and availability. Document the exact tracks, excerpts, and split. If only a subset is practical, state the selection rule and report per-track results.
-2. **Preprocessing.** Downmix to single channel, resample to a fixed rate, and fix STFT/cochleagram parameters. Store the parameters in a configuration file.
+2. **Preprocessing.** Downmix to single channel, resample to a fixed rate, and fix STFT/cochleagram parameters. Store the parameters in a configuration file. Use the common input-scaling and inverse-scaling convention in the [pipeline description](project-description.md#24-end-to-end-separation-pipeline-pipe-01); record scaling factors and effective penalty units.
 3. **Reference decomposition.** Run full-SVD PCP on each selected mixture to obtain the reference singular spectrum, residual trajectory, and quality. Save the singular values and iteration diagnostics.
 4. **Approximation study.** For each target rank, run truncated, randomized, and adaptive variants from identical initializations. Record approximation error before masking, not only final audio metrics.
 5. **Masking and reconstruction.** Use identical mask exponent, epsilon, and ISTFT settings across variants. Verify `W_v + W_a = 1` numerically and check mixture consistency.
 6. **Weighted pipeline.** Reproduce the source-paper front end and masks as closely as the available description and code allow. Record every deviation from the paper.
+Before final held-out evaluation, use a small predefined validation-only study (`TUNE-01`) to select and freeze settings. Compare changes to the IALM penalty or initialization separately from SVD changes, at comparable accuracy; report iteration count, total runtime, and convergence status. A new penalty policy is optional. Preliminary development benchmarks may run before all variants are ready.
+
 7. **Statistics.** Report per-track results and paired differences. Use confidence intervals and a pre-declared significance procedure; do not select the best seed or the best track.
 8. **Artifacts.** Save configurations, seeds, logs, singular-value traces, residual traces, and metric tables. Runtime claims require a reproducible benchmark script.
 
