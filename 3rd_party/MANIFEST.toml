@@ -149,7 +149,7 @@ archive_sha256 = ""
 redistribute = false
 source_offer = ""
 install = { extra = "reference", import = "rpca" }
-notes = "ADMM/PCP with trimming; not IALM and not weighted RPCA. Slow on large spectrograms; use only for cross-checks."
+notes = "Accelerated alternating projections (not ADMM/PCP with trimming). Not IALM and not weighted RPCA. Slow on large spectrograms; use only for cross-checks."
 
 [[third_party]]
 name = "stempeg"
@@ -278,7 +278,7 @@ kind = "external"
 status = "reference-only"
 purpose = "Equation reference for weighted nuclear-norm proximal minimization."
 used_by = ["docs/wrpca-01.md"]
-upstream_url = "https://www4.comp.polyu.edu.hk/~cslzhang/paper/WNNM_code.zip"
+upstream_url = "https://www4.comp.polyu.edu.hk/~cslzhang/code/WNNM_code.zip"
 upstream_version = "n/a"
 upstream_revision = "unversioned"
 retrieved_at = "2026-12-13"
