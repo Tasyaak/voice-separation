@@ -35,6 +35,7 @@ EXCLUDED_DIRECTORIES = {
     "__pycache__",
     "node_modules",
     "result",
+    "vendor",
     "venv",
 }
 CYRILLIC_RANGES = ((0x0401, 0x0401), (0x0410, 0x044F), (0x0451, 0x0451))

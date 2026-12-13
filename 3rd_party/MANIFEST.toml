@@ -56,6 +56,78 @@ install = { extra = "mss", import = "musdb" }
 notes = "Requires ffmpeg for STEMS decoding; ffmpeg is provided by the Nix shell."
 
 [[third_party]]
+name = "nussl (RPCA reference)"
+slug = "nussl-rpca"
+kind = "reference"
+status = "reference-only"
+purpose = "Read-only reference for the Huang 2012 IALM RPCA and mask pipeline."
+used_by = ["docs/third-party-runs.md", "docs/rpca-01.md"]
+upstream_url = "https://github.com/nussl/nussl"
+upstream_version = "1.1.9"
+upstream_revision = "17368d4082c4ebffc76462221cf9bcaa595f7ac8"
+retrieved_at = "2026-12-13"
+license_spdx = "MIT"
+license_file = "3rd_party/LICENSES/nussl-MIT.txt"
+notice_file = ""
+copyright = "Copyright (c) 2016-2020 Interactive Audio Lab"
+modifications = "none"
+patch_files = []
+adapter = ""
+archive_sha256 = ""
+redistribute = false
+source_offer = ""
+install = { extra = "", import = "" }
+notes = "Archived; CI targeted Python 3.6-3.8 and it has heavy optional dependencies. Read nussl/separation/factorization/rpca.py only; never import."
+
+[[third_party]]
+name = "Open-Unmix"
+slug = "open-unmix"
+kind = "external"
+status = "reference-only"
+purpose = "Best external deep 4-stem baseline; CPU-capable and MIT checkpoints (umx/umxhq)."
+used_by = []
+upstream_url = "https://github.com/sigsep/open-unmix-pytorch"
+upstream_version = "n/a"
+upstream_revision = "fb672c9584997c2b05e148eeaa65b4c23ed4693b"
+retrieved_at = "2026-12-13"
+license_spdx = "MIT"
+license_file = ""
+notice_file = ""
+copyright = "See upstream repository"
+modifications = "none"
+patch_files = []
+adapter = ""
+archive_sha256 = ""
+redistribute = false
+source_offer = ""
+install = { extra = "", import = "" }
+notes = "Documented only. The umxl weights are CC BY-NC-SA 4.0; use umx or umxhq. PyTorch dependency; keep outside the project venv."
+
+[[third_party]]
+name = "Demucs"
+slug = "demucs"
+kind = "external"
+status = "reference-only"
+purpose = "Second-choice external deep baseline; stronger but heavier than Open-Unmix."
+used_by = []
+upstream_url = "https://github.com/adefossez/demucs"
+upstream_version = "n/a"
+upstream_revision = "829d21890023800713e5dd231c67e43ecc06069b"
+retrieved_at = "2026-12-13"
+license_spdx = "MIT"
+license_file = ""
+notice_file = ""
+copyright = "See upstream repository"
+modifications = "none"
+patch_files = []
+adapter = ""
+archive_sha256 = ""
+redistribute = false
+source_offer = ""
+install = { extra = "", import = "" }
+notes = "Documented only. Original facebookresearch repository is archived; PyPI demucs 4.1.0 points to adefossez. Do not redistribute weights."
+
+[[third_party]]
 name = "rpca"
 slug = "rpca-pypi"
 kind = "pypi"

@@ -69,6 +69,7 @@
               "__pycache__"
               "node_modules"
               "result"
+              "vendor"
               "venv"
             ]);
         };

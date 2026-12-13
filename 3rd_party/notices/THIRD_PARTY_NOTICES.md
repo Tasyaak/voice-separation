@@ -25,6 +25,9 @@ record is `3rd_party/MANIFEST.toml`.
 - **dganguli/robust-pca** — MIT — Copyright (c) 2019 Deep Ganguli
 - **rpca 0.1.6** — MIT — Copyright (c) 2023 Loic Coyle
   <https://github.com/loiccoyle/RPCA>
+- **nussl** — MIT — Copyright (c) 2016-2020 Interactive Audio Lab
+  <https://github.com/nussl/nussl>
+  Pinned at `17368d4082c4ebffc76462221cf9bcaa595f7ac8`; cloned locally only.
   <https://github.com/dganguli/robust-pca>
   Pinned at `1d83ffacda8a4c14e4539b160cfea42066765729`; cloned locally only.
 

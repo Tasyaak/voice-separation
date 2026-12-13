@@ -17,7 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 audio = ["librosa>=0.10"]
-metrics = ["mir_eval>=0.8"]
+metrics = ["mir_eval>=0.8,<0.9"]
 mss = [
   "museval>=0.4,<0.5",
   "musdb>=0.4,<0.5",

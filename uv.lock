@@ -2357,7 +2357,7 @@ requires-dist = [
     { name = "gammatone", marker = "extra == 'reference'", specifier = ">=1.0,<2" },
     { name = "librosa", marker = "extra == 'audio'", specifier = ">=0.10" },
     { name = "matplotlib", marker = "extra == 'plots'", specifier = ">=3.8" },
-    { name = "mir-eval", marker = "extra == 'metrics'", specifier = ">=0.8" },
+    { name = "mir-eval", marker = "extra == 'metrics'", specifier = ">=0.8,<0.9" },
     { name = "musdb", marker = "extra == 'mss'", specifier = ">=0.4,<0.5" },
     { name = "museval", marker = "extra == 'mss'", specifier = ">=0.4,<0.5" },
     { name = "numpy", specifier = ">=1.26" },

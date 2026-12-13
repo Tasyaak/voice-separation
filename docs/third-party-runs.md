@@ -139,6 +139,24 @@ Caveats:
   algorithms and stopping rules differ.
 - This is a runtime/behaviour probe, not a quality result.
 
+## 4b. `nussl` reference clone
+
+```bash
+make third-party-fetch
+git -C 3rd_party/vendor/nussl-rpca rev-parse HEAD
+```
+
+Result:
+
+```text
+ok   nussl-rpca: 17368d4082c4
+17368d4082c4ebffc76462221cf9bcaa595f7ac8
+```
+
+`nussl` is archived and its CI targeted Python 3.6-3.8. Only read
+`nussl/separation/factorization/rpca.py`; do not install or import it in the
+project environment.
+
 ## 5. Gammatone filterbank oracle
 
 ```bash
