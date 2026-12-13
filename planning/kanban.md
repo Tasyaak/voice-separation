@@ -51,7 +51,6 @@
 
 | ID | Task | Owner | Milestone | Weeks | Depends on | Acceptance |
 |---|---|---|---|---:|---|---|
-| RPCA-02 | Validate classical full-SVD RPCA on synthetic data | O | M2 | 4–5 | RPCA-01 | Recovery accuracy, convergence, input-scale sensitivity, and representative failure cases are documented on a small reproducible synthetic suite |
 | WRPCA-01 | Implement weighted singular-value penalty | A | M3 | 5–6 | RPCA-01 | Weights, nonconvex caveat, and convergence are documented |
 
 ## Blocked
@@ -66,6 +65,7 @@
 |---|---|---|---|---:|---|---|
 | SCOPE-01 | Freeze research questions and success criteria | K | M0 | 1–1 | — | Research questions and metrics are documented and reviewed |
 | RPCA-01 | Implement classical IALM with full SVD and SVT | O | M2 | 3–4 | SCOPE-01 | Primal/dual residuals and convergence are tested |
+| RPCA-02 | Validate classical full-SVD RPCA on synthetic data | O | M2 | 4–5 | RPCA-01 | Recovery accuracy, convergence, input-scale sensitivity, and representative failure cases are documented on a small reproducible synthetic suite |
 
 ## Tracking rules
 
