@@ -77,9 +77,31 @@ def test_all_one_weights_reproduce_the_classical_ialm_trajectory():
         assert actual.dual_residual == expected.dual_residual
         assert actual.rank == expected.rank
         assert actual.sparse_nnz == expected.sparse_nnz
-        assert actual.weighted_nuclear_norm == expected.nuclear_norm
+        # Different floating-point reductions can perturb this diagnostic
+        # in the last bits even when the iterates are identical.
+        assert actual.weighted_nuclear_norm == pytest.approx(
+            expected.nuclear_norm, rel=1e-12, abs=1e-12
+        )
         assert actual.sparse_l1_norm == expected.sparse_l1_norm
         assert actual.weights == (1.0,) * 8
+
+
+def test_unit_weights_match_ialm_arrays_with_reduction_noise():
+    # Regression for the review observation on a seeded 31x21 matrix: the
+    # returned arrays match exactly, while the nuclear-norm diagnostic can
+    # differ by about 1e-15 because the two implementations reduce differently.
+    rng = np.random.default_rng(7)
+    matrix = rng.normal(size=(31, 21))
+    options = {"max_iterations": 40, "mu": 0.2, "rho": 1.4}
+    classical = ialm(matrix, **options)
+    weighted = weighted_ialm(matrix, weights=np.ones(21), **options)
+    np.testing.assert_array_equal(weighted.low_rank, classical.low_rank)
+    np.testing.assert_array_equal(weighted.sparse, classical.sparse)
+    np.testing.assert_array_equal(weighted.dual, classical.dual)
+    for expected, actual in zip(classical.history, weighted.history, strict=True):
+        assert actual.weighted_nuclear_norm == pytest.approx(
+            expected.nuclear_norm, rel=1e-12, abs=1e-12
+        )
 
 
 def test_inverse_singular_weights_follow_the_documented_formula():
@@ -153,6 +175,41 @@ def test_nonunit_fixed_weights_are_frozen_and_reported_each_sweep():
         assert np.isfinite(step.weighted_nuclear_norm)
     np.testing.assert_array_equal(result.weights, weights)
     assert result.stop_reason == "max_iterations"
+
+
+def test_diagnostics_tolerate_python_scalar_returns(monkeypatch):
+    # NumPy 2.2 returns a Python int from np.count_nonzero, while 2.5 returns a
+    # NumPy scalar. The driver must not depend on the scalar having .item().
+    real_count_nonzero = np.count_nonzero
+
+    def python_int_count(*args, **kwargs):
+        return int(real_count_nonzero(*args, **kwargs))
+
+    monkeypatch.setattr(np, "count_nonzero", python_int_count)
+    result = weighted_ialm(np.eye(3), weights=np.ones(3), max_iterations=2)
+    assert type(result.history[0].rank) is int
+    assert type(result.history[0].sparse_nnz) is int
+    assert np.isfinite(result.history[0].weighted_nuclear_norm)
+    assert result.history[0].weighted_nuclear_norm > 0
+
+
+def test_inverse_weight_convergence_requires_a_settled_next_sweep():
+    # On sweep 3 both residuals are zero with weight 0.75, but the refreshed
+    # weight 0.875 changes the low-rank iterate from 1 to 0.75. Reporting
+    # convergence there would certify an un-settled point.
+    result = weighted_ialm([[1.0]], weight_constant=1.3125, weight_epsilon=0.5, mu=0.5, rho=1.0)
+    assert result.converged and result.stop_reason == "converged"
+    assert result.low_rank[0, 0] == pytest.approx(0.0, abs=1e-12)
+    assert result.sparse[0, 0] == pytest.approx(1.0, abs=1e-12)
+    # The returned weights are the fixed point implied by the returned L.
+    spectrum = np.linalg.svd(result.low_rank, compute_uv=False)
+    np.testing.assert_allclose(result.weights, 1.3125 / (spectrum + 0.5), rtol=1e-12)
+    assert len(result.history) > 3
+
+
+def test_zero_input_overflowing_initial_weight_raises():
+    with pytest.raises(FloatingPointError, match="float64 range"):
+        weighted_ialm(np.zeros((1, 1)), weight_constant=1e300, weight_epsilon=1e-10)
 
 
 def test_zero_input_returns_independent_zero_arrays_without_iteration():

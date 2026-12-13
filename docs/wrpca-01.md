@@ -91,8 +91,12 @@ weights. Because the input singular values are descending and the weights are
 nondecreasing, the shrunk values remain descending and the closed form is
 globally optimal for the weighted proximal subproblem. With $w_i=1$ this
 reduces to ordinary singular-value thresholding; `weighted_svt` then reproduces
-`full_svt`, and `weighted_ialm` reproduces the classical `ialm` trajectory
-(tested bitwise on the returned iterates).
+`full_svt`, and `weighted_ialm` reproduces the classical `ialm` iterates
+exactly. The two implementations use different floating-point reductions for
+the nuclear-norm diagnostic, so that history field can differ in the last bits
+(about $10^{-15}$ on a seeded test matrix) even though the returned low-rank
+and sparse arrays are identical; do not claim bitwise equality for every
+history field.
 
 ## Weighted IALM driver
 
@@ -137,7 +141,15 @@ $L^0=M$. The weights are frozen during each sweep and refreshed after that
 sweep from the singular values of its low-rank output. The shrunk spectrum
 returned by `weighted_svt` supplies those values directly, so no second SVD is
 needed for the update. A zero mode therefore receives weight $C/\varepsilon$;
-$\varepsilon$ controls this cap and must not be zero.
+$\varepsilon$ controls this cap and must not be zero. If $C/\varepsilon$
+exceeds the float64 range, the zero-input path raises `FloatingPointError`
+instead of returning infinite weights.
+
+The paper's reweighting discussion also states
+$0<\varepsilon<\min(\sqrt{C},C/\sigma_1(M))$. This module accepts any finite
+positive $\varepsilon$ and treats the broader domain as a documented heuristic
+extension; callers who want the paper's condition enforced should validate it
+themselves.
 
 ## Source-paper equations, deviations, and ambiguities
 
@@ -182,11 +194,23 @@ fixed-point heuristic. It can cycle, stall, or converge to a local stationary
 point, and different initializations or constants can produce different
 answers.
 
-The convergence test is the same empirical residual test as the classical
+The fixed-weight mode uses the same empirical residual test as the classical
 solver: both the relative primal residual and the scaled sparse-change dual
-residual must fall below their tolerances. Passing that test certifies only
-that the last sweep's residuals are small, not that the nonconvex problem has
-been solved globally. Exhausting `max_iterations` returns the last usable
+residual must fall below their tolerances.
+
+Inverse-weight mode adds a consistency check before reporting convergence.
+Because the weights are refreshed at the end of a sweep, both residuals can be
+zero while the refreshed weights make the next low-rank update move
+materially. The driver therefore performs one provisional low-rank/sparse
+update with the refreshed weights and requires the relative iterates to
+change by less than the same tolerances. This check is still empirical. A
+scalar regression case (`M=[[1.0]]`, $C=1.3125$, $\varepsilon=0.5$, $\mu=0.5$,
+$\rho=1$) previously stopped at sweep 3 with $L=1$; the refreshed weight
+$0.875$ then moved $L$ to $0.75$, a 25% change at a point reported as
+converged. The driver now continues to the fixed point.
+
+Passing either test certifies only that the last sweep and the refreshed-weight
+lookahead are settled, not that the nonconvex problem has been solved globally. Exhausting `max_iterations` returns the last usable
 iterate with `converged == False`. Report `stop_reason`, residuals, iteration
 count, and the final weights alongside any comparison.
 
@@ -200,8 +224,13 @@ reweighted iteration.
 
 `tests/test_weighted_rpca.py` covers:
 
-- bitwise reproduction of `full_svt` and the full `ialm` scalar history and
-  iterates when all weights are one;
+- exact reproduction of `full_svt` and of the `ialm` iterates when all
+  weights are one, with history diagnostics agreeing up to floating-point
+  reduction differences (about $10^{-15}$);
+- Python-scalar tolerance for the count diagnostics, matching NumPy releases
+  where `np.count_nonzero` returns a Python `int`;
+- the inverse-weight scalar regression where a zero-residual sweep is not yet
+  a fixed point, and the zero-input overflow rejection for $C/\varepsilon$;
 - zero, large, and nondecreasing nonunit weights and the expected
   singular-value shrinkage;
 - rejection of decreasing weights, for which the closed form is not valid

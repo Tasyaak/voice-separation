@@ -141,8 +141,11 @@ def weighted_ialm(
     ``lambda = lambda_scale / sqrt(max(M.shape))``, the same dual
     initialization and initial penalty, a low-rank-then-sparse update, the
     sparse threshold ``lambda / mu``, the dual update and both stopping
-    residuals, and Lin et al. Eq. (24) conditional penalty growth.  The
-    residual tests are empirical; they do not prove convergence for the
+    residuals, and Lin et al. Eq. (24) conditional penalty growth.  In
+    inverse-weight mode the two residual tests are followed by a consistency
+    check: one provisional low-rank/sparse update with the refreshed weights
+    must reproduce the current iterates before ``converged`` is reported.
+    These tests are empirical; they do not prove convergence for the
     nonconvex reweighted objective.  A zero input returns exact zeros and no
     history.
     """
@@ -193,7 +196,16 @@ def weighted_ialm(
         if fixed_weights is not None:
             initial_weights = fixed_weights.copy()
         else:
-            initial_weights = np.full(n_modes, constant_value / epsilon_value)
+            try:
+                with np.errstate(over="raise", divide="raise", invalid="raise"):
+                    initial_ratio = np.float64(constant_value) / np.float64(epsilon_value)
+            except FloatingPointError as error:
+                raise FloatingPointError(
+                    "initial weight C/epsilon exceeds the float64 range"
+                ) from error
+            if not np.isfinite(initial_ratio):
+                raise FloatingPointError("initial weight C/epsilon exceeds the float64 range")
+            initial_weights = np.full(n_modes, float(initial_ratio))
         return WeightedRPCAResult(
             zero,
             zero.copy(),
@@ -247,10 +259,13 @@ def weighted_ialm(
                     mu=penalty,
                     primal_residual=primal_residual,
                     dual_residual=dual_residual,
-                    rank=np.count_nonzero(shrunk > 0).item(),
-                    sparse_nnz=np.count_nonzero(sparse).item(),
-                    weighted_nuclear_norm=(current_weights @ shrunk).item(),
-                    sparse_l1_norm=np.abs(sparse).sum().item(),
+                    # ``int``/``float`` keep this working when NumPy returns a
+                    # Python scalar (for example ``np.count_nonzero`` on some
+                    # releases) instead of a NumPy scalar with ``.item()``.
+                    rank=int(np.count_nonzero(shrunk > 0)),
+                    sparse_nnz=int(np.count_nonzero(sparse)),
+                    weighted_nuclear_norm=float(current_weights @ shrunk),
+                    sparse_l1_norm=float(np.abs(sparse).sum()),
                     weights=tuple(current_weights.tolist()),
                 )
             )
@@ -259,9 +274,32 @@ def weighted_ialm(
 
             if dual_residual < dual_tolerance:
                 if primal_residual < tolerance:
-                    reason = "converged"
-                    break
-                if sweep + 1 < max_iterations:
+                    if weighting == "fixed":
+                        reason = "converged"
+                        break
+                    # Inverse weights are refreshed before this test. A sweep
+                    # can leave both residuals at zero while the refreshed
+                    # weights make the next low-rank update move materially.
+                    # Certify convergence only when one provisional update
+                    # with those refreshed weights reproduces the current
+                    # iterates.
+                    shifted_next = data + dual / penalty
+                    next_low_rank = weighted_svt(
+                        shifted_next - sparse, 1.0 / penalty, current_weights
+                    ).matrix
+                    next_sparse = soft_threshold(shifted_next - next_low_rank, lambda_ / penalty)
+                    low_rank_change = (
+                        norm((next_low_rank - low_rank).ravel(order="K"), check_finite=False)
+                        / data_norm
+                    )
+                    sparse_change = penalty * (
+                        norm((next_sparse - sparse).ravel(order="K"), check_finite=False)
+                        / data_norm
+                    )
+                    if low_rank_change < tolerance and sparse_change < dual_tolerance:
+                        reason = "converged"
+                        break
+                elif sweep + 1 < max_iterations:
                     penalty *= rho
         return WeightedRPCAResult(
             low_rank,
