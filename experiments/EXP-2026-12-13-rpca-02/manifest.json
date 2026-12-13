@@ -1,0 +1,129 @@
+{
+  "experiment": "EXP-2026-12-13-rpca-02",
+  "owner": "O",
+  "timestamp_utc": "2026-12-13T22:04:58.460594+00:00",
+  "commit": "da4a01bed59463a6f522f495d3c8d30661d1ef61",
+  "branch": "feat/RPCA-02-synthetic-validation",
+  "dirty": true,
+  "output": "artifacts/EXP-2026-12-13-rpca-02",
+  "command": "uv run --no-sync python scripts/validate_rpca.py",
+  "dataset": "Synthetic validation only; 48 x 64; PCG64; no external samples.",
+  "dtype": "float64",
+  "backend": "full",
+  "settings": {
+    "lambda_scale": 1.0,
+    "rho": 1.6,
+    "tolerance": 1e-07,
+    "mu": null
+  },
+  "recovery_tolerance": 0.0001,
+  "cases": [
+    {
+      "name": "random-17",
+      "seed": 17,
+      "structure": "random",
+      "gain": 1.0,
+      "max_iterations": 5000,
+      "dual_tolerance": 1e-05
+    },
+    {
+      "name": "random-18",
+      "seed": 18,
+      "structure": "random",
+      "gain": 1.0,
+      "max_iterations": 5000,
+      "dual_tolerance": 1e-05
+    },
+    {
+      "name": "random-19",
+      "seed": 19,
+      "structure": "random",
+      "gain": 1.0,
+      "max_iterations": 5000,
+      "dual_tolerance": 1e-05
+    },
+    {
+      "name": "spike",
+      "seed": 17,
+      "structure": "spike",
+      "gain": 1.0,
+      "max_iterations": 5000,
+      "dual_tolerance": 1e-05
+    },
+    {
+      "name": "columns",
+      "seed": 17,
+      "structure": "columns",
+      "gain": 1.0,
+      "max_iterations": 5000,
+      "dual_tolerance": 1e-05
+    },
+    {
+      "name": "budget-5",
+      "seed": 17,
+      "structure": "random",
+      "gain": 1.0,
+      "max_iterations": 5,
+      "dual_tolerance": 1e-05
+    },
+    {
+      "name": "small-gain",
+      "seed": 17,
+      "structure": "random",
+      "gain": 1e-06,
+      "max_iterations": 5000,
+      "dual_tolerance": 1e-05
+    },
+    {
+      "name": "large-gain",
+      "seed": 17,
+      "structure": "random",
+      "gain": 1000000.0,
+      "max_iterations": 5000,
+      "dual_tolerance": 1e-05
+    },
+    {
+      "name": "gain-control",
+      "seed": 17,
+      "structure": "random",
+      "gain": 1000000.0,
+      "max_iterations": 5000,
+      "dual_tolerance": 1e-11
+    }
+  ],
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "AMD Ryzen 7 5700U with Radeon Graphics",
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "blas": "scipy-openblas",
+  "blas_version": "0.3.34.237.2",
+  "thread_environment": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1"
+  },
+  "solver_seconds": {
+    "random-17": 0.01690750000125263,
+    "random-18": 0.013377199997194111,
+    "random-19": 0.0218382000020938,
+    "spike": 0.0016858000017236918,
+    "columns": 0.1316231999953743,
+    "budget-5": 0.002562099994975142,
+    "small-gain": 0.06218179999268614,
+    "large-gain": 0.013560099992901087,
+    "gain-control": 0.021435300004668534
+  },
+  "source_sha256_lf": {
+    "scripts/validate_rpca.py": "32af6960f6f43eb9482aa175dec5eca89002a80df070756f964824d24f8508e2",
+    "src/voice_separation/rpca.py": "b3b549dde8fd11f5b082618fa3af36bb95b90e2ecb739a34dc0ee6ac34d49d0f",
+    "src/voice_separation/svd.py": "c9eac585c51c3e45f2333edc584df3f2b86f4387efd36b1ebc5f67d5792c7608",
+    "src/voice_separation/_validation.py": "ffa31247c47a6ab399ad79be99504dcb7f685ed7ea4357d16f5539d4642b082e",
+    "uv.lock": "2131f4051c0196d44a6e5245f74811ce3968d3b257b028ce15daf2231d456806"
+  },
+  "csv_sha256": {
+    "metrics.csv": "b6c6ea981dda8634e572f99370d00631be5f29aa96f12f8e02cf3bfda015b197",
+    "history.csv": "78a67088a372b0e3b0e88e8b0d3c128bdb9209c2f067e28d033c56e7d965280e"
+  }
+}

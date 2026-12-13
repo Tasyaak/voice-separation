@@ -14,7 +14,6 @@
 | DATA-01 | Select datasets and create split manifest | L | M1 | 1–2 | SCOPE-01 | Dataset licenses, splits, checksums, and subset are documented |
 | AUDIO-01 | Implement STFT/ISTFT and mixture invariants | L | M1 | 2–3 | SCOPE-01 | Round-trip and x=v+a tests pass on fixtures |
 | EVAL-01 | Implement evaluation harness and metrics | L | M1 | 3–4 | AUDIO-01 | Metrics reproduce on deterministic synthetic fixtures |
-| RPCA-02 | Validate classical full-SVD RPCA on synthetic data | O | M2 | 4–5 | RPCA-01 | Recovery accuracy, convergence, input-scale sensitivity, and representative failure cases are documented on a small reproducible synthetic suite |
 | MASK-01 | Implement complementary soft masks and reconstruction | L | M2 | 4–5 | AUDIO-01 | Mixture consistency and mask edge cases are tested |
 | PIPE-01 | Implement end-to-end separation pipeline and consistent RPCA input scaling | K | M2 | 5–6 | AUDIO-01;RPCA-01;MASK-01 | The baseline pipeline is tested end to end; normalization, inverse scaling, zero input, backend selection, and convergence status are handled consistently without changing the reference solver |
 | GAM-01 | Prototype gammatone front-end and compare with STFT | L | M3 | 7–7 | AUDIO-01 | Front-end comparison is controlled and reproducible |
@@ -52,6 +51,7 @@
 
 | ID | Task | Owner | Milestone | Weeks | Depends on | Acceptance |
 |---|---|---|---|---:|---|---|
+| RPCA-02 | Validate classical full-SVD RPCA on synthetic data | O | M2 | 4–5 | RPCA-01 | Recovery accuracy, convergence, input-scale sensitivity, and representative failure cases are documented on a small reproducible synthetic suite |
 | WRPCA-01 | Implement weighted singular-value penalty | A | M3 | 5–6 | RPCA-01 | Weights, nonconvex caveat, and convergence are documented |
 
 ## Blocked
