@@ -152,6 +152,7 @@ far is the negative control and runtime probes in `docs/third-party-runs.md`.
 | probe-museval-oracle | 2026-12-13 | `da4a01b` | DSD100 subset, Test/005 | `museval` 0.4.1 (v4) | inf | inf | 237.178 | — | Oracle sanity check, not a method result |
 | probe-ialm-50 | 2026-12-13 | `da4a01b` | DSD100 subset, Test/005 | none | — | — | — | — | 50 sweeps, not converged; runtime probe only |
 | probe-rpca-admm | 2026-12-13 | `da4a01b` | DSD100 subset, Test/005 | none | — | — | — | — | Third-party ADMM, 415 s; runtime probe only |
+| run-dsd005-rpca | 2026-12-13 | demo script | DSD100 Test/005, 10 s at 5 s | `museval` 0.4.1 (v4) | 0.263 | -2.191 | 9.226 | 4.764 | 300 sweeps, soft mask; smoke test |
 
 Add rows only from a frozen manifest and a logged run. Do not copy a reported
 paper value into this table.

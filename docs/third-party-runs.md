@@ -199,6 +199,31 @@ Caveats:
   converged decomposition.
 - 158 s for 513 x 2,000. Do not use it as a production path.
 
+## 7. Local listening demo (RPCA separation)
+
+Reproduce with:
+
+```bash
+uv run --locked --all-extras python scripts/make_demo_samples.py
+```
+
+This writes 10-second stereo reference clips and mono RPCA estimates under the
+Git-ignored `artifacts/samples/` directory, plus a spectrogram figure and a JSON
+metrics file. Track: DSD100 `Test/005 - Angela Thomas Wade - Milk Cow Blues`,
+excerpt 5.0-15.0 s, 44.1 kHz, STFT 1024/256, 300 IALM sweeps (hit the cap;
+residuals 2.7e-5 / 1.4e-5), soft `S/(L+S)` masks.
+
+museval 0.4.1 (BSSEval v4), mean over frames, dB:
+
+| Source | SDR | SIR | SAR |
+|---|---:|---:|---:|
+| vocals | 0.263 | -2.191 | 9.226 |
+| accompaniment | 4.764 | 7.028 | 8.972 |
+
+Runtime: 346 s. This is a listening smoke test, not a tuned result. The crude
+soft mask and the unconverged sweep cap both limit quality. Do not copy the
+audio into the repository or redistribute it.
+
 ## 6. pYIN F0 baseline with `librosa`
 
 ```text
