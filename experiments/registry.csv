@@ -1,0 +1,2 @@
+exp_id,owner,question,status,config,manifest,command,output,failures,decision,report_note
+EXP-2026-12-13-rpca-02,O,When do full-SVD stopping and planted component recovery agree?,done,scripts/validate_rpca.py,experiments/EXP-2026-12-13-rpca-02/manifest.json,uv run --no-sync python scripts/validate_rpca.py,experiments/EXP-2026-12-13-rpca-02/metrics.csv,Spike and columns missed recovery; budget-5 exhausted its cap,Use matched gains and inspect both component errors in SVD-01,docs/rpca-02.md

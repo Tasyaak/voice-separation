@@ -669,6 +669,7 @@ Generated PDFs are not committed.
 - `docs/project-description.md` — detailed problem statement and methods;
 - `docs/research-questions.md` — hypotheses and experiment matrix;
 - `docs/rpca-01.md` — classical IALM/full-SVT baseline interface and evidence;
+- [RPCA-02 synthetic validation](docs/rpca-02.md) - planted recovery, structural failures, and input-scale sensitivity;
 - `docs/wrpca-01.md` — weighted singular-value penalty, reweighting,
   nonconvexity caveats, and paper deviations;
 - `docs/lean-verification.md` — formal-verification scope and roadmap;
