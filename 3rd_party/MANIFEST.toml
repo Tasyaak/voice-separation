@@ -56,6 +56,30 @@ install = { extra = "mss", import = "musdb" }
 notes = "Requires ffmpeg for STEMS decoding; ffmpeg is provided by the Nix shell."
 
 [[third_party]]
+name = "rpca"
+slug = "rpca-pypi"
+kind = "pypi"
+status = "reference-only"
+purpose = "Independent scikit-learn-style PCP implementation for cross-checking."
+used_by = ["docs/third-party-runs.md"]
+upstream_url = "https://github.com/loiccoyle/RPCA"
+upstream_version = "0.1.6"
+upstream_revision = "0.1.6"
+retrieved_at = "2026-12-13"
+license_spdx = "MIT"
+license_file = "3rd_party/LICENSES/rpca-MIT.txt"
+notice_file = ""
+copyright = "Copyright (c) 2023 Loic Coyle"
+modifications = "none"
+patch_files = []
+adapter = ""
+archive_sha256 = ""
+redistribute = false
+source_offer = ""
+install = { extra = "reference", import = "rpca" }
+notes = "ADMM/PCP with trimming; not IALM and not weighted RPCA. Slow on large spectrograms; use only for cross-checks."
+
+[[third_party]]
 name = "stempeg"
 slug = "stempeg"
 kind = "pypi"

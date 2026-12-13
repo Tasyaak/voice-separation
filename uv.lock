@@ -1701,6 +1701,21 @@ wheels = [
 ]
 
 [[package]]
+name = "rpca"
+version = "0.1.6"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fa/c3/c0d57c172bed70bbdec6e12159f5b66ed462057520808174b0bed4580347/rpca-0.1.6.tar.gz", hash = "sha256:b4c9ff780f975bf82a9948293cbedab258d1af6ac8797b9430456ec8b42800f8", size = 5624, upload-time = "2024-06-26T13:32:15.407Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7b/d3/ea0c721d27ec79654cfce4703f5e45490e9724112185b864500cb15e418a/rpca-0.1.6-py3-none-any.whl", hash = "sha256:501e5ad50120a94b4e48ce9d96e3e1d7f27695b5942ae87d6bb0cdd9bf36df5e", size = 6355, upload-time = "2024-06-26T13:32:14.279Z" },
+]
+
+[[package]]
 name = "rpds-py"
 version = "2026.9.1"
 source = { registry = "https://pypi.org/simple" }
@@ -2334,6 +2349,7 @@ plots = [
 ]
 reference = [
     { name = "gammatone" },
+    { name = "rpca" },
 ]
 
 [package.metadata]
@@ -2346,6 +2362,7 @@ requires-dist = [
     { name = "museval", marker = "extra == 'mss'", specifier = ">=0.4,<0.5" },
     { name = "numpy", specifier = ">=1.26" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
+    { name = "rpca", marker = "extra == 'reference'", specifier = ">=0.1.6,<0.2" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
     { name = "scipy", specifier = ">=1.11" },
     { name = "soundfile", specifier = ">=0.12" },

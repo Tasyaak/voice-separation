@@ -47,6 +47,7 @@ tools used to build and cross-check the singing-voice-separation work. It does
 | mir_eval 0.8.2 | PyPI | reference metrics | MIT |
 | librosa 1.0.1 | PyPI | audio I/O, STFT, pYIN | ISC |
 | gammatone 1.0.3 | PyPI (reference) | filterbank oracle | BSD-3-Clause |
+| rpca 0.1.6 | PyPI (reference) | independent PCP cross-check | MIT |
 | dganguli/robust-pca | reference clone | independent PCP/ADMM | MIT |
 | WNNM reference code | external | equation reference | no clear grant |
 | Li, Hu & Wang (2023) | external | source method, no code | article CC BY 4.0 |

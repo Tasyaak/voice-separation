@@ -161,6 +161,26 @@ Caveats: the package is archived; the paper contradicts itself on the bank size
 (16 filters vs 128 channels). Use it as a test oracle, not as the paper's front
 end.
 
+## 6. PyPI `rpca` 0.1.6 (PCP/ADMM cross-check)
+
+```bash
+uv run --locked --extra reference python -c "from rpca import RobustPCA; RobustPCA(verbose=False).fit(spec)"
+```
+
+Result on the first 2,000 frames of the same 513-bin spectrogram:
+
+```text
+probe spec (513, 2000)
+rpca pypi: rank=512 nnz=3956 rel=2.647e-01 time=158.01s
+```
+
+Caveats:
+
+- `rpca` is a scikit-learn-style PCP/ADMM implementation, not IALM.
+- It stopped on its own tolerance with a 26% relative residual; this is not a
+  converged decomposition.
+- 158 s for 513 x 2,000. Do not use it as a production path.
+
 ## 6. pYIN F0 baseline with `librosa`
 
 ```text

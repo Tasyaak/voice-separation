@@ -23,6 +23,8 @@ record is `3rd_party/MANIFEST.toml`.
   Copyright (c) 2009 Dan Ellis; Copyright (c) 2014 Jason Heeris
   <https://github.com/Lightning-Sandbox/gammatone>
 - **dganguli/robust-pca** — MIT — Copyright (c) 2019 Deep Ganguli
+- **rpca 0.1.6** — MIT — Copyright (c) 2023 Loic Coyle
+  <https://github.com/loiccoyle/RPCA>
   <https://github.com/dganguli/robust-pca>
   Pinned at `1d83ffacda8a4c14e4539b160cfea42066765729`; cloned locally only.
 
