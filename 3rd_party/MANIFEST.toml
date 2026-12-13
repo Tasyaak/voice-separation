@@ -1,0 +1,224 @@
+schema_version = 1
+updated = "2026-12-13"
+policy = "No third-party source enters the build path without a recorded revision, licence, and local role. Vendored source is never committed; reference clones live under the ignored 3rd_party/vendor/ directory."
+
+# One record per tracked PyPI tool, reference implementation, or external
+# artefact. Keep entries sorted by slug. `pypi` entries are resolved by
+# uv.lock; `reference` entries are cloned by fetch_third_party.py; `external`
+# entries are documented only and are never fetched automatically.
+
+[[third_party]]
+name = "museval"
+slug = "museval"
+kind = "pypi"
+status = "active"
+purpose = "BSSEval v4 evaluation used for SDR/SIR/SAR on separated stems."
+used_by = ["docs/third-party-runs.md", "docs/sota.md"]
+upstream_url = "https://github.com/sigsep/sigsep-mus-eval"
+upstream_version = "0.4.1"
+upstream_revision = "0.4.1"
+retrieved_at = "2026-12-13"
+license_spdx = "MIT"
+license_file = "3rd_party/LICENSES/museval-MIT.txt"
+notice_file = ""
+copyright = "Copyright (c) 2018 sigsep"
+modifications = "none"
+patch_files = []
+adapter = ""
+archive_sha256 = ""
+redistribute = false
+source_offer = ""
+install = { extra = "mss", import = "museval" }
+notes = "Pinned through uv.lock; installed as a separate work, not redistributed."
+
+[[third_party]]
+name = "musdb"
+slug = "musdb"
+kind = "pypi"
+status = "active"
+purpose = "MUSDB18 dataset parser and stem handling for local runs."
+used_by = ["docs/third-party-runs.md"]
+upstream_url = "https://github.com/sigsep/sigsep-mus-db"
+upstream_version = "0.4.3"
+upstream_revision = "0.4.3"
+retrieved_at = "2026-12-13"
+license_spdx = "MIT"
+license_file = "3rd_party/LICENSES/musdb-MIT.txt"
+notice_file = ""
+copyright = "Copyright (c) 2015, 2016, 2017 Fabian-Robert Stöter; Copyright (c) 2018, 2019 Inria"
+modifications = "none"
+patch_files = []
+adapter = ""
+archive_sha256 = ""
+redistribute = false
+source_offer = ""
+install = { extra = "mss", import = "musdb" }
+notes = "Requires ffmpeg for STEMS decoding; ffmpeg is provided by the Nix shell."
+
+[[third_party]]
+name = "stempeg"
+slug = "stempeg"
+kind = "pypi"
+status = "active"
+purpose = "STEMS/MP4 audio decoding used by the musdb parser."
+used_by = ["docs/third-party-runs.md"]
+upstream_url = "https://github.com/faroit/stempeg"
+upstream_version = "0.2.6"
+upstream_revision = "0.2.6"
+retrieved_at = "2026-12-13"
+license_spdx = "MIT"
+license_file = "3rd_party/LICENSES/stempeg-MIT.txt"
+notice_file = ""
+copyright = "Copyright (c) 2017, 2018, 2019 Fabian-Robert Stöter"
+modifications = "none"
+patch_files = []
+adapter = ""
+archive_sha256 = ""
+redistribute = false
+source_offer = ""
+install = { extra = "mss", import = "stempeg" }
+notes = "Pinned through uv.lock."
+
+[[third_party]]
+name = "mir_eval"
+slug = "mir-eval"
+kind = "pypi"
+status = "active"
+purpose = "Reference metrics for SDR/SIR/SAR and SI-SDR checks."
+used_by = ["src/voice_separation/README.md"]
+upstream_url = "https://github.com/mir-evaluation/mir_eval"
+upstream_version = "0.8.2"
+upstream_revision = "0.8.2"
+retrieved_at = "2026-12-13"
+license_spdx = "MIT"
+license_file = "3rd_party/LICENSES/mir-eval-MIT.txt"
+notice_file = ""
+copyright = "Copyright (c) 2014 Colin Raffel"
+modifications = "none"
+patch_files = []
+adapter = ""
+archive_sha256 = ""
+redistribute = false
+source_offer = ""
+install = { extra = "metrics", import = "mir_eval" }
+notes = "Existing metrics extra; numbers are not interchangeable with museval."
+
+[[third_party]]
+name = "librosa"
+slug = "librosa"
+kind = "pypi"
+status = "active"
+purpose = "Audio loading, STFT, and pYIN F0 baselines."
+used_by = ["docs/third-party-runs.md"]
+upstream_url = "https://github.com/librosa/librosa"
+upstream_version = "1.0.1"
+upstream_revision = "1.0.1"
+retrieved_at = "2026-12-13"
+license_spdx = "ISC"
+license_file = "3rd_party/LICENSES/librosa-ISC.txt"
+notice_file = ""
+copyright = "Copyright (c) 2013--2026, librosa development team"
+modifications = "none"
+patch_files = []
+adapter = ""
+archive_sha256 = ""
+redistribute = false
+source_offer = ""
+install = { extra = "audio", import = "librosa" }
+notes = "pYIN is an F0 baseline, not a reproduction of the paper's MELODIA front end."
+
+[[third_party]]
+name = "gammatone"
+slug = "gammatone"
+kind = "pypi"
+status = "reference-only"
+purpose = "BSD-3 gammatone filterbank and cochleagram oracle for front-end tests."
+used_by = ["docs/third-party-runs.md"]
+upstream_url = "https://github.com/Lightning-Sandbox/gammatone"
+upstream_version = "1.0.3"
+upstream_revision = "1.0.3"
+retrieved_at = "2026-12-13"
+license_spdx = "BSD-3-Clause"
+license_file = "3rd_party/LICENSES/gammatone-BSD-3-Clause.txt"
+notice_file = ""
+copyright = "Copyright (c) 1998 Malcolm Slaney; Copyright (c) 2009 Dan Ellis; Copyright (c) 2014 Jason Heeris"
+modifications = "none"
+patch_files = []
+adapter = ""
+archive_sha256 = ""
+redistribute = false
+source_offer = ""
+install = { extra = "reference", import = "gammatone" }
+notes = "Upstream is archived; use as a test oracle, not as a maintained runtime dependency. The paper contradicts itself on 16 vs 128 channels."
+
+[[third_party]]
+name = "Robust PCA (ADMM, MIT)"
+slug = "robust-pca"
+kind = "reference"
+status = "reference-only"
+purpose = "Independent PCP/ADMM implementation for cross-checking and runtime comparison."
+used_by = ["docs/third-party-runs.md"]
+upstream_url = "https://github.com/dganguli/robust-pca"
+upstream_version = "n/a"
+upstream_revision = "1d83ffacda8a4c14e4539b160cfea42066765729"
+retrieved_at = "2026-12-13"
+license_spdx = "MIT"
+license_file = "3rd_party/LICENSES/robust-pca-MIT.txt"
+notice_file = ""
+copyright = "Copyright (c) 2019 Deep Ganguli"
+modifications = "none"
+patch_files = []
+adapter = ""
+archive_sha256 = ""
+redistribute = false
+source_offer = ""
+install = { extra = "", import = "r_pca" }
+notes = "Cloned into ignored 3rd_party/vendor/robust-pca by fetch_third_party.py. ADMM, not IALM; not a drop-in replacement."
+
+[[third_party]]
+name = "WNNM reference code (Gu et al.)"
+slug = "wnnm-reference"
+kind = "external"
+status = "reference-only"
+purpose = "Equation reference for weighted nuclear-norm proximal minimization."
+used_by = ["docs/wrpca-01.md"]
+upstream_url = "https://www4.comp.polyu.edu.hk/~cslzhang/paper/WNNM_code.zip"
+upstream_version = "n/a"
+upstream_revision = "unversioned"
+retrieved_at = "2026-12-13"
+license_spdx = "NOASSERTION"
+license_file = ""
+notice_file = ""
+copyright = "See upstream archive"
+modifications = "none"
+patch_files = []
+adapter = ""
+archive_sha256 = ""
+redistribute = false
+source_offer = ""
+install = { extra = "", import = "" }
+notes = "Research-only MATLAB code with no clear redistribution grant. Do not vendor; cite the equations and reimplement."
+
+[[third_party]]
+name = "Li, Hu & Wang (2023) method"
+slug = "li-2023-method"
+kind = "external"
+status = "unavailable"
+purpose = "Source method the project reproduces; no public code or derived data release."
+used_by = ["docs/project-description.md", "docs/sota.md"]
+upstream_url = "https://doi.org/10.3390/s23063015"
+upstream_version = "Sensors 23(6):3015"
+upstream_revision = "n/a"
+retrieved_at = "2026-12-13"
+license_spdx = "CC-BY-4.0"
+license_file = ""
+notice_file = ""
+copyright = "Copyright (c) 2023 Feng Li, Yujun Hu, Lingling Wang"
+modifications = "none"
+patch_files = []
+adapter = ""
+archive_sha256 = ""
+redistribute = false
+source_offer = ""
+install = { extra = "", import = "" }
+notes = "No code, no supplementary archive, no track lists. The article text is CC BY 4.0; the method must be reimplemented."

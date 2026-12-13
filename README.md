@@ -469,6 +469,20 @@ make data-extract
 licence constraints, and the tracked split inventory. Do not add extracted
 audio to Git; see that file before adding another dataset.
 
+Third-party tools and reference implementations are recorded in
+`3rd_party/MANIFEST.toml` and described in `3rd_party/README.md`. Install the
+MSS/evaluation tooling and fetch pinned references with:
+
+```bash
+make install-mss
+make third-party-fetch
+make third-party-check
+```
+
+Actual runs against the bounded datasets are logged in
+`docs/third-party-runs.md`; reported SOTA numbers and metric caveats live in
+`docs/sota.md`.
+
 ### K — integration, benchmarking, report, slides, and planning
 
 Recommended profile:

@@ -18,6 +18,12 @@ dependencies = [
 [project.optional-dependencies]
 audio = ["librosa>=0.10"]
 metrics = ["mir_eval>=0.8"]
+mss = [
+  "museval>=0.4,<0.5",
+  "musdb>=0.4,<0.5",
+  "stempeg>=0.2,<0.3",
+]
+reference = ["gammatone>=1.0,<2"]
 plots = ["matplotlib>=3.8"]
 dev = [
   "pytest>=8",

@@ -136,7 +136,8 @@
 
           planning = pkgs.runCommand "voice-separation-planning-check" { } ''
             cd ${source}
-            ${python}/bin/python -m unittest discover -s tests
+            # Only stdlib tests run here: the Nix check has no NumPy/SciPy.
+            ${python}/bin/python -m unittest tests.test_plan_renderer tests.test_third_party_manifest
             touch "$out"
           '';
 
