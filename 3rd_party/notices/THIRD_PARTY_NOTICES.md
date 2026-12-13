@@ -26,6 +26,9 @@ record is `3rd_party/MANIFEST.toml`.
 - **rpca 0.1.6** — MIT — Copyright (c) 2023 Loic Coyle
   <https://github.com/loiccoyle/RPCA>
 - **nussl** — MIT — Copyright (c) 2016-2020 Interactive Audio Lab
+- **posenhuang/singingvoiceseparationrpca** — MIT — published by Po-Sen Huang
+  <https://github.com/posenhuang/singingvoiceseparationrpca>
+  Documented only; MATLAB code is not vendored.
   <https://github.com/nussl/nussl>
   Pinned at `17368d4082c4ebffc76462221cf9bcaa595f7ac8`; cloned locally only.
   <https://github.com/dganguli/robust-pca>

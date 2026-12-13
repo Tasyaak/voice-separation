@@ -49,6 +49,7 @@ tools used to build and cross-check the singing-voice-separation work. It does
 | gammatone 1.0.3 | PyPI (reference) | filterbank oracle | BSD-3-Clause |
 | rpca 0.1.6 | PyPI (reference) | independent PCP cross-check | MIT |
 | nussl (reference clone) | reference | Huang 2012 IALM/masks | MIT |
+| posenhuang-rpca | external | canonical MATLAB RPCA/SVS | MIT |
 | Open-Unmix | external | deep 4-stem baseline | MIT code; umx/umxhq |
 | Demucs | external | deep 4-stem baseline | MIT code |
 | dganguli/robust-pca | reference clone | independent PCP/ADMM | MIT |

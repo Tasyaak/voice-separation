@@ -80,6 +80,30 @@ install = { extra = "", import = "" }
 notes = "Archived; CI targeted Python 3.6-3.8 and it has heavy optional dependencies. Read nussl/separation/factorization/rpca.py only; never import."
 
 [[third_party]]
+name = "RPCA singing voice separation (Huang 2012, MATLAB)"
+slug = "posenhuang-rpca"
+kind = "external"
+status = "reference-only"
+purpose = "Canonical MATLAB reference for the Huang et al. 2012 RPCA singing-voice baseline."
+used_by = ["docs/sota.md"]
+upstream_url = "https://github.com/posenhuang/singingvoiceseparationrpca"
+upstream_version = "n/a"
+upstream_revision = "aa43373320f95fb5a10698f3c337b9d8a2404552"
+retrieved_at = "2026-12-13"
+license_spdx = "MIT"
+license_file = ""
+notice_file = ""
+copyright = "See upstream repository"
+modifications = "none"
+patch_files = []
+adapter = ""
+archive_sha256 = ""
+redistribute = false
+source_offer = ""
+install = { extra = "", import = "" }
+notes = "Documented only; MATLAB, not vendored. Closest author-adjacent reference for the IALM RPCA baseline."
+
+[[third_party]]
 name = "Open-Unmix"
 slug = "open-unmix"
 kind = "external"

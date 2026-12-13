@@ -57,7 +57,7 @@ metric family.
 | D5 | Demucs (2019) | Waveform U-Net + BiLSTM | 4-stem | MUSDB test | SDR, `museval` | All 6.28, vocals 6.84; with extra data vocals 7.29 (Table 1) | — | C | MIT code |
 | D6 | Hybrid Demucs (2021) | Hybrid spectrogram + waveform | 4-stem | MUSDB18-HQ test | SDR, 1 s medians | All 7.68, vocals 8.13; bag vocals 8.35 (Tables 3, 6) | — | C | MIT code |
 | D7 | HT Demucs (2023) | Hybrid + cross-domain Transformer | 4-stem | MUSDB18-HQ test | SDR, 1 s medians | All 7.52, vocals 7.93; with extra data 9.20 / 9.37 (Table 1) | — | C | MIT code; weight terms not verified |
-| D8 | BSRNN (2023) | Frequency-band RNN | 4-stem | MUSDB18-HQ / MUSDB18 | `cSDR`, `uSDR` | Vocals `cSDR` 10.21 HQ / 10.53 finetuned; all 8.24 / 8.97 (Table III) | — | C | Full code unavailable |
+| D8 | BSRNN (2023) | Frequency-band RNN | 4-stem | MUSDB18-HQ / MUSDB18 | `cSDR`, `uSDR` | Vocals `cSDR` 10.01 HQ / 10.21 non-HQ; 10.53 finetuned; all 8.24 / 8.97 (Table III) | — | C | Full code unavailable |
 | D9 | SCNet (2024) | Sparse-compression frequency network | 4-stem | MUSDB18-HQ | Unverified | Abstract-only ~9.0 dB; verify before adding a number | — | C | Not verified |
 
 ### Reading the table
