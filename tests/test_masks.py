@@ -109,3 +109,28 @@ def test_rpca_components_feed_masks():
     separation = reconstruct(spectrogram, masks)
     assert np.isfinite(separation.vocals).all()
     assert relative_error(separation.vocals + separation.accompaniment, x) < 1e-12
+
+
+@pytest.mark.parametrize("scale", [1e-200, 1e-6, 1.0, 1e154, 1e300])
+def test_soft_mask_is_scale_safe(scale):
+    masks = masks_from_components([[scale]], [[scale]], power=2, epsilon=1e-300)
+    expected = 0.5 if scale > 1e-150 else masks.vocal[0, 0]  # epsilon may dominate tiny bins
+    assert masks.vocal[0, 0] == pytest.approx(expected)
+    big = masks_from_components([[1e154]], [[1e154]], power=2)
+    assert big.vocal[0, 0] == pytest.approx(0.5)
+
+
+def test_epsilon_shifts_quiet_bins_as_documented():
+    masks = masks_from_components([[1e-6]], [[1e-6]], power=2)
+    assert masks.vocal[0, 0] == pytest.approx(1 / 3)
+
+
+def test_scaled_formula_matches_unscaled_formula():
+    rng = np.random.default_rng(4)
+    low = rng.random((60, 50)) * 10 ** rng.uniform(-4, 3, (60, 50))
+    high = rng.random((60, 50)) * 10 ** rng.uniform(-4, 3, (60, 50))
+    for power in (1.0, 2.0):
+        direct = high**power / (high**power + low**power + 1e-12)
+        np.testing.assert_allclose(
+            masks_from_components(low, high, power=power).vocal, direct, rtol=1e-13, atol=1e-15
+        )

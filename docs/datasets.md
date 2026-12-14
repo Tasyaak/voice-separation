@@ -24,7 +24,7 @@ Equivalent manual commands:
 git lfs install
 git lfs pull
 unzip -q data/raw/MUSDB18-7-STEMS.zip -d data/extracted/MUSDB18-7-STEMS
-unzip -q data/raw/DSD100subset-2024-06-02.zip -d data/extracted/DSD100subset
+unzip -q data/raw/DSD100subset-2024-06-02.zip -d data/extracted  # creates data/extracted/DSD100subset/
 ```
 
 Verify a checkout:

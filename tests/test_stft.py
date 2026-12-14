@@ -108,3 +108,34 @@ def test_bad_inputs_are_rejected():
 def test_deterministic():
     x = np.random.default_rng(3).standard_normal(5000)
     np.testing.assert_array_equal(stft(x).complex, stft(x).complex)
+
+
+def test_frame_times_follow_scipy_slice_convention():
+    config = STFTConfig()
+    spectrogram = stft(np.zeros(10_000), config)
+    assert config.transform().p_min == -1
+    np.testing.assert_array_equal(spectrogram.frame_centers[:4], [-512, 0, 512, 1024])
+    np.testing.assert_allclose(
+        spectrogram.times, spectrogram.frame_centers / config.sample_rate, atol=1e-15
+    )
+    assert spectrogram.times.size == spectrogram.complex.shape[1]
+
+
+@pytest.mark.parametrize("config", CONFIGS)
+def test_impulse_lands_in_the_column_centred_on_it(config):
+    for position in (0, 3 * config.hop_length, 7 * config.hop_length + 5):
+        x = np.zeros(20 * config.hop_length + config.n_fft)
+        x[position] = 1.0
+        spectrogram = stft(x, config)
+        dc = spectrogram.magnitude[0]
+        column = int(np.argmax(dc))
+        nearest = np.argmin(np.abs(spectrogram.frame_centers - position))
+        assert column == nearest
+        assert abs(spectrogram.frame_centers[column] - position) <= config.hop_length // 2
+
+
+def test_default_impulse_at_zero_matches_reported_dc_profile():
+    x = np.zeros(8192)
+    x[0] = 1.0
+    dc = stft(x).magnitude[0, :4]
+    np.testing.assert_allclose(dc, [0.5, 1.0, 0.5, 0.0], atol=1e-12)

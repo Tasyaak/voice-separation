@@ -30,9 +30,14 @@ class STFTConfig:
     """Analysis parameters. Record the whole object in every run manifest.
 
     ``win_length`` defaults to ``n_fft``. The window is periodic (``fftbins``),
-    as is usual for spectral analysis. Frames are centred on multiples of
-    ``hop_length``; the first frame is centred on sample 0, and the signal is
-    implicitly zero-padded at both ends. The defaults match
+    as is usual for spectral analysis. Column ``j`` of the STFT is centred on
+    sample ``(j + p_min) * hop_length``, where ``p_min = transform().p_min`` is
+    the first slice index that still overlaps the signal. ``p_min`` is
+    negative: for the default 2048/512 Hann transform it is -1, so the
+    columns are centred on samples -512, 0, 512, ... and column 1, not column
+    0, is centred on time zero. Use :attr:`Spectrogram.times` or
+    :attr:`Spectrogram.frame_centers` rather than assuming ``j * hop_length``.
+    The signal is implicitly zero-padded at both ends. The defaults match
     ``configs/experiment.example.toml``.
     """
 
@@ -96,6 +101,17 @@ class Spectrogram:
     @property
     def phase(self) -> NDArray[np.float64]:
         return np.angle(self.complex)
+
+    @property
+    def frame_centers(self) -> NDArray[np.int64]:
+        """Sample index on which each column's window is centred (may be negative)."""
+        transform = self.config.transform()
+        return (np.arange(self.complex.shape[1]) + transform.p_min) * self.config.hop_length
+
+    @property
+    def times(self) -> NDArray[np.float64]:
+        """Centre time of each column in seconds (``ShortTimeFFT.t``)."""
+        return np.asarray(self.config.transform().t(self.length), dtype=np.float64)
 
 
 def to_mono(audio: ArrayLike, *, channel_axis: int = -1) -> NDArray[np.float64]:

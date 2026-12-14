@@ -151,5 +151,18 @@
       "n": 2
     }
   },
-  "limitations": "Two validation tracks; no scaling, tuning, or statistical claim."
+  "limitations": "Two validation tracks; no scaling, tuning, or statistical claim.",
+  "post_hoc_annotations": {
+    "added": "2026-12-14, after the independent review; the recorded fields above are unchanged",
+    "commit": "unknown: run from an uncommitted working tree before the branch commits existed",
+    "dirty": true,
+    "command": "PYTHONPATH=src python3 scripts/evaluate_smoke.py",
+    "environment": "system interpreter and packages as recorded under software, not the uv lock (which selects NumPy 2.5.5)",
+    "processor": "unknown",
+    "logical_cpus": "unknown",
+    "archive_sha256": "copied from the manifest constant at run time; the archive itself was verified (sha256sum) when the data were received, and the manifest now records verification explicitly",
+    "source_files": "not verified per file during this run; the regenerated manifest matches the files used",
+    "recheck": "mixture and oracle_irm rows recomputed with the corrected code (per-file verification on): max abs difference 4.3e-05 dB, from 4-decimal rounding; RPCA rows not rerun",
+    "metric_policy": "the SI-SDR degenerate-case policy changed after this run; no recorded value is degenerate, so all rows remain valid"
+  }
 }

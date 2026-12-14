@@ -29,8 +29,18 @@ x_back = istft(spec.complex, spec.length, cfg)
 
 - Both transforms come from one `scipy.signal.ShortTimeFFT` built from the
   config, so window, hop, FFT length and padding cannot drift apart.
-- Frames are centred on multiples of `hop_length`, starting at sample 0; the
-  signal is zero-padded at both ends. `istft` is trimmed to the stored length.
+- Frame times follow SciPy's slice convention: column `j` is centred on
+  sample `(j + p_min) * hop_length` with `p_min = cfg.transform().p_min`.
+  For the default 2048/512 Hann transform `p_min = -1`, so the first columns
+  are centred on samples −512, 0, 512, 1024 and **column 1** is centred on
+  time zero. Use `spec.frame_centers` (samples) or `spec.times` (seconds,
+  `ShortTimeFFT.t`) instead of `j * hop_length`; assuming the latter shifts
+  frame-level masks (F0, VAD) by one hop, 11.6 ms at 44.1 kHz. An impulse
+  test pins this: an impulse at sample 0 gives DC magnitudes
+  `[0.5, 1.0, 0.5, 0.0]` in the first four columns.
+- The signal is zero-padded at both ends; `istft` is trimmed to the stored
+  length. `ShortTimeFFT` needs SciPy 1.12 or newer (declared in
+  `pyproject.toml`).
 - The window is periodic (`get_window(..., fftbins=True)`). The config is
   rejected if the window/hop pair violates the nonzero overlap-add (NOLA)
   condition, which is exactly when the inverse does not exist.
@@ -60,13 +70,24 @@ log = mask_diagnostics(masks)                # range and complement error
 - RPCA components may be signed; magnitudes are used and
   `Masks.clipped_entries` counts the entries where either part was negative.
   Report it, because using `|L|` changes what the PCP objective optimized.
-- Empty bins (`L = S = 0`) go to the accompaniment (`W_v = 0`).
+- `eps` sits in the soft-mask denominator. Empty bins (`L = S = 0`) go to
+  the accompaniment, and quiet bins are pushed toward it too: with
+  `|L| = |S| = 1e-6`, `p = 2` and the default `eps = 1e-12`, `W_v = 1/3`.
+  The effect depends on the input scale.
+- The soft ratio is computed after dividing both parts by `max(|S|, |L|)`
+  per bin, so `|S|^p` cannot overflow (`L = S = 1e154`, `p = 2` gives 0.5);
+  it equals the unscaled formula up to rounding (tested to `1e-13`).
 - Both masks multiply the **original complex mixture STFT**, so both estimates
   reuse the mixture phase and `W_v X + W_a X = X`. Consequently
   `vocals + accompaniment` reproduces the mixture up to round-trip error.
   This validates complementarity, not separation quality.
-- `ideal_ratio_masks(|V|, |A|, power=2)` is the oracle upper reference for
-  evaluation; it needs the reference stems and is never a method.
+- `ideal_ratio_masks(|V|, |A|, power=2)` is an **idealized reference
+  estimator**: it uses the true stems, so it is never a method, but it is not
+  an upper bound on mask-based separation with the mixture phase. Another
+  complementary oracle (a clipped phase-aware ratio) scored higher on both
+  validation tracks in the independent review, and power 1 beats power 2 on
+  a two-impulse example. Likewise the unprocessed mixture is a reference
+  baseline, not a lower bound: an estimator can score below it.
 - `p`, `eps`, and the mask kind must be recorded per run. `[verify]` the
   source paper's mask power.
 
@@ -91,28 +112,38 @@ summary = summarize(per_track_nsdr, weights=track_lengths)  # weighted_mean = GN
 - `si_sdr` is implemented in NumPy (zero-mean, optimal scaling, Le Roux et
   al. 2019). `si_sdr_improvement` subtracts the score of the unprocessed
   mixture used as the estimate.
+- Degenerate cases are explicit, never replaced by a finite penalty:
+  `nan` = undefined (silent or constant reference, or a silent estimate,
+  whose target and distortion are both zero); `+inf` = nonzero exact multiple
+  of the reference; `−inf` = nonzero estimate orthogonal to the reference.
+  "Zero energy after centring" is judged relative to the uncentred signal,
+  so the rule is scale-invariant. Differences use `score_difference`:
+  `nan` if either side is `nan` or for `inf − inf`.
 - `bss=True` adds whole-signal BSS Eval `sdr`, `sir`, `sar` from
   `mir_eval.separation.bss_eval_sources` (no permutation search) and
   `nsdr = SDR(estimate) - SDR(mixture)`.
 - Both vocals and accompaniment are always scored.
 - `summarize` gives mean, median, a percentile-bootstrap interval for the
-  median (seeded), and an optional weighted mean. The length-weighted mean of
+  median (seeded), and an optional weighted mean. It raises on `nan` unless
+  `undefined="omit"`, which excludes them and reports the count in
+  `Summary.undefined`; infinite scores are kept and counted in
+  `Summary.infinite`. The length-weighted mean of
   NSDR is GNSDR. `[verify]` that the source paper reports GNSDR with length
   weights and whole-signal (not framewise) BSS Eval.
 - SI-SDR and BSS Eval SDR are different metrics; never put them in one column.
 
 Checks in `tests/test_metrics.py`: SI-SDR equals 20 dB on a constructed case,
 scale/offset/sign invariance, `+inf` for a perfect estimate, zero improvement
-for the identity estimate, deterministic bootstrap, rejection of bad input.
+for the identity estimate, deterministic bootstrap, rejection of bad input,
+and the degenerate-case policy through `evaluate_track` and `summarize`
+(silence, zero and constant references at scales 1e−150 to 1e150,
+orthogonality, exact recovery, `inf − inf`).
 The BSS Eval test is skipped when `mir_eval` is not installed; run it with
 `make test` (all locked extras) before merging.
 
 ## Open items
 
 - `[verify]` mask power and GNSDR convention against the paper PDF.
-- DATA-01: split manifest with checksums for the LFS archives (needs
-  `git lfs pull`), then a validation-only smoke run of mixture, oracle mask,
-  and RPCA baseline through `evaluate_track`.
 - GAM-01 and HARM-01 are not started.
 
 ## Smoke run on real audio (EXP-2026-12-14-eval-01-smoke)
@@ -126,10 +157,10 @@ input scaling, masks, ISTFT, SI-SDR. Test tracks were not touched.
 
 | Method | Vocals SI-SDR, 055 / 081 (dB) | Accompaniment SI-SDR, 055 / 081 (dB) |
 |---|---|---|
-| mixture (lower reference) | −2.31 / −3.65 | 2.27 / 3.61 |
+| mixture (reference baseline) | −2.31 / −3.65 | 2.27 / 3.61 |
 | RPCA, soft mask, p = 1 | 1.27 / −3.61 | 4.98 / 1.81 |
 | RPCA, binary mask | 1.07 / −3.81 | 2.56 / −1.27 |
-| oracle ratio mask, p = 2 (upper reference) | 12.81 / 10.58 | 15.17 / 14.40 |
+| oracle ratio mask, p = 2 (idealized reference) | 12.81 / 10.58 | 15.17 / 14.40 |
 
 Observations, not conclusions (two tracks, no tuning):
 
@@ -141,10 +172,19 @@ Observations, not conclusions (two tracks, no tuning):
   binary one on both tracks and both sources.
 - At the default `lambda = 1/sqrt(max(m, n))` and no scaling, the low-rank part
   has rank 621 and 599 and the sparse part is 75% and 73% nonzero. This is far
-  from "low rank + sparse"; `lambda_scale` and input scaling (PIPE-01) are the
-  first knobs to tune on validation.
+  from "low rank + sparse". Common input scaling belongs to PIPE-01 and
+  validation tuning of `lambda_scale` to TUNE-01; this unscaled run is only
+  an interface check.
 - 37% of time-frequency entries have a negative `L` or `S` (`clipped_entries`
   in the manifest). Unconstrained PCP does not respect nonnegative
   magnitudes; masks use `|L|` and `|S|`, and this should be reported.
-- The gap to the oracle mask (about 10 dB) bounds what any better
-  decomposition can gain with the same mixture-phase reconstruction.
+- The power-2 oracle scores about 10 dB above RPCA. This shows room for
+  improvement but is not a bound: other oracle masks with the same mixture
+  phase score higher. The binary mask on 081 also scores below the mixture
+  baseline for the accompaniment.
+- Provenance: the run was made from an uncommitted working tree with system
+  NumPy 2.5.3 and SciPy as recorded, not from the uv lock; the commit and
+  CPU model were not recorded and are marked unknown in the run manifest.
+  The metric changes made after review only affect degenerate inputs; the
+  recorded rows contain none, and the mixture and oracle rows were recomputed
+  after the changes and match (see the run manifest).

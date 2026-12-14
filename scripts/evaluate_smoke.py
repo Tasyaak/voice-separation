@@ -5,13 +5,18 @@ For every validation track of the DSD100-subset manifest this builds
 ``x = vocals + accompaniment`` in mono, runs one full-SVD IALM on the STFT
 magnitude with default parameters, and scores four estimators with SI-SDR:
 
-* ``mixture``: the input itself for both sources (lower reference);
-* ``oracle_irm``: ideal ratio masks from the true stems (upper reference);
+* ``mixture``: the input itself for both sources (reference baseline, not a
+  guaranteed lower bound);
+* ``oracle_irm``: power-2 ratio masks from the true stems (idealized
+  reference estimator, not an upper bound on mask-based separation);
 * ``rpca_soft``: soft mask, power 1, from the RPCA components;
 * ``rpca_binary``: binary mask from the RPCA components.
 
-This is an interface smoke test on two tracks, not a benchmark: no input
-scaling (PIPE-01), no tuning, no test split, no BSS Eval unless installed.
+Every consumed file is checked against the frozen manifest (digest, rate,
+channels, frames, sample type) before use; ``--start``/``--duration`` then
+select an excerpt, which is recorded. This is an interface smoke test on two
+tracks, not a benchmark: no input scaling (PIPE-01), no tuning (TUNE-01), no
+test split, no BSS Eval.
 
     python scripts/make_manifest.py
     python scripts/evaluate_smoke.py
@@ -20,9 +25,11 @@ scaling (PIPE-01), no tuning, no test split, no BSS Eval unless installed.
 import argparse
 import csv
 import json
+import os
 import platform
+import subprocess
+import sys
 import time
-import warnings
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -30,6 +37,7 @@ import numpy as np
 import scipy
 from scipy.io import wavfile
 
+from voice_separation.dataset import load_verified
 from voice_separation.masks import (
     ideal_ratio_masks,
     mask_diagnostics,
@@ -45,13 +53,20 @@ CONFIG = STFTConfig(sample_rate=44100, n_fft=2048, hop_length=512, window="hann"
 MAX_ITERATIONS = 500
 
 
-def load(root: Path, entry: dict) -> np.ndarray:
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", wavfile.WavFileWarning)
-        rate, data = wavfile.read(root / entry["path"])
+def load(root: Path, entry: dict, excerpt: slice) -> np.ndarray:
+    """Verify the file against the manifest, then convert and crop."""
+    rate, data = load_verified(root, entry)
     if rate != CONFIG.sample_rate or data.dtype != np.int16:
         raise ValueError(f"{entry['path']}: expected int16 at {CONFIG.sample_rate} Hz")
-    return to_mono(data.astype(np.float64) / 32768.0)
+    return to_mono(data[excerpt].astype(np.float64) / 32768.0)
+
+
+def git(*args: str) -> str | None:
+    try:
+        result = subprocess.run(["git", *args], capture_output=True, text=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return result.stdout.strip()
 
 
 def write_wav(path: Path, signal: np.ndarray) -> None:
@@ -60,8 +75,10 @@ def write_wav(path: Path, signal: np.ndarray) -> None:
     wavfile.write(path, CONFIG.sample_rate, (clipped * 32767).astype(np.int16))
 
 
-def run_track(root: Path, track: dict, output: Path, audio: bool) -> tuple[list, dict]:
-    stems = {name: load(root, entry) for name, entry in track["stems"].items()}
+def run_track(
+    root: Path, track: dict, output: Path, audio: bool, excerpt: slice
+) -> tuple[list, dict]:
+    stems = {name: load(root, entry, excerpt) for name, entry in track["stems"].items()}
     vocals = stems["vocals"]
     accompaniment = sum(stems[name] for name in track["accompaniment_stems"])
     x = mixture(vocals, accompaniment)
@@ -135,21 +152,26 @@ def main() -> None:
     parser.add_argument("--root", type=Path, default=Path("data/extracted/DSD100subset"))
     parser.add_argument("--output", type=Path, default=Path("artifacts") / EXP_ID)
     parser.add_argument("--no-audio", action="store_true", help="skip writing WAV estimates")
+    parser.add_argument("--start", type=float, default=0.0, help="excerpt start in seconds")
+    parser.add_argument("--duration", type=float, default=None, help="excerpt length in seconds")
     args = parser.parse_args()
+    first = round(args.start * CONFIG.sample_rate)
+    last = None if args.duration is None else first + round(args.duration * CONFIG.sample_rate)
+    excerpt = slice(first, last)
 
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     tracks = [t for t in manifest["tracks"] if t["split"] == "validation"]
     rows, infos = [], []
     for track in tracks:
         print(f"running {track['name']}", flush=True)
-        track_rows, info = run_track(args.root, track, args.output, not args.no_audio)
+        track_rows, info = run_track(args.root, track, args.output, not args.no_audio, excerpt)
         rows += track_rows
         infos.append(info)
         print(json.dumps(info["rpca"]), flush=True)
 
     args.output.mkdir(parents=True, exist_ok=True)
     with (args.output / "metrics.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -159,14 +181,21 @@ def main() -> None:
             values = [
                 r["si_sdr_db"] for r in rows if r["method"] == method and r["source"] == source
             ]
-            stats = summarize(values, resamples=1000, seed=0)
-            summary[f"{method}/{source}"] = {"median_si_sdr_db": stats.median, "n": stats.count}
+            stats = summarize(values, undefined="omit", resamples=1000, seed=0)
+            summary[f"{method}/{source}"] = {
+                "median_si_sdr_db": stats.median,
+                "n": stats.count,
+                "undefined": stats.undefined,
+            }
     record = {
         "exp_id": EXP_ID,
         "date": datetime.now(UTC).date().isoformat(),
         "question": "Do the STFT, mask and metric modules run end to end with RPCA-01 on real audio?",
         "dataset_manifest": args.manifest.as_posix(),
-        "archive_sha256": manifest["archive_sha256"],
+        "archive_sha256_expected": manifest["archive_sha256_expected"],
+        "archive_sha256_verified_by_manifest": manifest["archive_sha256_verified"],
+        "source_files_verified": "every consumed WAV matched its manifest entry",
+        "excerpt": {"start_sample": first, "stop_sample": last},
         "split": "validation (DSD100 Dev, 2 tracks)",
         "stft": {
             "sample_rate": CONFIG.sample_rate,
@@ -187,7 +216,17 @@ def main() -> None:
             "numpy": np.__version__,
             "scipy": scipy.__version__,
         },
-        "machine": platform.machine(),
+        "machine": {
+            "architecture": platform.machine(),
+            "processor": platform.processor() or None,
+            "logical_cpus": os.cpu_count(),
+        },
+        "provenance": {
+            "commit": git("rev-parse", "HEAD"),
+            "dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
+            "command": " ".join([Path(sys.executable).name, *sys.argv]),
+            "environment": "interpreter and packages as listed under software",
+        },
         "tracks": infos,
         "summary": summary,
         "limitations": "Two validation tracks; no scaling, tuning, or statistical claim.",

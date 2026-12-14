@@ -2,61 +2,35 @@
 """Build the DSD100-subset split manifest (DATA-01).
 
 Reads the extracted archive, records one entry per track with split, file
-checksums, sample rate, channels and length, and checks the additive model
-``mixture = vocals + bass + drums + other`` in the stored integer samples.
+checksums, sample rate, channels and length, checks that every stem matches
+its mixture in rate, channels, length and sample type, and records the
+difference between ``mixture.wav`` and ``vocals + bass + drums + other``.
 
-    unzip -q data/raw/DSD100subset-2024-06-02.zip -d data/extracted
+The archive digest is verified only if the archive itself is given
+(``--archive``, default ``data/raw/DSD100subset-2024-06-02.zip``); otherwise
+the manifest says it was not verified.
+
+    make data-extract            # unzip into data/extracted/
     python scripts/make_manifest.py
 """
 
 import argparse
-import hashlib
 import json
-import warnings
 from pathlib import Path
 
 import numpy as np
-from scipy.io import wavfile
+
+from voice_separation.dataset import check_consistent, describe, sha256
 
 STEMS = ("vocals", "bass", "drums", "other")
 ACCOMPANIMENT = ("bass", "drums", "other")
 # DSD100 "Dev" is our validation split for tuning; "Test" stays held out.
 SPLITS = {"Dev": "validation", "Test": "test"}
 ARCHIVE = "data/raw/DSD100subset-2024-06-02.zip"
-ARCHIVE_SHA256 = "f2be17816fa9ec2bbe5ba5825e74fe1482b9c08e607c66616dbc6c6f58a6c8d7"
+EXPECTED_ARCHIVE_SHA256 = "f2be17816fa9ec2bbe5ba5825e74fe1482b9c08e607c66616dbc6c6f58a6c8d7"
 
 
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
-def read_wav(path: Path) -> tuple[int, np.ndarray]:
-    with warnings.catch_warnings():
-        # DSD100 files carry a LIST chunk that SciPy reports and skips.
-        warnings.simplefilter("ignore", wavfile.WavFileWarning)
-        return wavfile.read(path)
-
-
-def describe(path: Path, root: Path) -> tuple[dict, np.ndarray]:
-    rate, data = read_wav(path)
-    channels = 1 if data.ndim == 1 else data.shape[1]
-    entry = {
-        "path": path.relative_to(root).as_posix(),
-        "sha256": sha256(path),
-        "sample_rate": int(rate),
-        "channels": int(channels),
-        "frames": int(data.shape[0]),
-        "dtype": str(data.dtype),
-        "duration_s": round(data.shape[0] / rate, 6),
-    }
-    return entry, data
-
-
-def build(root: Path) -> dict:
+def build(root: Path, archive_sha256: str | None = None) -> dict:
     tracks = []
     for dataset_split, split in SPLITS.items():
         for folder in sorted((root / "Mixtures" / dataset_split).iterdir()):
@@ -67,8 +41,7 @@ def build(root: Path) -> dict:
             for stem in STEMS:
                 path = root / "Sources" / dataset_split / folder.name / f"{stem}.wav"
                 stems[stem], data = describe(path, root)
-                if data.shape != mixture.shape:
-                    raise ValueError(f"{path}: shape {data.shape} != mixture {mixture.shape}")
+                check_consistent(mixture_entry, stems[stem])
                 total += data.astype(np.int64)
             residual = np.abs(mixture.astype(np.int64) - total)
             tracks.append(
@@ -87,7 +60,11 @@ def build(root: Path) -> dict:
     return {
         "dataset": "DSD100subset",
         "archive": ARCHIVE,
-        "archive_sha256": ARCHIVE_SHA256,
+        "archive_sha256_expected": EXPECTED_ARCHIVE_SHA256,
+        "archive_sha256_verified": archive_sha256 == EXPECTED_ARCHIVE_SHA256
+        if archive_sha256 is not None
+        else None,
+        "archive_sha256_observed": archive_sha256,
         "extracted_root": "data/extracted/DSD100subset",
         "split_policy": (
             "Dev is validation and is the only split used for tuning and smoke runs; "
@@ -107,9 +84,16 @@ def build(root: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--root", type=Path, default=Path("data/extracted/DSD100subset"))
+    parser.add_argument("--archive", type=Path, default=Path(ARCHIVE))
     parser.add_argument("--output", type=Path, default=Path("data/manifests/dsd100subset.json"))
     args = parser.parse_args()
-    manifest = build(args.root)
+    observed = sha256(args.archive) if args.archive.is_file() else None
+    if observed is not None and observed != EXPECTED_ARCHIVE_SHA256:
+        hint = ""
+        if args.archive.read_bytes()[:40].startswith(b"version https://git-lfs"):
+            hint = " (it is a Git LFS pointer; run `make data-fetch`)"
+        raise SystemExit(f"{args.archive}: SHA-256 {observed} is not the frozen digest{hint}")
+    manifest = build(args.root, observed)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     for track in manifest["tracks"]:
@@ -118,7 +102,8 @@ def main() -> None:
             f"{track['mixture']['duration_s']:7.2f}s "
             f"residual max {track['mixture_minus_stems_max_abs']}"
         )
-    print(f"wrote {args.output}")
+    status = "verified" if observed else "NOT verified (archive not found)"
+    print(f"archive digest {status}; wrote {args.output}")
 
 
 if __name__ == "__main__":

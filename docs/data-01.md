@@ -11,15 +11,36 @@ against [the dataset table](datasets.md)). Extracted audio stays local under
 `data/extracted/` and is ignored; only `data/manifests/` is tracked.
 
 ```bash
-git lfs pull --include="data/raw/DSD100subset-2024-06-02.zip"
-unzip -q data/raw/DSD100subset-2024-06-02.zip -d data/extracted
+make data-fetch        # or: git lfs pull --include="data/raw/DSD100subset-2024-06-02.zip"
+make data-extract      # creates data/extracted/DSD100subset/{Mixtures,Sources}
 python scripts/make_manifest.py
 ```
+
+The archive already has a top-level `DSD100subset/` folder, so it is
+extracted into `data/extracted/` (the Makefile, `datasets.md` and script
+defaults now agree). A tree extracted earlier into
+`data/extracted/DSD100subset/DSD100subset/` is not moved automatically; pass
+`--root data/extracted/DSD100subset/DSD100subset` or re-extract.
+
+The script hashes the archive given by `--archive` (default: the LFS path).
+It records `archive_sha256_verified: true` only after comparing the observed
+digest with the frozen one, stops on a mismatch (including an unfetched LFS
+pointer), and records `null` when no archive file is present. It also checks
+that every stem has its mixture's sample rate, channel count, frame count and
+sample type.
 
 Per track the manifest stores the split, the dataset's own split name, and for
 the mixture and each stem: relative path, SHA-256, sample rate, channels,
 frames, dtype and duration. It also stores the largest and RMS difference
 between `mixture.wav` and the integer sum of the four stems.
+
+## Using the manifest in evaluation
+
+`voice_separation.dataset.load_verified(root, entry)` re-hashes a file and
+compares digest, sample rate, channels, frames and sample type with its
+manifest entry before returning samples; any mismatch raises `ValueError`.
+`scripts/evaluate_smoke.py` loads every stem this way, and only then applies
+an optional excerpt (`--start`, `--duration`), which it records.
 
 ## Split policy
 

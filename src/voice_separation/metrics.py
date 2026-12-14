@@ -14,6 +14,7 @@ Every value is in dB and larger is better.
 
 from dataclasses import dataclass
 from numbers import Integral
+from typing import Literal
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -33,22 +34,47 @@ def _pair(reference: ArrayLike, estimate: ArrayLike) -> tuple[NDArray, NDArray]:
     return ref, est
 
 
+def _negligible(centered: NDArray, original: NDArray) -> bool:
+    """True if ``centered`` is mean-removal round-off of ``original``.
+
+    The bound is relative to the uncentred signal, so it is scale-invariant:
+    a constant signal centred in floating point leaves residue of order
+    ``log2(n) * eps * |mean|``, which must count as zero energy.
+    """
+    scale = float(np.linalg.norm(original))
+    if scale == 0:
+        return True
+    # Pairwise summation keeps the error of the mean near log2(n) * eps.
+    tolerance = 8.0 * (1.0 + np.log2(original.size)) * np.finfo(np.float64).eps
+    return float(np.linalg.norm(centered)) <= tolerance * scale
+
+
 def si_sdr(reference: ArrayLike, estimate: ArrayLike, *, zero_mean: bool = True) -> float:
     """Scale-invariant SDR in dB.
 
     ``alpha = <estimate, reference> / ||reference||^2``; the target is
     ``alpha * reference`` and everything else is distortion. Both signals are
-    made zero-mean first unless ``zero_mean=False``. A silent reference makes
-    the value undefined, so ``ValueError`` is raised. A perfect estimate gives
-    ``+inf``.
+    made zero-mean first unless ``zero_mean=False``.
+
+    Policy for degenerate cases (no finite penalty is substituted):
+
+    * ``nan`` -- undefined: the reference has zero energy (silent, or constant
+      when centred), or the estimate has zero energy (silence is not recovery:
+      target and distortion are both zero, a 0/0 ratio);
+    * ``+inf`` -- a nonzero estimate that is an exact multiple of the reference;
+    * ``-inf`` -- a nonzero estimate orthogonal to a valid reference.
+
+    Zero energy after centring is decided relative to the uncentred signal, so
+    the policy does not depend on the signal's scale.
     """
     ref, est = _pair(reference, estimate)
+    raw_ref, raw_est = ref, est
     if zero_mean:
         ref = ref - ref.mean()
         est = est - est.mean()
+    if _negligible(ref, raw_ref) or _negligible(est, raw_est):
+        return float("nan")
     energy = float(ref @ ref)
-    if energy == 0:
-        raise ValueError("SI-SDR is undefined for a silent reference")
     target = (float(est @ ref) / energy) * ref
     distortion = est - target
     target_energy = float(target @ target)
@@ -58,6 +84,20 @@ def si_sdr(reference: ArrayLike, estimate: ArrayLike, *, zero_mean: bool = True)
     if target_energy == 0:
         return float("-inf")
     return float(10 * np.log10(target_energy / distortion_energy))
+
+
+def score_difference(score: float, baseline: float) -> float:
+    """``score - baseline`` with undefined cases made explicit.
+
+    ``nan`` if either input is ``nan`` or both are the same infinity
+    (``inf - inf``); otherwise ordinary IEEE arithmetic, so a finite baseline
+    with an infinite score gives an infinite improvement.
+    """
+    if np.isnan(score) or np.isnan(baseline):
+        return float("nan")
+    if np.isinf(score) and np.isinf(baseline) and np.sign(score) == np.sign(baseline):
+        return float("nan")
+    return float(score - baseline)
 
 
 @dataclass(frozen=True)
@@ -98,7 +138,9 @@ def evaluate_track(
     """Per-source scores for one track.
 
     Always reports ``si_sdr`` and ``si_sdr_improvement`` (estimate minus the
-    unprocessed mixture used as the estimate). With ``bss=True`` also reports
+    unprocessed mixture used as the estimate; see :func:`score_difference`).
+    Undefined scores are ``nan`` and are kept, never dropped (see
+    :func:`si_sdr`), so a silent estimate of either source stays visible. With ``bss=True`` also reports
     ``sdr``, ``sir``, ``sar`` and ``nsdr = SDR(estimate) - SDR(mixture)``.
     Both sources are scored: vocal-only scores can hide accompaniment damage.
     """
@@ -110,7 +152,7 @@ def evaluate_track(
         value = si_sdr(ref, est)
         result[name] = {
             "si_sdr": value,
-            "si_sdr_improvement": value - si_sdr(ref, mix),
+            "si_sdr_improvement": score_difference(value, si_sdr(ref, mix)),
         }
     if bss:
         ref = np.stack([np.asarray(references[name], dtype=np.float64) for name in SOURCES])
@@ -122,16 +164,24 @@ def evaluate_track(
                 sdr=float(scores.sdr[index]),
                 sir=float(scores.sir[index]),
                 sar=float(scores.sar[index]),
-                nsdr=float(scores.sdr[index] - baseline.sdr[index]),
+                nsdr=score_difference(float(scores.sdr[index]), float(baseline.sdr[index])),
             )
     return result
 
 
 @dataclass(frozen=True)
 class Summary:
-    """Aggregate of per-track values. ``weighted_mean`` is GNSDR for NSDR inputs."""
+    """Aggregate of per-track values. ``weighted_mean`` is GNSDR for NSDR inputs.
+
+    ``count`` is the number of values aggregated; ``undefined`` the number of
+    ``nan`` values excluded under ``undefined="omit"``; ``infinite`` the number
+    of aggregated values that are infinite (the median stays meaningful; the
+    mean may be infinite or ``nan``).
+    """
 
     count: int
+    undefined: int
+    infinite: int
     mean: float
     median: float
     median_ci_low: float
@@ -146,6 +196,7 @@ def summarize(
     values: ArrayLike,
     *,
     weights: ArrayLike | None = None,
+    undefined: Literal["raise", "omit"] = "raise",
     confidence: float = 0.95,
     resamples: int = 2000,
     seed: int = 0,
@@ -155,11 +206,22 @@ def summarize(
     ``weights`` (for example track lengths in samples) add a weighted mean;
     the length-weighted mean of NSDR is the GNSDR used in singing-voice
     separation papers. [verify] that the source paper weights by length.
-    Non-finite values are rejected rather than dropped silently.
+
+    Infinite scores are aggregated as they are. Undefined (``nan``) scores
+    raise by default; ``undefined="omit"`` excludes them and reports how many
+    were excluded in ``Summary.undefined``, so nothing is dropped silently.
     """
-    data = real_array(values)
+    data = np.asarray(values, dtype=np.float64)
     if data.ndim != 1 or data.size == 0:
         raise ValueError("expected a nonempty one-dimensional array of per-track values")
+    missing = np.isnan(data)
+    if missing.any() and undefined == "raise":
+        raise ValueError(f"{int(missing.sum())} undefined (nan) values; pass undefined='omit'")
+    if undefined not in ("raise", "omit"):
+        raise ValueError("undefined must be 'raise' or 'omit'")
+    keep = ~missing
+    if not keep.any():
+        raise ValueError("no defined values to aggregate")
     if not 0 < confidence < 1:
         raise ValueError("confidence must lie in (0, 1)")
     if isinstance(resamples, bool) or not isinstance(resamples, Integral) or resamples < 1:
@@ -167,18 +229,29 @@ def summarize(
     weighted = None
     if weights is not None:
         weight = real_array(weights)
-        if weight.shape != data.shape or (weight < 0).any() or weight.sum() == 0:
-            raise ValueError("weights must be nonnegative, nonzero, and match the values")
-        weighted = float(weight @ data / weight.sum())
+        if weight.shape != data.shape or (weight < 0).any():
+            raise ValueError("weights must be nonnegative and match the values")
+        weight = weight[keep]
+        if weight.sum() == 0:
+            raise ValueError("weights of the defined values sum to zero")
+        with np.errstate(invalid="ignore"):
+            weighted = float(np.sum(weight * data[keep]) / weight.sum())
+    data = data[keep]
     rng = np.random.default_rng(seed)
     samples = rng.choice(data, size=(int(resamples), data.size), replace=True)
-    medians = np.median(samples, axis=1)
     tail = (1 - confidence) / 2
-    low, high = np.quantile(medians, [tail, 1 - tail])
+    with np.errstate(invalid="ignore"):  # interpolation between equal infinities
+        medians = np.median(samples, axis=1)
+        low, high = np.quantile(medians, [tail, 1 - tail])
+    with np.errstate(invalid="ignore"):
+        mean = float(data.mean())
+        median = float(np.median(data))
     return Summary(
         count=int(data.size),
-        mean=float(data.mean()),
-        median=float(np.median(data)),
+        undefined=int(missing.sum()),
+        infinite=int(np.isinf(data).sum()),
+        mean=mean,
+        median=median,
         median_ci_low=float(low),
         median_ci_high=float(high),
         weighted_mean=weighted,

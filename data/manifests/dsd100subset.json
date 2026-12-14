@@ -1,7 +1,9 @@
 {
   "dataset": "DSD100subset",
   "archive": "data/raw/DSD100subset-2024-06-02.zip",
-  "archive_sha256": "f2be17816fa9ec2bbe5ba5825e74fe1482b9c08e607c66616dbc6c6f58a6c8d7",
+  "archive_sha256_expected": "f2be17816fa9ec2bbe5ba5825e74fe1482b9c08e607c66616dbc6c6f58a6c8d7",
+  "archive_sha256_verified": true,
+  "archive_sha256_observed": "f2be17816fa9ec2bbe5ba5825e74fe1482b9c08e607c66616dbc6c6f58a6c8d7",
   "extracted_root": "data/extracted/DSD100subset",
   "split_policy": "Dev is validation and is the only split used for tuning and smoke runs; Test is held out for the final frozen configuration.",
   "mixture_policy": "Evaluation uses x = vocals + accompaniment built from the stems, with accompaniment = bass + drums + other; the stored mixture.wav differs from the stem sum by the residual recorded per track.",

@@ -63,10 +63,17 @@ def masks_from_components(
     * ``binary``: ``W_v = 1`` where ``|S| > |L|``, else 0 (ties go to the
       accompaniment).
 
-    ``epsilon`` only guards empty bins: where both components vanish the soft
-    vocal mask is 0, so the bin goes to the accompaniment. The value of
-    ``power`` and ``epsilon`` must be recorded with every result. [verify]
-    the paper's choice of ``p``.
+    ``epsilon`` is added to the soft-mask denominator. Empty bins (both parts
+    zero) therefore go to the accompaniment, but ``epsilon`` also shifts quiet
+    nonzero bins toward the accompaniment wherever ``|S|^p + |L|^p`` is not
+    much larger than it: for ``|S| = |L| = 1e-6``, ``p = 2`` and the default
+    ``epsilon = 1e-12`` the vocal weight is 1/3, not 1/2. The effect depends
+    on the input scale, so record ``power``, ``epsilon`` and any input scaling
+    with every result. [verify] the paper's choice of ``p``.
+
+    The ratio is evaluated after dividing both parts by ``max(|S|, |L|)`` per
+    bin, so ``|S|^p`` and ``|L|^p`` cannot overflow; the result equals the
+    unscaled formula up to rounding for any finite input.
     """
     background, foreground = _components(low_rank, sparse)
     power = finite_scalar("power", power)
@@ -75,12 +82,19 @@ def masks_from_components(
     background = np.abs(background)
     foreground = np.abs(foreground)
     if kind == "soft":
-        with np.errstate(over="ignore", under="ignore"):
-            numerator = foreground**power
-            denominator = numerator + background**power + epsilon
-            vocal = numerator / denominator
+        largest = np.maximum(foreground, background)
+        active = largest > 0
+        vocal = np.zeros_like(largest)
+        with np.errstate(over="ignore", under="ignore", divide="ignore"):
+            share = np.divide(foreground, largest, out=np.zeros_like(largest), where=active)
+            other = np.divide(background, largest, out=np.zeros_like(largest), where=active)
+            numerator = share**power
+            # epsilon / max^p: +inf when max^p underflows, which sends the bin
+            # to the accompaniment, the epsilon-dominated limit.
+            guard = epsilon / largest[active] ** power
+            vocal[active] = numerator[active] / (numerator[active] + other[active] ** power + guard)
         if not np.isfinite(vocal).all():
-            raise FloatingPointError("mask overflow; rescale the components or lower power")
+            raise FloatingPointError("non-finite soft mask")
     elif kind == "binary":
         vocal = (foreground > background).astype(np.float64)
     else:
