@@ -51,7 +51,6 @@
 | ID | Task | Owner | Milestone | Weeks | Depends on | Acceptance |
 |---|---|---|---|---:|---|---|
 | WRPCA-01 | Implement weighted singular-value penalty | A | M3 | 5–6 | RPCA-01 | Weights, nonconvex caveat, and convergence are documented |
-| SVD-01 | Implement partial/truncated SVD backend for RPCA | O | M4 | 5–6 | RPCA-01 | Partial SVT is compared with full SVT; threshold coverage, approximation error, and any insufficient fixed-rank truncation are checked and reported |
 
 ## Blocked
 
@@ -66,6 +65,7 @@
 | SCOPE-01 | Freeze research questions and success criteria | K | M0 | 1–1 | — | Research questions and metrics are documented and reviewed |
 | RPCA-01 | Implement classical IALM with full SVD and SVT | O | M2 | 3–4 | SCOPE-01 | Primal/dual residuals and convergence are tested |
 | RPCA-02 | Validate classical full-SVD RPCA on synthetic data | O | M2 | 4–5 | RPCA-01 | Recovery accuracy, convergence, input-scale sensitivity, and representative failure cases are documented on a small reproducible synthetic suite |
+| SVD-01 | Implement partial/truncated SVD backend for RPCA | O | M4 | 5–6 | RPCA-01 | Partial SVT is compared with full SVT; threshold coverage, approximation error, and any insufficient fixed-rank truncation are checked and reported |
 
 ## Tracking rules
 
