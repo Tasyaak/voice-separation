@@ -12,13 +12,13 @@ gantt
     section M0
     SCOPE-01 Freeze research questions and success criteria :done, 1, 1w
     section M1
-    DATA-01 Select datasets and create split manifest :review, 1, 2w
-    AUDIO-01 Implement STFT/ISTFT and mixture invariants :review, 2, 2w
-    EVAL-01 Implement evaluation harness and metrics :review, 3, 2w
+    DATA-01 Select datasets and create split manifest :done, 1, 2w
+    AUDIO-01 Implement STFT/ISTFT and mixture invariants :done, 2, 2w
+    EVAL-01 Implement evaluation harness and metrics :done, 3, 2w
     section M2
     RPCA-01 Implement classical IALM with full SVD and SVT :done, 3, 2w
     RPCA-02 Validate classical full-SVD RPCA on synthetic data :done, 4, 2w
-    MASK-01 Implement complementary soft masks and reconstruction :review, 4, 2w
+    MASK-01 Implement complementary soft masks and reconstruction :done, 4, 2w
     PIPE-01 Implement end-to-end separation pipeline and consistent RPCA input scaling :backlog, 5, 2w
     section M3
     WRPCA-01 Implement weighted singular-value penalty :review, 5, 2w
