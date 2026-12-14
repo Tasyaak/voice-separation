@@ -1,0 +1,77 @@
+{
+  "experiment": "EXP-2026-12-14-svd-01",
+  "owner": "O",
+  "timestamp_utc": "2026-12-14T13:35:30.253700+00:00",
+  "commit": "80f1304ae8400ed02d6b418f6fec841aa1e5db58",
+  "branch": "feat/SVD-01-partial-svd",
+  "dirty": true,
+  "config": "scripts/validate_partial_svt.py",
+  "command": "uv run --no-sync python scripts/validate_partial_svt.py",
+  "output": "artifacts/EXP-2026-12-14-svd-01",
+  "seconds": 0.9395178999984637,
+  "dataset": "Synthetic validation only. Unit gain, float64, unnormalized input.",
+  "seeds": {
+    "RPCA-02": 17,
+    "rotation_PCG64": [
+      31,
+      32,
+      33,
+      34,
+      35
+    ],
+    "ARPACK_v0_PCG64": 0
+  },
+  "arpack": {
+    "which": "LM",
+    "tol": 0,
+    "ncv": null,
+    "maxiter": null
+  },
+  "outer_settings": {
+    "lambda_scale": 1.0,
+    "rho": 1.6,
+    "tolerance": 1e-07,
+    "mu": null,
+    "max_iterations": 100,
+    "dual_tolerance": 1e-05
+  },
+  "operator_agreement_over_input": 1e-10,
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "os": "Windows-11-10.0.26300-SP0",
+  "cpu": "AMD Ryzen 7 5700U with Radeon Graphics",
+  "logical_cpus": 16,
+  "blas": {
+    "numpy": {
+      "name": "scipy-openblas",
+      "version": "0.3.34.237.2",
+      "openblas configuration": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=24"
+    },
+    "scipy": {
+      "name": "scipy-openblas",
+      "version": "0.3.31.dev",
+      "openblas configuration": "OpenBLAS 0.3.31.dev DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=24"
+    }
+  },
+  "threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1"
+  },
+  "source_sha256_lf": {
+    "scripts/validate_partial_svt.py": "27dee1dc36768f2e1d47f8754aa450379ddf63a49aa233f35a61584c95dcea19",
+    "scripts/validate_rpca.py": "32af6960f6f43eb9482aa175dec5eca89002a80df070756f964824d24f8508e2",
+    "src/voice_separation/svd.py": "65c2a870c4dec9f72a47af8be849fda6fcc34468d68390da6c6e58dae4ae3d7c",
+    "src/voice_separation/rpca.py": "e322e7ff5a1071a3d9270ec3a55157f730f8ecd1d9617670449b13f04f7aef43",
+    "src/voice_separation/_validation.py": "ffa31247c47a6ab399ad79be99504dcb7f685ed7ea4357d16f5539d4642b082e",
+    "uv.lock": "2131f4051c0196d44a6e5245f74811ce3968d3b257b028ce15daf2231d456806"
+  },
+  "csv_sha256": {
+    "operator.csv": "cfe2819adc8de0cf1b0b018a5436859a384c7e68dcf0f4023284337d91202d85",
+    "multiplicity.csv": "93c914b57f64006823293ff24094a7da98a8d073410ff350955b990d43519899",
+    "outer.csv": "bed9bb8c792a3bc592394e4ff5fcd71286631397472f1d620457dded6e5c2fae",
+    "sweeps.csv": "a074cd9b082942cb39e045258e072e07277040d13bfda9237839341c284b345d",
+    "timing.csv": "5ffa8c4b7356be3b7a568a80364b32002600e15ae4b5a2eea8409f820ae3de2d"
+  }
+}
