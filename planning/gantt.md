@@ -27,7 +27,7 @@ gantt
     LEAN-01 Define exact Lean model and theorem inventory :backlog, 4, 1w
     LEAN-02 Prove scalar threshold and mask invariants :backlog, 5, 2w
     section M4
-    SVD-01 Implement partial/truncated SVD backend for RPCA :backlog, 5, 2w
+    SVD-01 Implement partial/truncated SVD backend for RPCA :review, 5, 2w
     RSVD-01 Implement randomized SVD with oversampling, power iterations, and residual checks :backlog, 6, 3w
     ADAPT-01 Implement adaptive randomized rank selection and full-SVD fallback :backlog, 8, 2w
     LEAN-03 Prove decomposition and residual invariants :backlog, 7, 2w

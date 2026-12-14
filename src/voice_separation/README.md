@@ -3,6 +3,12 @@
 The classical matrix solver is available as `voice_separation.rpca.ialm`.
 Its interface, numerical conventions, acceptance evidence and Windows reproduction
 commands are in the [RPCA-01 baseline notes](../../docs/rpca-01.md).
+Pass `svd_backend="partial", target_rank=r` for fixed-rank comparisons.
+When both outer residual tests pass, a known insufficient sweep yields
+`inexact_svt`; unresolved coverage alone yields `unverified_svt`. Both
+return the final iterates and report `converged=False`.
+Per-sweep coverage, failure handling, and validation are in the
+[SVD-01 notes](../../docs/svd-01.md).
 
 The weighted low-rank penalty is available as
 `voice_separation.weighted_rpca.weighted_ialm`, with the single proximal step
@@ -13,10 +19,10 @@ modes, paper deviations, and nonconvexity caveats are in the
 Package modules (including planned work)
 
 - `stft.py` — STFT/ISTFT and magnitude-spectrogram utilities.
-- `rpca.py` — classical IALM/RPCA with full SVT.
+- `rpca.py` - classical IALM with selectable full or fixed-rank SVT.
 - `weighted_rpca.py` — weighted low-rank penalty, fixed weights, and the
   paper's inverse singular-value reweighting.
-- `svd.py` - full-SVD thresholding reference. Partial, randomized, and adaptive backends are planned.
+- `svd.py` - full-SVD thresholding reference and fixed-rank partial SVT.
 - `masks.py` — soft/complementary time-frequency masks.
 - `metrics.py` — separation metrics and evaluation helpers.
 - `pipeline.py` — end-to-end mixture → vocals/accompaniment workflow, including

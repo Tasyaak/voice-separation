@@ -9,7 +9,7 @@ from numpy.typing import ArrayLike, NDArray
 from scipy.linalg import norm
 
 from ._validation import finite_scalar, real_array
-from .svd import full_svt
+from .svd import PartialSVTDiagnostics, _validate_target_rank, full_svt, partial_svt
 
 
 @dataclass(frozen=True)
@@ -34,11 +34,14 @@ class RPCAResult:
     dual: NDArray[np.float64]
     lambda_: float
     history: tuple[Iteration, ...]
-    stop_reason: Literal["converged", "max_iterations", "zero_input"]
+    stop_reason: Literal[
+        "converged", "max_iterations", "zero_input", "inexact_svt", "unverified_svt"
+    ]
+    svt_history: tuple[PartialSVTDiagnostics, ...] = ()
 
     @property
     def converged(self) -> bool:
-        return self.stop_reason != "max_iterations"
+        return self.stop_reason in ("converged", "zero_input")
 
 
 def soft_threshold(values: ArrayLike, threshold: float) -> NDArray[np.float64]:
@@ -62,6 +65,8 @@ def ialm(
     max_iterations: int = 5000,
     mu: float | None = None,
     rho: float = 1.6,
+    svd_backend: Literal["full", "partial"] = "full",
+    target_rank: int | None = None,
 ) -> RPCAResult:
     """Solve min ||L||_* + lambda ||S||_1 subject to L + S = M.
 
@@ -77,8 +82,21 @@ def ialm(
     scaling convention when comparing backends. rho=1 keeps the penalty fixed.
     An exhausted budget returns the last iterate. An all-zero matrix returns
     the exact solution and an empty history.
+
+    The partial backend requires a fixed target_rank. Read svt_history for
+    each sweep's coverage and actual method. If both stopping tests pass
+    after a known insufficient sweep, stop_reason is "inexact_svt". With
+    unresolved coverage alone it is "unverified_svt". Both retain the iterates.
     """
     data = real_array(matrix, matrix=True)
+    if svd_backend == "partial":
+        if target_rank is None:
+            raise ValueError("the partial backend requires target_rank")
+        target_rank = _validate_target_rank(target_rank, min(data.shape))
+    elif svd_backend != "full" or target_rank is not None:
+        raise ValueError(
+            "use svd_backend='full' without target_rank, or 'partial' with target_rank"
+        )
     lambda_ = finite_scalar("lambda_scale", lambda_scale) / np.sqrt(max(data.shape))
     tolerance = finite_scalar("tolerance", tolerance)
     dual_tolerance = finite_scalar("dual_tolerance", dual_tolerance)
@@ -110,10 +128,18 @@ def ialm(
         penalty = 1.25 / spectral_norm if mu is None else np.float64(mu)
         sparse = np.zeros_like(data)
         history = []
-        reason: Literal["converged", "max_iterations"] = "max_iterations"
+        svt_history: list[PartialSVTDiagnostics] = []
+        reason: Literal["converged", "max_iterations", "inexact_svt", "unverified_svt"] = (
+            "max_iterations"
+        )
         for sweep in range(max_iterations):
             shifted = data + dual / penalty
-            low_rank, singular_values = full_svt(shifted - sparse, 1.0 / penalty)
+            if target_rank is None:
+                low_rank, singular_values = full_svt(shifted - sparse, 1.0 / penalty)
+            else:
+                step = partial_svt(shifted - sparse, 1.0 / penalty, target_rank=target_rank)
+                low_rank, singular_values = step.matrix, step.singular_values
+                svt_history.append(step.diagnostics)
             previous_sparse = sparse
             sparse = soft_threshold(shifted - low_rank, lambda_ / penalty)
             residual = data - low_rank - sparse
@@ -135,7 +161,13 @@ def ialm(
             if dual_residual < dual_tolerance:
                 if primal_residual < tolerance:
                     reason = "converged"
+                    if any(d.coverage == "insufficient" for d in svt_history):
+                        reason = "inexact_svt"
+                    elif any(d.coverage == "uncertain" for d in svt_history):
+                        reason = "unverified_svt"
                     break
                 if sweep + 1 < max_iterations:
                     penalty *= rho
-        return RPCAResult(low_rank, sparse, dual, lambda_, tuple(history), reason)
+        return RPCAResult(
+            low_rank, sparse, dual, lambda_, tuple(history), reason, tuple(svt_history)
+        )
