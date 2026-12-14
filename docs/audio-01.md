@@ -114,3 +114,37 @@ The BSS Eval test is skipped when `mir_eval` is not installed; run it with
   `git lfs pull`), then a validation-only smoke run of mixture, oracle mask,
   and RPCA baseline through `evaluate_track`.
 - GAM-01 and HARM-01 are not started.
+
+## Smoke run on real audio (EXP-2026-12-14-eval-01-smoke)
+
+`scripts/evaluate_smoke.py` runs the modules end to end on the two
+**validation** tracks of the [DATA-01 manifest](data-01.md): mono
+`x = v + a`, STFT 2048/512 Hann, one full-SVD `ialm` with defaults and no
+input scaling, masks, ISTFT, SI-SDR. Test tracks were not touched.
+[Per-track metrics](../experiments/EXP-2026-12-14-eval-01-smoke/metrics.csv) ·
+[Run manifest](../experiments/EXP-2026-12-14-eval-01-smoke/manifest.json)
+
+| Method | Vocals SI-SDR, 055 / 081 (dB) | Accompaniment SI-SDR, 055 / 081 (dB) |
+|---|---|---|
+| mixture (lower reference) | −2.31 / −3.65 | 2.27 / 3.61 |
+| RPCA, soft mask, p = 1 | 1.27 / −3.61 | 4.98 / 1.81 |
+| RPCA, binary mask | 1.07 / −3.81 | 2.56 / −1.27 |
+| oracle ratio mask, p = 2 (upper reference) | 12.81 / 10.58 | 15.17 / 14.40 |
+
+Observations, not conclusions (two tracks, no tuning):
+
+- The pipeline runs and is consistent: both IALM runs converged (241 and 266
+  sweeps, about 8 minutes each with full SVD on a 1025 × ~3800 matrix), and
+  every mask has complement error 0.
+- RPCA with the soft mask improves vocals by 3.58 dB on 055 and by 0.04 dB on
+  081; on 081 the accompaniment gets worse (−1.80 dB). The soft mask beats the
+  binary one on both tracks and both sources.
+- At the default `lambda = 1/sqrt(max(m, n))` and no scaling, the low-rank part
+  has rank 621 and 599 and the sparse part is 75% and 73% nonzero. This is far
+  from "low rank + sparse"; `lambda_scale` and input scaling (PIPE-01) are the
+  first knobs to tune on validation.
+- 37% of time-frequency entries have a negative `L` or `S` (`clipped_entries`
+  in the manifest). Unconstrained PCP does not respect nonnegative
+  magnitudes; masks use `|L|` and `|S|`, and this should be reported.
+- The gap to the oracle mask (about 10 dB) bounds what any better
+  decomposition can gain with the same mixture-phase reconstruction.

@@ -1,0 +1,155 @@
+{
+  "exp_id": "EXP-2026-12-14-eval-01-smoke",
+  "date": "2026-12-14",
+  "question": "Do the STFT, mask and metric modules run end to end with RPCA-01 on real audio?",
+  "dataset_manifest": "data/manifests/dsd100subset.json",
+  "archive_sha256": "f2be17816fa9ec2bbe5ba5825e74fe1482b9c08e607c66616dbc6c6f58a6c8d7",
+  "split": "validation (DSD100 Dev, 2 tracks)",
+  "stft": {
+    "sample_rate": 44100,
+    "n_fft": 2048,
+    "hop_length": 512,
+    "window": "hann"
+  },
+  "rpca": {
+    "solver": "ialm (full SVD)",
+    "defaults": true,
+    "max_iterations": 500,
+    "input_scaling": "none; owned by PIPE-01"
+  },
+  "masks": {
+    "rpca_soft": {
+      "power": 1.0,
+      "epsilon": 1e-12
+    },
+    "oracle_irm": {
+      "power": 2.0
+    }
+  },
+  "metric": "SI-SDR (dB), NumPy implementation; BSS Eval not run",
+  "software": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1"
+  },
+  "machine": "x86_64",
+  "tracks": [
+    {
+      "track": "055 - Angels In Amplifiers - I'm Alright",
+      "samples": 1942186,
+      "spectrogram_shape": [
+        1025,
+        3797
+      ],
+      "rpca": {
+        "lambda": 0.01622854938425483,
+        "stop_reason": "converged",
+        "iterations": 241,
+        "final_rank": 621,
+        "sparse_fraction": 0.751680209664883,
+        "primal_residual": 4.3850666821939027e-08,
+        "dual_residual": 9.623643013669856e-06,
+        "seconds": 449.65
+      },
+      "masks": {
+        "oracle_irm": {
+          "vocal_min": 3.8723241275848935e-15,
+          "vocal_max": 0.9999999999626612,
+          "vocal_mean": 0.31701138288767305,
+          "complement_error": 0.0,
+          "clipped_entries": 0.0
+        },
+        "rpca_soft": {
+          "vocal_min": 0.0,
+          "vocal_max": 0.9999196102164934,
+          "vocal_mean": 0.19217185128900272,
+          "complement_error": 0.0,
+          "clipped_entries": 1435201.0
+        },
+        "rpca_binary": {
+          "vocal_min": 0.0,
+          "vocal_max": 1.0,
+          "vocal_mean": 0.042880836603994166,
+          "complement_error": 0.0,
+          "clipped_entries": 1435201.0
+        }
+      }
+    },
+    {
+      "track": "081 - Patrick Talbot - Set Me Free",
+      "samples": 1854291,
+      "spectrogram_shape": [
+        1025,
+        3625
+      ],
+      "rpca": {
+        "lambda": 0.016609095970747993,
+        "stop_reason": "converged",
+        "iterations": 266,
+        "final_rank": 599,
+        "sparse_fraction": 0.7281663246425568,
+        "primal_residual": 9.572732501878666e-08,
+        "dual_residual": 9.143693221756171e-06,
+        "seconds": 496.05
+      },
+      "masks": {
+        "oracle_irm": {
+          "vocal_min": 9.617358309303242e-17,
+          "vocal_max": 0.9999999984253356,
+          "vocal_mean": 0.2144556427948226,
+          "complement_error": 0.0,
+          "clipped_entries": 0.0
+        },
+        "rpca_soft": {
+          "vocal_min": 0.0,
+          "vocal_max": 0.9999936888581938,
+          "vocal_mean": 0.17782277757434317,
+          "complement_error": 0.0,
+          "clipped_entries": 1334844.0
+        },
+        "rpca_binary": {
+          "vocal_min": 0.0,
+          "vocal_max": 1.0,
+          "vocal_mean": 0.04032834314550042,
+          "complement_error": 0.0,
+          "clipped_entries": 1334844.0
+        }
+      }
+    }
+  ],
+  "summary": {
+    "mixture/vocals": {
+      "median_si_sdr_db": -2.9762500000000003,
+      "n": 2
+    },
+    "mixture/accompaniment": {
+      "median_si_sdr_db": 2.93925,
+      "n": 2
+    },
+    "oracle_irm/vocals": {
+      "median_si_sdr_db": 11.6943,
+      "n": 2
+    },
+    "oracle_irm/accompaniment": {
+      "median_si_sdr_db": 14.781500000000001,
+      "n": 2
+    },
+    "rpca_soft/vocals": {
+      "median_si_sdr_db": -1.16705,
+      "n": 2
+    },
+    "rpca_soft/accompaniment": {
+      "median_si_sdr_db": 3.39505,
+      "n": 2
+    },
+    "rpca_binary/vocals": {
+      "median_si_sdr_db": -1.3716499999999998,
+      "n": 2
+    },
+    "rpca_binary/accompaniment": {
+      "median_si_sdr_db": 0.6454,
+      "n": 2
+    }
+  },
+  "limitations": "Two validation tracks; no scaling, tuning, or statistical claim."
+}
