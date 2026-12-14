@@ -66,10 +66,11 @@ data-fetch:
 	git lfs pull
 
 # Extracted audio is deliberately untracked; see docs/datasets.md.
+# The DSD100 archive already contains a top-level DSD100subset/ folder.
 data-extract:
-	mkdir -p data/extracted/MUSDB18-7-STEMS data/extracted/DSD100subset
+	mkdir -p data/extracted/MUSDB18-7-STEMS
 	unzip -q -o data/raw/MUSDB18-7-STEMS.zip -d data/extracted/MUSDB18-7-STEMS
-	unzip -q -o data/raw/DSD100subset-2024-06-02.zip -d data/extracted/DSD100subset
+	unzip -q -o data/raw/DSD100subset-2024-06-02.zip -d data/extracted
 
 clean:
 	rm -f report/main.pdf slides/slides.pdf

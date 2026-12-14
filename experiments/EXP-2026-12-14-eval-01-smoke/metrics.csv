@@ -1,0 +1,17 @@
+track,split,method,source,si_sdr_db,si_sdr_improvement_db
+055 - Angels In Amplifiers - I'm Alright,validation,mixture,vocals,-2.3075,0.0
+055 - Angels In Amplifiers - I'm Alright,validation,mixture,accompaniment,2.2677,0.0
+055 - Angels In Amplifiers - I'm Alright,validation,oracle_irm,vocals,12.8071,15.1147
+055 - Angels In Amplifiers - I'm Alright,validation,oracle_irm,accompaniment,15.1654,12.8977
+055 - Angels In Amplifiers - I'm Alright,validation,rpca_soft,vocals,1.2732,3.5808
+055 - Angels In Amplifiers - I'm Alright,validation,rpca_soft,accompaniment,4.9833,2.7156
+055 - Angels In Amplifiers - I'm Alright,validation,rpca_binary,vocals,1.0662,3.3737
+055 - Angels In Amplifiers - I'm Alright,validation,rpca_binary,accompaniment,2.5618,0.2941
+081 - Patrick Talbot - Set Me Free,validation,mixture,vocals,-3.645,0.0
+081 - Patrick Talbot - Set Me Free,validation,mixture,accompaniment,3.6108,0.0
+081 - Patrick Talbot - Set Me Free,validation,oracle_irm,vocals,10.5815,14.2265
+081 - Patrick Talbot - Set Me Free,validation,oracle_irm,accompaniment,14.3976,10.7867
+081 - Patrick Talbot - Set Me Free,validation,rpca_soft,vocals,-3.6073,0.0376
+081 - Patrick Talbot - Set Me Free,validation,rpca_soft,accompaniment,1.8068,-1.804
+081 - Patrick Talbot - Set Me Free,validation,rpca_binary,vocals,-3.8095,-0.1645
+081 - Patrick Talbot - Set Me Free,validation,rpca_binary,accompaniment,-1.271,-4.8818

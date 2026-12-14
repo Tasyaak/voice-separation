@@ -22,7 +22,7 @@ fixed = weighted_ialm(magnitude, weights=np.ones(min(magnitude.shape)))
 reweighted = weighted_ialm(
     magnitude,
     weight_constant=max(magnitude.shape),  # paper's C > 0
-    weight_epsilon=1e-6,                   # paper's epsilon > 0
+    weight_epsilon=1e-6,  # paper's epsilon > 0
 )
 
 # One weighted proximal step. threshold = 1/mu inside IALM.

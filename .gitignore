@@ -46,3 +46,4 @@ result-*
 
 # Lean/Lake build products. The manifest is committed for reproducible builds.
 /proofs/.lake/
+!/data/manifests/
