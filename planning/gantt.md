@@ -12,7 +12,7 @@ gantt
     section M0
     SCOPE-01 Freeze research questions and success criteria :done, 1, 1w
     section M1
-    DATA-01 Select datasets and create split manifest :backlog, 1, 2w
+    DATA-01 Select datasets and create split manifest :review, 1, 2w
     AUDIO-01 Implement STFT/ISTFT and mixture invariants :review, 2, 2w
     EVAL-01 Implement evaluation harness and metrics :review, 3, 2w
     section M2

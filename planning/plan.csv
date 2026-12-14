@@ -1,6 +1,6 @@
 id,title,owner,status,milestone,start_week,end_week,depends_on,priority,acceptance
 SCOPE-01,Freeze research questions and success criteria,K,Done,M0,1,1,,High,"Research questions and metrics are documented and reviewed"
-DATA-01,Select datasets and create split manifest,L,Backlog,M1,1,2,SCOPE-01,High,"Dataset licenses, splits, checksums, and subset are documented"
+DATA-01,Select datasets and create split manifest,L,Review,M1,1,2,SCOPE-01,High,"Dataset licenses, splits, checksums, and subset are documented"
 AUDIO-01,Implement STFT/ISTFT and mixture invariants,L,Review,M1,2,3,SCOPE-01,High,"Round-trip and x=v+a tests pass on fixtures"
 EVAL-01,Implement evaluation harness and metrics,L,Review,M1,3,4,AUDIO-01,High,"Metrics reproduce on deterministic synthetic fixtures"
 RPCA-01,Implement classical IALM with full SVD and SVT,O,Done,M2,3,4,SCOPE-01,High,"Primal/dual residuals and convergence are tested"

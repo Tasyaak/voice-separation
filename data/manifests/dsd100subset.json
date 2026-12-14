@@ -1,0 +1,252 @@
+{
+  "dataset": "DSD100subset",
+  "archive": "data/raw/DSD100subset-2024-06-02.zip",
+  "archive_sha256": "f2be17816fa9ec2bbe5ba5825e74fe1482b9c08e607c66616dbc6c6f58a6c8d7",
+  "extracted_root": "data/extracted/DSD100subset",
+  "split_policy": "Dev is validation and is the only split used for tuning and smoke runs; Test is held out for the final frozen configuration.",
+  "mixture_policy": "Evaluation uses x = vocals + accompaniment built from the stems, with accompaniment = bass + drums + other; the stored mixture.wav differs from the stem sum by the residual recorded per track.",
+  "channel_policy": "Average channels to mono after loading (voice_separation.stft.to_mono).",
+  "licence": "DSD100 terms; rights deferred to the Mixing Secrets multitrack library.",
+  "tracks": [
+    {
+      "id": "055",
+      "name": "055 - Angels In Amplifiers - I'm Alright",
+      "split": "validation",
+      "dataset_split": "Dev",
+      "mixture": {
+        "path": "Mixtures/Dev/055 - Angels In Amplifiers - I'm Alright/mixture.wav",
+        "sha256": "6d602cb5974d9d555b04fa0df340ae0d96baa855d748815de8c370f427cb35ef",
+        "sample_rate": 44100,
+        "channels": 2,
+        "frames": 1942186,
+        "dtype": "int16",
+        "duration_s": 44.040499
+      },
+      "stems": {
+        "vocals": {
+          "path": "Sources/Dev/055 - Angels In Amplifiers - I'm Alright/vocals.wav",
+          "sha256": "3e12808df18b11679544b9878993128428a0cbba26303c3419dae4775722dd25",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 1942186,
+          "dtype": "int16",
+          "duration_s": 44.040499
+        },
+        "bass": {
+          "path": "Sources/Dev/055 - Angels In Amplifiers - I'm Alright/bass.wav",
+          "sha256": "f40120ff6f8c1c505f9baef09a933d84349cd9c87dee82e243cba7438d87878c",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 1942186,
+          "dtype": "int16",
+          "duration_s": 44.040499
+        },
+        "drums": {
+          "path": "Sources/Dev/055 - Angels In Amplifiers - I'm Alright/drums.wav",
+          "sha256": "9df39b9fd7826f1f3c4a65ec1b062a0846474862fa243d80bcbf2ca374c57970",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 1942186,
+          "dtype": "int16",
+          "duration_s": 44.040499
+        },
+        "other": {
+          "path": "Sources/Dev/055 - Angels In Amplifiers - I'm Alright/other.wav",
+          "sha256": "16bc86306d8709b89654cd61a9450a9ed1d284f0a4e0b2a76804098fad80f4c4",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 1942186,
+          "dtype": "int16",
+          "duration_s": 44.040499
+        }
+      },
+      "accompaniment_stems": [
+        "bass",
+        "drums",
+        "other"
+      ],
+      "mixture_minus_stems_max_abs": 659,
+      "mixture_minus_stems_rms": 4.563990674217541
+    },
+    {
+      "id": "081",
+      "name": "081 - Patrick Talbot - Set Me Free",
+      "split": "validation",
+      "dataset_split": "Dev",
+      "mixture": {
+        "path": "Mixtures/Dev/081 - Patrick Talbot - Set Me Free/mixture.wav",
+        "sha256": "ab11d753bec0f7010e9bc88c8419f6d7b99c062a314ecc4466df7afa0fa2f030",
+        "sample_rate": 44100,
+        "channels": 2,
+        "frames": 1854291,
+        "dtype": "int16",
+        "duration_s": 42.047415
+      },
+      "stems": {
+        "vocals": {
+          "path": "Sources/Dev/081 - Patrick Talbot - Set Me Free/vocals.wav",
+          "sha256": "42d8a3a443dca031fa808e7239ea03154f1a3ec47273bfe7f99a4d5a11ac4cf7",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 1854291,
+          "dtype": "int16",
+          "duration_s": 42.047415
+        },
+        "bass": {
+          "path": "Sources/Dev/081 - Patrick Talbot - Set Me Free/bass.wav",
+          "sha256": "06ffdfd58d034d9b7641c631b1e8994f4dee7d94033030c869403b0fdae004ae",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 1854291,
+          "dtype": "int16",
+          "duration_s": 42.047415
+        },
+        "drums": {
+          "path": "Sources/Dev/081 - Patrick Talbot - Set Me Free/drums.wav",
+          "sha256": "3634e021a5c15fcd226236832bae157e37d47b16cf7019a2afc923289a0e4f24",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 1854291,
+          "dtype": "int16",
+          "duration_s": 42.047415
+        },
+        "other": {
+          "path": "Sources/Dev/081 - Patrick Talbot - Set Me Free/other.wav",
+          "sha256": "4bf3485f2949ed0ef7ac16f5ed6dfde146cfeccdd911e53f2312550fee6d1843",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 1854291,
+          "dtype": "int16",
+          "duration_s": 42.047415
+        }
+      },
+      "accompaniment_stems": [
+        "bass",
+        "drums",
+        "other"
+      ],
+      "mixture_minus_stems_max_abs": 26,
+      "mixture_minus_stems_rms": 4.651001889537369
+    },
+    {
+      "id": "005",
+      "name": "005 - Angela Thomas Wade - Milk Cow Blues",
+      "split": "test",
+      "dataset_split": "Test",
+      "mixture": {
+        "path": "Mixtures/Test/005 - Angela Thomas Wade - Milk Cow Blues/mixture.wav",
+        "sha256": "45edda3af7dcec62ee802798660f3857c4e9b220effbbd7172443dfd2569ffdd",
+        "sample_rate": 44100,
+        "channels": 2,
+        "frames": 2094534,
+        "dtype": "int16",
+        "duration_s": 47.495102
+      },
+      "stems": {
+        "vocals": {
+          "path": "Sources/Test/005 - Angela Thomas Wade - Milk Cow Blues/vocals.wav",
+          "sha256": "92c416499fa06af218cd9f33b615436dfa94044c98308511a82a24f78d59e52a",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 2094534,
+          "dtype": "int16",
+          "duration_s": 47.495102
+        },
+        "bass": {
+          "path": "Sources/Test/005 - Angela Thomas Wade - Milk Cow Blues/bass.wav",
+          "sha256": "cd2619c6bbe12bbe924f0cc937ba8ecc097f656a0380f5ddcb1a60f7417e05e3",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 2094534,
+          "dtype": "int16",
+          "duration_s": 47.495102
+        },
+        "drums": {
+          "path": "Sources/Test/005 - Angela Thomas Wade - Milk Cow Blues/drums.wav",
+          "sha256": "173adff5fbe91af1d5575a1c6176cbc0b4757ba2e81206e83da9602f9fb04ef1",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 2094534,
+          "dtype": "int16",
+          "duration_s": 47.495102
+        },
+        "other": {
+          "path": "Sources/Test/005 - Angela Thomas Wade - Milk Cow Blues/other.wav",
+          "sha256": "a13f16bf162cabc4bfcb5b4322110a689f42e0b96db2517a734e0e035d1bdb1f",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 2094534,
+          "dtype": "int16",
+          "duration_s": 47.495102
+        }
+      },
+      "accompaniment_stems": [
+        "bass",
+        "drums",
+        "other"
+      ],
+      "mixture_minus_stems_max_abs": 650,
+      "mixture_minus_stems_rms": 4.676068886217599
+    },
+    {
+      "id": "049",
+      "name": "049 - Young Griffo - Facade",
+      "split": "test",
+      "dataset_split": "Test",
+      "mixture": {
+        "path": "Mixtures/Test/049 - Young Griffo - Facade/mixture.wav",
+        "sha256": "d9701789b5d5d6dd89d82cbc146fc70edc127cbec5176be7816079cd06225c91",
+        "sample_rate": 44100,
+        "channels": 2,
+        "frames": 1716919,
+        "dtype": "int16",
+        "duration_s": 38.932404
+      },
+      "stems": {
+        "vocals": {
+          "path": "Sources/Test/049 - Young Griffo - Facade/vocals.wav",
+          "sha256": "2817220b158d3d60c77115f0fa5e8b8362a4de551000b896fd6a1c0b65fdac97",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 1716919,
+          "dtype": "int16",
+          "duration_s": 38.932404
+        },
+        "bass": {
+          "path": "Sources/Test/049 - Young Griffo - Facade/bass.wav",
+          "sha256": "b1ad718afbfcb2ffb672820748318f72a3a53a344c49266dbd694601f96b67a8",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 1716919,
+          "dtype": "int16",
+          "duration_s": 38.932404
+        },
+        "drums": {
+          "path": "Sources/Test/049 - Young Griffo - Facade/drums.wav",
+          "sha256": "d15fe751c7fe9295680f1e21073ef82cd88c9306254c7cfc5f856f41e83393eb",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 1716919,
+          "dtype": "int16",
+          "duration_s": 38.932404
+        },
+        "other": {
+          "path": "Sources/Test/049 - Young Griffo - Facade/other.wav",
+          "sha256": "0504d79776b04c9b8c1cb17d49b56babba86dd5da32a589d315e8a4a2b128e0c",
+          "sample_rate": 44100,
+          "channels": 2,
+          "frames": 1716919,
+          "dtype": "int16",
+          "duration_s": 38.932404
+        }
+      },
+      "accompaniment_stems": [
+        "bass",
+        "drums",
+        "other"
+      ],
+      "mixture_minus_stems_max_abs": 25,
+      "mixture_minus_stems_rms": 4.666868667969425
+    }
+  ]
+}

@@ -19,6 +19,7 @@ modes, paper deviations, and nonconvexity caveats are in the
 The audio front end (`stft.py`), complementary masks and reconstruction
 (`masks.py`), and metrics (`metrics.py`) are described, with their output
 contract, in the [AUDIO-01 / MASK-01 / EVAL-01 notes](../../docs/audio-01.md).
+The dataset split manifest is described in the [DATA-01 notes](../../docs/data-01.md).
 
 Package modules (including planned work)
 
