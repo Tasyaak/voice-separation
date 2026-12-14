@@ -22,8 +22,8 @@ The orientation matches `voice_separation.rpca.ialm`, so
 from voice_separation.stft import STFTConfig, istft, mixture, stft, to_mono
 
 cfg = STFTConfig(sample_rate=44100, n_fft=2048, hop_length=512)  # window="hann"
-x = mixture(vocals, accompaniment)          # x = v + a, same length and channels
-spec = stft(to_mono(x), cfg)                 # Spectrogram(complex, length, config)
+x = mixture(vocals, accompaniment)  # x = v + a, same length and channels
+spec = stft(to_mono(x), cfg)  # Spectrogram(complex, length, config)
 x_back = istft(spec.complex, spec.length, cfg)
 ```
 
@@ -61,8 +61,8 @@ from voice_separation.masks import masks_from_components, reconstruct, mask_diag
 
 result = ialm(spec.magnitude)
 masks = masks_from_components(result.low_rank, result.sparse, kind="soft", power=1.0)
-sep = reconstruct(spec, masks)               # sep.vocals, sep.accompaniment
-log = mask_diagnostics(masks)                # range and complement error
+sep = reconstruct(spec, masks)  # sep.vocals, sep.accompaniment
+log = mask_diagnostics(masks)  # range and complement error
 ```
 
 - Soft: `W_v = |S|^p / (|S|^p + |L|^p + eps)`; binary: `W_v = 1` where
@@ -104,7 +104,7 @@ scores = evaluate_track(
     {"vocals": v_ref, "accompaniment": a_ref},
     {"vocals": sep.vocals, "accompaniment": sep.accompaniment},
     mixture=x_mono,
-    bss=True,                                # needs the `metrics` extra (mir_eval)
+    bss=True,  # needs the `metrics` extra (mir_eval)
 )
 summary = summarize(per_track_nsdr, weights=track_lengths)  # weighted_mean = GNSDR
 ```

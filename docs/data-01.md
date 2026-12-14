@@ -10,10 +10,16 @@ from `data/raw/DSD100subset-2024-06-02.zip` (SHA-256
 against [the dataset table](datasets.md)). Extracted audio stays local under
 `data/extracted/` and is ignored; only `data/manifests/` is tracked.
 
+## Reproducing the validation run
+
+After extracting the WAVs, run the evaluator with the committed
+`data/manifests/dsd100subset.json`. It verifies each validation stem against
+that manifest before selecting an excerpt or running RPCA.
+
 ```bash
 make data-fetch        # or: git lfs pull --include="data/raw/DSD100subset-2024-06-02.zip"
 make data-extract      # creates data/extracted/DSD100subset/{Mixtures,Sources}
-python scripts/make_manifest.py
+uv run --locked --all-extras python scripts/evaluate_smoke.py
 ```
 
 The archive already has a top-level `DSD100subset/` folder, so it is
@@ -22,7 +28,17 @@ defaults now agree). A tree extracted earlier into
 `data/extracted/DSD100subset/DSD100subset/` is not moved automatically; pass
 `--root data/extracted/DSD100subset/DSD100subset` or re-extract.
 
-The script hashes the archive given by `--archive` (default: the LFS path).
+## Independently verifying the manifest
+
+To audit dataset preparation, regenerate a separate copy and compare it
+with the committed manifest. The comparison exits with status 1 if they differ.
+
+```bash
+uv run --locked python scripts/make_manifest.py --output artifacts/dsd100subset.check.json
+git diff --no-index --ignore-cr-at-eol -- data/manifests/dsd100subset.json artifacts/dsd100subset.check.json
+```
+
+The generator hashes the archive given by `--archive` (default: the LFS path).
 It records `archive_sha256_verified: true` only after comparing the observed
 digest with the frozen one, stops on a mismatch (including an unfetched LFS
 pointer), and records `null` when no archive file is present. It also checks

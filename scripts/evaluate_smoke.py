@@ -18,8 +18,7 @@ select an excerpt, which is recorded. This is an interface smoke test on two
 tracks, not a benchmark: no input scaling (PIPE-01), no tuning (TUNE-01), no
 test split, no BSS Eval.
 
-    python scripts/make_manifest.py
-    python scripts/evaluate_smoke.py
+    uv run --locked --all-extras python scripts/evaluate_smoke.py
 """
 
 import argparse
@@ -88,7 +87,8 @@ def run_track(
     started = time.perf_counter()
     result = ialm(spec.magnitude, max_iterations=MAX_ITERATIONS)
     rpca_seconds = time.perf_counter() - started
-    last = result.history[-1]
+    # A zero mixture has rank and support zero, with no sweep residuals to report.
+    last = None if result.stop_reason == "zero_input" else result.history[-1]
 
     masks = {
         "oracle_irm": ideal_ratio_masks(
@@ -135,10 +135,10 @@ def run_track(
             "lambda": result.lambda_,
             "stop_reason": result.stop_reason,
             "iterations": len(result.history),
-            "final_rank": last.rank,
-            "sparse_fraction": last.sparse_nnz / spec.magnitude.size,
-            "primal_residual": last.primal_residual,
-            "dual_residual": last.dual_residual,
+            "final_rank": last.rank if last else 0,
+            "sparse_fraction": last.sparse_nnz / spec.complex.size if last else 0.0,
+            "primal_residual": last.primal_residual if last else None,
+            "dual_residual": last.dual_residual if last else None,
             "seconds": round(rpca_seconds, 2),
         },
         "masks": diagnostics,
@@ -181,6 +181,13 @@ def main() -> None:
             values = [
                 r["si_sdr_db"] for r in rows if r["method"] == method and r["source"] == source
             ]
+            if all(np.isnan(values)):
+                summary[f"{method}/{source}"] = {
+                    "median_si_sdr_db": None,
+                    "n": 0,
+                    "undefined": len(values),
+                }
+                continue
             stats = summarize(values, undefined="omit", resamples=1000, seed=0)
             summary[f"{method}/{source}"] = {
                 "median_si_sdr_db": stats.median,
@@ -235,7 +242,9 @@ def main() -> None:
         json.dumps(record, indent=2) + "\n", encoding="utf-8"
     )
     for key, value in summary.items():
-        print(f"{key:28s} {value['median_si_sdr_db']:8.2f} dB")
+        median = value["median_si_sdr_db"]
+        score = "undefined" if median is None else f"{median:8.2f} dB"
+        print(f"{key:28s} {score}")
 
 
 if __name__ == "__main__":

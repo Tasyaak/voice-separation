@@ -11,7 +11,8 @@ The archive digest is verified only if the archive itself is given
 the manifest says it was not verified.
 
     make data-extract            # unzip into data/extracted/
-    python scripts/make_manifest.py
+    uv run --locked python scripts/make_manifest.py --output artifacts/dsd100subset.check.json
+    git diff --no-index --ignore-cr-at-eol -- data/manifests/dsd100subset.json artifacts/dsd100subset.check.json
 """
 
 import argparse
