@@ -17,5 +17,5 @@ max_iterations = 100
 tolerance = 1e-7
 mu = 1.0
 rho = 1.5
-svd_backend = "full"           # full | partial | randomized | adaptive
+svd_backend = "full"           # full | partial (partial also requires target_rank)
 mask_power = 1.0
