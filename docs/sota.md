@@ -129,7 +129,7 @@ are never inferred.
 | A6 | Weighted RPCA + gammatone + VAD (2023) | ccMixter/DSD100 V/A | stated, no value | not reported | stated, no value | stated, no value | — | — |
 | A7 | RPCA-DRNN | MIR-1K V/A | — | — | — | GNSDR 8.46 | — | GNSDR |
 | A7b | RPCA-DRNN | MUSDB18 V/A | 6.41 | reported, value not transcribed | reported, value not transcribed | — | — | ISR reported |
-| D2 | MMDenseLSTM | MUSDB18 / DSD100 4-stem | 6.31 / 4.94 | — | — | — | — | — |
+| D2 | MMDenseLSTM | DSD100 4-stem | 6.31 | — | — | — | — | — |
 | D2b | MMDenseLSTM | MUSDB18 4-stem | 4.94 | — | — | — | — | — |
 | D3 | Open-Unmix | MUSDB18 4-stem | 6.32 / 6.25 / 7.21 | — | — | — | — | — |
 | D4 | Spleeter | MUSDB18 4-stem | 6.86 | 15.86 | 6.99 | — | — | ISR 11.95 |
