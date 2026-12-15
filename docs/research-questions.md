@@ -39,17 +39,21 @@ These are hypotheses, not findings.
 
 ### 3.1 Separation quality
 
-Primary, following the source paper's evaluation:
+Pinned hierarchy (see `docs/sota.md` for definitions and motivation):
 
-- **SDR** (source-to-distortion ratio), dB.
-- **SAR** (source-to-artifact ratio), dB.
-- **NSDR** (normalized SDR), dB.
+- **SDR** (source-to-distortion ratio), dB — primary metric.
+- **SIR** (source-to-interference ratio), dB — diagnostic for accompaniment
+  leakage.
+- **SAR** (source-to-artifact ratio), dB — diagnostic for reconstruction and
+  musical-noise artifacts.
+- **NSDR** (normalized SDR), dB — improvement over the mixture baseline, for
+  comparability with the source paper's metric set.
+- **SI-SDR** (scale-invariant SDR), dB — whole-signal cross-check only; not a
+  substitute for BSSEval SDR.
+- **GNSDR** — only when comparing with MIR-1K papers.
+- Not reported for this mono project: ISR, MDX `nSDR`, `uSDR`, `cSDR`.
 
-Supplementary diagnostics, if the toolkit supports them consistently:
-
-- **SI-SDR** (scale-invariant SDR), dB.
-- **SIR** (source-to-interference ratio), dB.
-- Mask energy ratios and vocal-presence recall in voiced frames.
+Also recorded: mask energy ratios and vocal-presence recall in voiced frames.
 
 Report per-track values, means, medians, and confidence intervals. Do not report only a single aggregate mean. Keep the evaluation toolkit and version fixed across all variants.
 

@@ -17,20 +17,61 @@ number. See `docs/third-party-runs.md` for executable probes and
 
 ## 0. Our fixed evaluation contract
 
-The contract is not yet frozen because the audio/evaluation pipeline is not
-implemented. Until it is:
+The metric set is pinned here. The audio/evaluation pipeline is not yet
+implemented, so numeric acceptance thresholds remain unset (see "Targets").
+
+### Inputs and tooling
 
 - Audio: mono downmix by channel mean, 44.1 kHz, 30 s excerpts for
   paper-compatible runs; full-length for stability runs.
-- References: vocals = vocal stem; accompaniment = `bass + drums + other` for
-  DSD100/MUSDB18, corpus accompaniment file for ccMixter.
-- Metric implementation: `museval` 0.4.1 (BSSEval v4) as the primary path;
-  `mir_eval` only for cross-checks. Label the version in every table.
+- References: vocals = vocal stem; accompaniment = `bass + drums + other`
+  for DSD100/MUSDB18, corpus accompaniment file for ccMixter.
+- Implementation: `museval` 0.4.1 (BSSEval v4) only for reported numbers;
+  `mir_eval` 0.8.x only for cross-checks. Never mix the two in one table.
 - Window/hop: `museval` default 1.0 s / 1.0 s unless explicitly varied.
-- Aggregation: median of frames, then median of tracks.
-- Report SDR, SIR, SAR; include NSDR only with its mixture baseline defined.
+- Aggregation: median of frames, then median of tracks. Also report mean,
+  per-track values, and a spread (IQR or bootstrap CI); never a single mean
+  alone.
+- Source order for BSSEval: `[vocals, accompaniment]` in both reference and
+  estimate arrays, or an explicit permutation test.
 
-Any row measured before this contract is frozen is marked `provisional`.
+### Pinned metric hierarchy
+
+1. **Primary:** SDR (museval v4).
+2. **Secondary diagnostics:** SIR and SAR (museval v4, same decomposition).
+3. **Paper comparability:** NSDR, computed from the same SDR implementation
+   and window, with the mixture baseline defined and recorded.
+4. **Cross-check only:** SI-SDR (whole-signal, no BSSEval filtering).
+5. **Not reported for this mono project:** ISR, `nSDR`, `uSDR`, `cSDR`.
+   `GNSDR` is used only when comparing with MIR-1K papers.
+
+The source paper reports SDR, SAR, and NSDR and omits SIR. We keep SDR as the
+primary metric for comparability, add SIR as a diagnostic because it separates
+interference leakage from reconstruction artifacts, and report NSDR so the
+paper's metric set is covered.
+
+### Solver and numerical metrics (co-reported)
+
+Quality metrics alone cannot distinguish a better mask from a better SVD
+backend. Every run also records: primal and dual residuals, sweep count,
+effective rank, sparse support size, weighted nuclear norm, convergence status,
+wall-clock time, SVD time, and peak memory. These are motivated in
+`docs/research-questions.md` Section 3.2.
+
+### Targets
+
+No absolute dB threshold is pinned yet. Setting one before a valid baseline
+would be arbitrary. The pre-registration rule is:
+
+- choose thresholds on the validation split only, before any test run;
+- freeze the validation config, split manifest, and seed;
+- relative success criteria already fixed: weighted RPCA should improve
+  paired vocals SDR over the unweighted IALM baseline on the same split and
+  preprocessing; randomized/adaptive SVD backends should match full-SVT
+  recovery within the tolerance stated in their run config while reducing
+  runtime or memory.
+
+Any row measured before this contract was pinned is marked `provisional`.
 
 ## 1. Approaches
 
@@ -74,12 +115,12 @@ metric family.
 
 | Metric | Version / implementation | Definition | Window / aggregation | Known pitfalls | Used by us? |
 |---|---|---|---|---|---|
-| SDR | BSSEval v3 (MATLAB) or v4 (`museval`) | Target energy over interference + noise + artifacts after optimal linear filtering | v4 default 1.0 s / 1.0 s; median of frames, median of tracks | v3 and v4 are not interchangeable; filtering can absorb gain/EQ | Planned primary |
-| SIR | Same as SDR | Target over interference | Same | Undefined/infinite when a source is silent or perfectly removed | Planned |
-| SAR | Same as SDR | Target + interference + noise over artifacts | Same | Artifact/interference split depends on the projection family | Planned |
+| SDR | BSSEval v3 (MATLAB) or v4 (`museval`) | Target energy over interference + noise + artifacts after optimal linear filtering | v4 default 1.0 s / 1.0 s; median of frames, median of tracks | v3 and v4 are not interchangeable; filtering can absorb gain/EQ | Yes — primary |
+| SIR | Same as SDR | Target over interference | Same | Undefined/infinite when a source is silent or perfectly removed | Yes — diagnostic |
+| SAR | Same as SDR | Target + interference + noise over artifacts | Same | Artifact/interference split depends on the projection family | Yes — diagnostic |
 | ISR | BSSEval v3 addition; `museval` outputs a field | Image-to-spatial distortion ratio for multichannel estimates | v3/v4 | Not a mono quality score | No |
 | SI-SDR | `torchmetrics`, `asteroid`, many codebases | Scale-invariant SDR: `10 log10(||αs||²/||αs−ŝ||²)`, `α = ŝᵀs/||s||²` | Whole signal | Removes only a global gain, not an FIR filter; not BSSEval SDR | Cross-check only |
-| NSDR | Computed from any SDR implementation | `SDR(ŝ,s) − SDR(x,s)` | Per excerpt/track | Baseline SDR version/window must match the estimate | Planned with explicit baseline |
+| NSDR | Computed from any SDR implementation | `SDR(ŝ,s) − SDR(x,s)` | Per excerpt/track | Baseline SDR version/window must match the estimate | Yes — paper comparability, baseline recorded |
 | GNSDR | Computed from NSDR | Length-weighted mean NSDR over mixtures | Per set of clips | Mean-of-ratios, sensitive to outliers | MIR-1K comparisons only |
 | nSDR (MDX) | MDX challenge / Hybrid Demucs Eq. (1) | Plain SNR-like ratio, no BSSEval filtering | Average across songs | **Not BSSEval SDR** | No |
 | uSDR / cSDR | BSRNN code/paper | `uSDR` is SNR-like; `cSDR` is chunk-level BSSEval-style | `cSDR`: 1 s chunks | Not identical to BSSEval v4 SDR | No |
@@ -111,6 +152,51 @@ can give catastrophically wrong scores. For two sources, always pass
 Silent estimated sources are rejected by `museval`; use a real estimate.
 Reference accompaniment is `bass + drums + other` for DSD100/MUSDB18 and the
 corpus accompaniment file for ccMixter.
+
+### Why these metrics, and what the others are
+
+- **SDR** is the ratio of target energy to the combined interference, noise,
+  and artifact energy after optimal linear filtering (Vincent et al. 2006). It
+  compresses overall separation quality into one number and is the standard
+  reported in SiSEC, MUSDB, and the source paper's metric set. Its weakness is
+  that the optimal filter can absorb gain or EQ changes, so SDR is not a
+  perceptual score.
+- **SIR** measures target energy over interference from the other source. For
+  vocals-versus-accompaniment it answers "how much accompaniment leaks into the
+  vocal estimate?". It is the natural diagnostic for mask-based methods, which
+  trade leakage against artifacts. It is undefined or infinite when a source is
+  silent or perfectly removed, so it is reported as a diagnostic, not a primary
+  score.
+- **SAR** measures target-plus-interference energy over artifacts. It answers
+  "how much musical noise or reconstruction damage did masking and ISTFT
+  introduce?". SDR decreases can come from either leakage (SIR down) or
+  artifacts (SAR down); reporting SIR and SAR makes that visible. The
+  interference/artifact split depends on the BSSEval projection family.
+- **NSDR** is `SDR(estimate, reference) - SDR(mixture, reference)`: the
+  improvement over the unprocessed mixture. It originates in the REPET line of
+  work and is reported by the source paper. It is only meaningful when the
+  estimate and the mixture baseline use the exact same SDR version, window, and
+  aggregation; otherwise the subtraction mixes two different estimators.
+- **GNSDR** is the length-weighted mean of NSDR over a set of clips. It is used
+  in the MIR-1K literature; for full-track corpora we report per-track NSDR and
+  aggregates instead of a single GNSDR.
+- **SI-SDR** is a scale-invariant SNR: it removes one global gain but no FIR
+  filter. It is cheap, deterministic, and useful as an independent cross-check
+  that a result is not an artifact of BSSEval's filtering. It is not BSSEval
+  SDR and is never placed in the same column.
+- **ISR** (image-to-spatial distortion ratio) is a BSSEval v3 addition for
+  multichannel estimates. This project evaluates mono downmixes, so ISR is not a
+  meaningful quality score and is not reported.
+- **nSDR** is the MDX challenge's plain SNR-like ratio without BSSEval
+  filtering. Many deep-system papers use it (Hybrid Demucs explicitly renames
+  it to avoid confusion). It is a different quantity.
+- **uSDR / cSDR** are the BSRNN paper's custom metrics: `uSDR` is SNR-like, and
+  `cSDR` is a chunk-level BSSEval-style measure. Neither is identical to
+  `museval` v4 SDR.
+- **BSSEval v3 vs v4** are different estimators. v3 uses time-varying
+  distortion filters per window and includes ISR; v4 uses whole-track fixed
+  filters and is implemented in `museval`. v4 is more robust to vocal-silent
+  windows and is the only version we report.
 
 ## 3. Datasets, splits, and licences
 
