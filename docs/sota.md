@@ -159,18 +159,26 @@ under the pinned contract and compare only within the comparable groups
 
 ## 2. Metrics and implementations
 
-| Metric | Version / implementation | Definition | Window / aggregation | Known pitfalls | Used by us? |
-|---|---|---|---|---|---|
-| SDR | BSSEval v3 (MATLAB) or v4 (`museval`) | Target energy over interference + noise + artifacts after optimal linear filtering | v4 default 1.0 s / 1.0 s; median of frames, median of tracks | v3 and v4 are not interchangeable; filtering can absorb gain/EQ | Yes — primary |
-| SIR | Same as SDR | Target over interference | Same | Undefined/infinite when a source is silent or perfectly removed | Yes — diagnostic |
-| SAR | Same as SDR | Target + interference + noise over artifacts | Same | Artifact/interference split depends on the projection family | Yes — diagnostic |
-| ISR | BSSEval v3 addition; `museval` outputs a field | Image-to-spatial distortion ratio for multichannel estimates | v3/v4 | Not a mono quality score | No |
-| SI-SDR | `torchmetrics`, `asteroid`, many codebases | Scale-invariant SDR: `10 log10(||αs||²/||αs−ŝ||²)`, `α = ŝᵀs/||s||²` | Whole signal | Removes only a global gain, not an FIR filter; not BSSEval SDR | Cross-check only |
-| NSDR | Computed from any SDR implementation | `SDR(ŝ,s) − SDR(x,s)` | Per excerpt/track | Baseline SDR version/window must match the estimate | Yes — paper comparability, baseline recorded |
-| GNSDR | Computed from NSDR | Length-weighted mean NSDR over mixtures | Per set of clips | Mean-of-ratios, sensitive to outliers | MIR-1K comparisons only |
-| nSDR (MDX) | MDX challenge / Hybrid Demucs Eq. (1) | Plain SNR-like ratio, no BSSEval filtering | Average across songs | **Not BSSEval SDR** | No |
-| uSDR / cSDR | BSRNN code/paper | `uSDR` is SNR-like; `cSDR` is chunk-level BSSEval-style | `cSDR`: 1 s chunks | Not identical to BSSEval v4 SDR | No |
-| BSSEval v3 vs v4 | v3: time-varying filters per window; v4: fixed whole-track filters | Different estimators | v4 is the `museval` default | v3 over-estimates on short/silent windows; v4 is more robust | Always label |
+All quality metrics in this project are "higher is better": a larger SDR, SIR,
+SAR, NSDR, GNSDR, SI-SDR, ISR, nSDR, uSDR, or cSDR value means better
+separation. This does not make them interchangeable: a higher SIR can come at
+the cost of a lower SAR, and values from different BSSEval versions or
+definitions must not be compared. Infinite values (for example SIR when a
+source is perfectly removed) are valid but must be flagged, not silently
+treated as ordinary numbers.
+
+| Metric | Version / implementation | Definition | Direction | Window / aggregation | Known pitfalls | Used by us? |
+|---|---|---|---|---|---|---|
+| SDR | BSSEval v3 (MATLAB) or v4 (`museval`) | Target energy over interference + noise + artifacts after optimal linear filtering | Higher is better (dB) | v4 default 1.0 s / 1.0 s; median of frames, median of tracks | v3 and v4 are not interchangeable; filtering can absorb gain/EQ | Yes — primary |
+| SIR | Same as SDR | Target over interference | Higher is better (dB) | Same | Undefined/infinite when a source is silent or perfectly removed | Yes — diagnostic |
+| SAR | Same as SDR | Target + interference + noise over artifacts | Higher is better (dB) | Same | Artifact/interference split depends on the projection family | Yes — diagnostic |
+| ISR | BSSEval v3 addition; `museval` outputs a field | Image-to-spatial distortion ratio for multichannel estimates | Higher is better (dB) | v3/v4 | Not a mono quality score | No |
+| SI-SDR | `torchmetrics`, `asteroid`, many codebases | Scale-invariant SDR: `10 log10(||αs||²/||αs−ŝ||²)`, `α = ŝᵀs/||s||²` | Higher is better (dB) | Whole signal | Removes only a global gain, not an FIR filter; not BSSEval SDR | Cross-check only |
+| NSDR | Computed from any SDR implementation | `SDR(ŝ,s) − SDR(x,s)` | Higher is better (dB); zero means no change over mixture | Per excerpt/track | Baseline SDR version/window must match the estimate | Yes — paper comparability, baseline recorded |
+| GNSDR | Computed from NSDR | Length-weighted mean NSDR over mixtures | Higher is better (dB) | Per set of clips | Mean-of-ratios, sensitive to outliers | MIR-1K comparisons only |
+| nSDR (MDX) | MDX challenge / Hybrid Demucs Eq. (1) | Plain SNR-like ratio, no BSSEval filtering | Higher is better (dB) | Average across songs | **Not BSSEval SDR** | No |
+| uSDR / cSDR | BSRNN code/paper | `uSDR` is SNR-like; `cSDR` is chunk-level BSSEval-style | Higher is better (dB) | `cSDR`: 1 s chunks | Not identical to BSSEval v4 SDR | No |
+| BSSEval v3 vs v4 | v3: time-varying filters per window; v4: fixed whole-track filters | Different estimators | Not a metric — version label, no direction | v4 is the `museval` default | v3 over-estimates on short/silent windows; v4 is more robust | Always label |
 
 ### Why the versions differ
 
