@@ -67,9 +67,13 @@ sf.write(OUT / "dsd005_rpca_vocals_10s.wav", v_est, sr)
 sf.write(OUT / "dsd005_rpca_accompaniment_10s.wav", a_est, sr)
 
 # Reference metrics (mono, one channel).
-refs = np.stack([clips["vocals_ref"].mean(axis=1), clips["accompaniment_ref"].mean(axis=1)], axis=0)[:, :, None]
+refs = np.stack(
+    [clips["vocals_ref"].mean(axis=1), clips["accompaniment_ref"].mean(axis=1)], axis=0
+)[:, :, None]
 ests = np.stack([v_est, a_est], axis=0)[:, :, None]
-sdr, isr, sir, sar, _ = museval.metrics.bss_eval(refs, ests, compute_permutation=False, framewise_filters=True)
+sdr, isr, sir, sar, _ = museval.metrics.bss_eval(
+    refs, ests, compute_permutation=False, framewise_filters=True
+)
 metrics = {
     "track": track,
     "split": split,
@@ -96,7 +100,12 @@ panels = [
     ("Vocal mask", v_mask),
 ]
 for ax, (title, data) in zip(axes.ravel(), panels):
-    ax.imshow(librosa.amplitude_to_db(data + 1e-9, ref=np.max), origin="lower", aspect="auto", cmap="magma")
+    ax.imshow(
+        librosa.amplitude_to_db(data + 1e-9, ref=np.max),
+        origin="lower",
+        aspect="auto",
+        cmap="magma",
+    )
     ax.set_title(title)
     ax.set_xlabel("frames")
     ax.set_ylabel("bins")
