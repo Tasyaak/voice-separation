@@ -111,6 +111,52 @@ metric family.
 - Demucs-family numbers use `museval` 1 s medians; MMDenseLSTM's DSD100 row
   uses the BSSEval v3 toolbox. These are different metrics (Section 2).
 
+### Reported metric coverage (is there a number for each pinned metric?)
+
+This table is a coverage map, not a second set of results. A check mark means a
+numeric value for that metric is present in the source we audited; "figure
+only", "not reported", and "not comparable" are explicit gaps. Missing values
+are never inferred.
+
+| ID | System | Corpus/task | SDR | SIR | SAR | NSDR | SI-SDR | Other |
+|---|---|---|---|---|---|---|---|---|
+| A1 | RPCA / Huang 2012 | MIR-1K V/A | — | — | — | relative GNSDR only | — | GNSDR |
+| A1b | RPCA `RPCA_b` (2022) | MIR-1K V/A | — | — | — | GNSDR 2.72 | — | GSIR/GSAR |
+| A2 | REPET | MIR-1K V/A | figure only | figure only | figure only | — | — | GNSDR figure only |
+| A3 | KAM | ccMixter V/A | relative only (~3 dB) | — | — | — | — | — |
+| A4 | HPSS | examples | — | — | — | — | — | — |
+| A5 | NMF / SiSEC `OZE` | DSD100 | figure only | figure only | figure only | — | — | — |
+| A6 | Weighted RPCA + gammatone + VAD (2023) | ccMixter/DSD100 V/A | stated, no value | not reported | stated, no value | stated, no value | — | — |
+| A7 | RPCA-DRNN | MIR-1K V/A | — | — | — | GNSDR 8.46 | — | GNSDR |
+| A7b | RPCA-DRNN | MUSDB18 V/A | 6.41 | reported, value not transcribed | reported, value not transcribed | — | — | ISR reported |
+| D2 | MMDenseLSTM | MUSDB18 / DSD100 4-stem | 6.31 / 4.94 | — | — | — | — | — |
+| D2b | MMDenseLSTM | MUSDB18 4-stem | 4.94 | — | — | — | — | — |
+| D3 | Open-Unmix | MUSDB18 4-stem | 6.32 / 6.25 / 7.21 | — | — | — | — | — |
+| D4 | Spleeter | MUSDB18 4-stem | 6.86 | 15.86 | 6.99 | — | — | ISR 11.95 |
+| D5 | Demucs | MUSDB 4-stem | 6.84 | — | — | — | — | — |
+| D6 | Hybrid Demucs | MUSDB18-HQ 4-stem | 8.13 | — | — | — | — | MDX nSDR |
+| D7 | HT Demucs | MUSDB18-HQ 4-stem | 7.93 | — | — | — | — | — |
+| D8 | BSRNN | MUSDB18(-HQ) 4-stem | — | — | — | — | — | cSDR/uSDR |
+| D9 | SCNet | MUSDB18-HQ 4-stem | unverified | — | — | — | — | — |
+
+What the coverage shows:
+
+- **SDR is the only metric with broad coverage**, and most SDR values are
+  4-stem vocals SDR on MUSDB18, not V/A SDR on ccMixter/DSD100.
+- **SIR and SAR are rare**: Spleeter reports them, and RPCA-DRNN's MUSDB18
+  paper reports them but their values were not transcribed here. The 2023
+  source paper claims SAR without giving a number.
+- **NSDR has no numeric value for any compared SOTA system.** The only NSDR-like
+  numbers are MIR-1K GNSDR values, which are a different corpus and aggregation.
+- **SI-SDR is absent** from every audited row.
+- **The 2023 method has no numbers at all**, so the closest-row in the table is
+  empty by source limitation, not by our omission.
+
+Consequences for our work: a like-for-like table across SDR/SIR/SAR/NSDR/SI-SDR
+does not exist in the literature for our task. We will produce our own rows
+under the pinned contract and compare only within the comparable groups
+(SDR-only context vs our V/A numbers, labelled `Comparable? = B/C`).
+
 ## 2. Metrics and implementations
 
 | Metric | Version / implementation | Definition | Window / aggregation | Known pitfalls | Used by us? |
