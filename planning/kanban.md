@@ -45,7 +45,7 @@
 
 | ID | Task | Owner | Milestone | Weeks | Depends on | Acceptance |
 |---|---|---|---|---:|---|---|
-| WRPCA-01 | Implement weighted singular-value penalty | A | M3 | 5–6 | RPCA-01 | Weights, nonconvex caveat, and convergence are documented |
+| — | No tasks | — | — | — | — | — |
 
 ## Blocked
 
@@ -65,6 +65,7 @@
 | RPCA-02 | Validate classical full-SVD RPCA on synthetic data | O | M2 | 4–5 | RPCA-01 | Recovery accuracy, convergence, input-scale sensitivity, and representative failure cases are documented on a small reproducible synthetic suite |
 | MASK-01 | Implement complementary soft masks and reconstruction | L | M2 | 4–5 | AUDIO-01 | Mixture consistency and mask edge cases are tested |
 | PIPE-01 | Implement end-to-end separation pipeline and consistent RPCA input scaling | K | M2 | 5–6 | AUDIO-01;RPCA-01;MASK-01 | The baseline pipeline is tested end to end; normalization, inverse scaling, zero input, backend selection, and convergence status are handled consistently without changing the reference solver |
+| WRPCA-01 | Implement weighted singular-value penalty | A | M3 | 5–6 | RPCA-01 | Weights, nonconvex caveat, and convergence are documented |
 | SVD-01 | Implement partial/truncated SVD backend for RPCA | O | M4 | 5–6 | RPCA-01 | Partial SVT is compared with full SVT; threshold coverage, approximation error, and any insufficient fixed-rank truncation are checked and reported |
 
 ## Tracking rules
