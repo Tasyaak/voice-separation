@@ -1,3 +1,4 @@
+# pyright: reportArgumentType=false, reportAttributeAccessIssue=false
 """RSVD-01 fixed operator, timing, recovery and optional validation-audio controls."""
 
 import argparse

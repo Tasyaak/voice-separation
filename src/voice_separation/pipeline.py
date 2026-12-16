@@ -12,6 +12,33 @@ from .weighted_rpca import WeightedRPCAResult, weighted_ialm
 
 MaskKind = Literal["soft", "binary"]
 SolverKind = Literal["classical", "weighted_fixed", "weighted_reweighted"]
+RowScaling = Literal["none", "partial", "clipped_full"]
+InputNormalization = Literal["frobenius", "rms"]
+
+
+def frequency_row_weights(
+    magnitude: NDArray[np.float64], mode: RowScaling
+) -> NDArray[np.float64] | None:
+    """Compute experimental frequency-row weights for magnitude spectrograms.
+
+    ``partial`` uses the square root of a clipped RMS-equalizing ratio;
+    ``clipped_full`` uses the ratio itself. Quiet rows are boosted at most 4x
+    and loud rows attenuated at most 4x. Exact zero rows have unit weight.
+    """
+    if mode == "none":
+        return None
+    if mode not in ("partial", "clipped_full"):
+        raise ValueError(f"unknown row scaling {mode!r}")
+    peak = float(magnitude.max())
+    if peak == 0.0:
+        return np.ones(magnitude.shape[0], dtype=np.float64)
+    rms = np.sqrt(np.mean(np.square(magnitude / peak), axis=1))
+    live = rms > 0.0
+    reference = float(np.median(rms[live]))
+    ratio = np.ones_like(rms)
+    ratio[live] = reference / np.maximum(rms[live], reference / 4.0)
+    clipped = np.clip(ratio, 0.25, 4.0)
+    return clipped if mode == "clipped_full" else np.sqrt(clipped)
 
 
 @dataclass(frozen=True)
@@ -38,6 +65,8 @@ class PipelineConfig:
     mask_kind: MaskKind = "soft"
     mask_power: float = 1.0
     mask_epsilon: float = 1e-12
+    row_scaling: RowScaling = "none"
+    input_normalization: InputNormalization = "frobenius"
     oversampling: int = 8
     power_iterations: int = 1
     random_state: int = 0
@@ -78,6 +107,10 @@ class PipelineConfig:
                 )
         if self.mask_kind not in ("soft", "binary"):
             raise ValueError("mask_kind must be 'soft' or 'binary'")
+        if self.row_scaling not in ("none", "partial", "clipped_full"):
+            raise ValueError("row_scaling must be 'none', 'partial', or 'clipped_full'")
+        if self.input_normalization not in ("frobenius", "rms"):
+            raise ValueError("input_normalization must be 'frobenius' or 'rms'")
 
 
 @dataclass(frozen=True)
@@ -96,6 +129,7 @@ class PipelineResult:
     scaling_factor: float
     config: PipelineConfig
     mixture_spectrogram: Spectrogram
+    row_weights: NDArray[np.float64] | None = None
 
     @property
     def vocals(self) -> NDArray[np.float64]:
@@ -136,6 +170,14 @@ class PipelineResult:
             "lambda": self.rpca_result.lambda_,
             "effective_rank": final.rank if final else 0,
             "mask": mask_diagnostics(self.masks),
+            "row_scaling": self.config.row_scaling,
+            "input_normalization": self.config.input_normalization,
+            "row_weight_min": float(self.row_weights.min())
+            if self.row_weights is not None
+            else 1.0,
+            "row_weight_max": float(self.row_weights.max())
+            if self.row_weights is not None
+            else 1.0,
         }
         if isinstance(self.rpca_result, WeightedRPCAResult):
             diagnostics.update(
@@ -163,25 +205,36 @@ def separate(
     """Separate a mono or multichannel waveform into vocal and accompaniment.
 
     Multichannel input is averaged using ``channel_axis``. The pipeline then
-    computes a complex STFT, applies one Frobenius-norm scale to its magnitude,
+    computes a complex STFT, applies one scalar normalization to its magnitude,
     runs the selected RPCA solver, restores component units, builds complementary masks,
     and applies them to the original complex STFT. The input is assumed to
     already use ``config.stft.sample_rate``; resampling and audio-file I/O are
     intentionally outside this numerical function.
 
+    Opt-in ``row_scaling`` multiplies frequency rows by positive weights before
+    the solver and undoes them on both returned components. It changes the
+    objective: plain PCP on ``D @ magnitude`` minimizes
+    ``||D @ L||_* + lambda sum(w_i |S_ij|)`` in original units. Default
+    ``none`` preserves the classical baseline. ``input_normalization`` selects
+    Frobenius (default) or RMS scalar normalization; it affects the solver's
+    stopping scale.
     """
     settings = PipelineConfig() if config is None else config
     waveform = to_mono(audio, channel_axis=channel_axis)
     mixture_spectrogram = stft(waveform, settings.stft)
     magnitude = mixture_spectrogram.magnitude
-    scale = float(norm(magnitude.ravel()))
+    weights = frequency_row_weights(magnitude, settings.row_scaling)
+    scaled_magnitude = magnitude if weights is None else magnitude * weights[:, None]
+    scale = float(norm(scaled_magnitude.ravel()))
+    if settings.input_normalization == "rms" and scale > 0.0:
+        scale /= float(np.sqrt(scaled_magnitude.size))
     if not np.isfinite(scale):
         raise FloatingPointError("STFT magnitude Frobenius norm is not finite")
 
     if scale == 0.0:
         normalized_magnitude = np.zeros_like(magnitude)
     else:
-        normalized_magnitude = magnitude / scale
+        normalized_magnitude = scaled_magnitude / scale
 
     common_options = {
         "lambda_scale": settings.lambda_scale,
@@ -216,8 +269,9 @@ def separate(
             weight_epsilon=settings.weight_epsilon,
             **common_options,
         )
-    low_rank = rpca_result.low_rank * scale
-    sparse = rpca_result.sparse * scale
+    restore = scale if weights is None else scale / weights[:, None]
+    low_rank = rpca_result.low_rank * restore
+    sparse = rpca_result.sparse * restore
     masks = masks_from_components(
         low_rank,
         sparse,
@@ -234,7 +288,8 @@ def separate(
         scaling_factor=scale,
         config=settings,
         mixture_spectrogram=mixture_spectrogram,
+        row_weights=weights,
     )
 
 
-__all__ = ["PipelineConfig", "PipelineResult", "separate"]
+__all__ = ["PipelineConfig", "PipelineResult", "frequency_row_weights", "separate"]

@@ -84,6 +84,18 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--mask-kind", choices=("soft", "binary"), default="soft")
     parser.add_argument("--mask-power", type=float, default=1.0)
     parser.add_argument("--mask-epsilon", type=float, default=1e-12)
+    parser.add_argument(
+        "--input-normalization",
+        choices=("frobenius", "rms"),
+        default="frobenius",
+        help="scalar solver-input normalization; rms matches the speed pilot",
+    )
+    parser.add_argument(
+        "--row-scaling",
+        choices=("none", "partial", "clipped_full"),
+        default="none",
+        help="experimental frequency-row scaling; changes the RPCA objective",
+    )
     return parser
 
 
@@ -155,6 +167,8 @@ def main() -> int:
             mask_kind=args.mask_kind,
             mask_power=args.mask_power,
             mask_epsilon=args.mask_epsilon,
+            row_scaling=args.row_scaling,
+            input_normalization=args.input_normalization,
         )
     except (TypeError, ValueError) as error:
         parser.error(str(error))
@@ -241,6 +255,8 @@ def main() -> int:
             "mask_kind": args.mask_kind,
             "mask_power": args.mask_power,
             "mask_epsilon": args.mask_epsilon,
+            "row_scaling": args.row_scaling,
+            "input_normalization": args.input_normalization,
         },
         "diagnostics": _json_compatible(result.diagnostics),
     }
