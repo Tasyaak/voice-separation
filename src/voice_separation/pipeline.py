@@ -8,17 +8,22 @@ from scipy.linalg import norm
 from .masks import Masks, Separation, mask_diagnostics, masks_from_components, reconstruct
 from .rpca import RPCAResult, SVDBackend, ialm
 from .stft import Spectrogram, STFTConfig, stft, to_mono
+from .weighted_rpca import WeightedRPCAResult, weighted_ialm
 
 MaskKind = Literal["soft", "binary"]
+SolverKind = Literal["classical", "weighted_fixed", "weighted_reweighted"]
 
 
 @dataclass(frozen=True)
 class PipelineConfig:
-    """Settings for the baseline waveform-to-waveform RPCA pipeline.
+    """Settings for the waveform-to-waveform RPCA pipeline.
 
     ``mu`` is expressed in normalized-magnitude units because the pipeline
     scales the STFT magnitude to unit Frobenius norm before calling IALM.
-    Both partial and randomized backends accept a fixed rank cap.
+    ``weight_constant`` and ``weight_epsilon`` are also in normalized-
+    magnitude units. Convert original-magnitude parameters by dividing them
+    by the pipeline's Frobenius scaling factor. Partial and randomized SVD
+    backends are supported for the classical solver only.
     """
 
     stft: STFTConfig = field(default_factory=STFTConfig)
@@ -36,6 +41,10 @@ class PipelineConfig:
     oversampling: int = 8
     power_iterations: int = 1
     random_state: int = 0
+    solver: SolverKind = "classical"
+    weighted_weights: tuple[float, ...] | None = None
+    weight_constant: float | None = None
+    weight_epsilon: float | None = None
 
     def __post_init__(self) -> None:
         if self.svd_backend == "full" and self.target_rank is not None:
@@ -44,6 +53,29 @@ class PipelineConfig:
             raise ValueError(f"target_rank is required with svd_backend='{self.svd_backend}'")
         if self.svd_backend not in ("full", "partial", "randomized"):
             raise ValueError("svd_backend must be 'full', 'partial' or 'randomized'")
+        if self.solver not in ("classical", "weighted_fixed", "weighted_reweighted"):
+            raise ValueError("unknown RPCA solver")
+        weighted_parameters = (
+            self.weighted_weights is not None
+            or self.weight_constant is not None
+            or self.weight_epsilon is not None
+        )
+        if self.solver == "classical" and weighted_parameters:
+            raise ValueError("weighted parameters require a weighted solver")
+        if self.solver != "classical" and self.svd_backend != "full":
+            raise ValueError("weighted RPCA currently requires the full-SVD backend")
+        if self.solver == "weighted_fixed":
+            if self.weighted_weights is None:
+                raise ValueError("weighted_weights are required for weighted_fixed")
+            if self.weight_constant is not None or self.weight_epsilon is not None:
+                raise ValueError("inverse-weight parameters do not apply to weighted_fixed")
+        if self.solver == "weighted_reweighted":
+            if self.weighted_weights is not None:
+                raise ValueError("weighted_weights do not apply to weighted_reweighted")
+            if self.weight_constant is None or self.weight_epsilon is None:
+                raise ValueError(
+                    "weight_constant and weight_epsilon are required for weighted_reweighted"
+                )
         if self.mask_kind not in ("soft", "binary"):
             raise ValueError("mask_kind must be 'soft' or 'binary'")
 
@@ -58,7 +90,7 @@ class PipelineResult:
     """
 
     separation: Separation
-    rpca_result: RPCAResult
+    rpca_result: RPCAResult | WeightedRPCAResult
     low_rank: NDArray[np.float64]
     sparse: NDArray[np.float64]
     scaling_factor: float
@@ -93,8 +125,9 @@ class PipelineResult:
     @property
     def diagnostics(self) -> dict[str, object]:
         final = self.rpca_result.history[-1] if self.rpca_result.history else None
-        return {
+        diagnostics: dict[str, object] = {
             "scaling_factor": self.scaling_factor,
+            "solver": self.config.solver,
             "stop_reason": self.stop_reason,
             "converged": self.converged,
             "iterations": len(self.rpca_result.history),
@@ -102,9 +135,23 @@ class PipelineResult:
             "dual_residual": final.dual_residual if final else 0.0,
             "lambda": self.rpca_result.lambda_,
             "effective_rank": final.rank if final else 0,
-            "svt_history": [asdict(step) for step in self.rpca_result.svt_history],
             "mask": mask_diagnostics(self.masks),
         }
+        if isinstance(self.rpca_result, WeightedRPCAResult):
+            diagnostics.update(
+                {
+                    "weighted_history": [asdict(step) for step in self.rpca_result.history],
+                    "weighting": self.rpca_result.weighting,
+                    "final_weights": self.rpca_result.weights.tolist(),
+                    "weight_constant": self.rpca_result.weight_constant,
+                    "weight_epsilon": self.rpca_result.weight_epsilon,
+                    "svd_decompositions": self.rpca_result.svd_decompositions,
+                    "lookahead_svd_decompositions": self.rpca_result.lookahead_svd_decompositions,
+                }
+            )
+        else:
+            diagnostics["svt_history"] = [asdict(step) for step in self.rpca_result.svt_history]
+        return diagnostics
 
 
 def separate(
@@ -135,20 +182,39 @@ def separate(
     else:
         normalized_magnitude = magnitude / scale
 
-    rpca_result = ialm(
-        normalized_magnitude,
-        lambda_scale=settings.lambda_scale,
-        tolerance=settings.tolerance,
-        dual_tolerance=settings.dual_tolerance,
-        max_iterations=settings.max_iterations,
-        mu=settings.mu,
-        rho=settings.rho,
-        svd_backend=settings.svd_backend,
-        target_rank=settings.target_rank,
-        oversampling=settings.oversampling,
-        power_iterations=settings.power_iterations,
-        random_state=settings.random_state,
-    )
+    common_options = {
+        "lambda_scale": settings.lambda_scale,
+        "tolerance": settings.tolerance,
+        "dual_tolerance": settings.dual_tolerance,
+        "max_iterations": settings.max_iterations,
+        "mu": settings.mu,
+        "rho": settings.rho,
+    }
+    if settings.solver == "classical":
+        rpca_result = ialm(
+            normalized_magnitude,
+            **common_options,
+            svd_backend=settings.svd_backend,
+            target_rank=settings.target_rank,
+            oversampling=settings.oversampling,
+            power_iterations=settings.power_iterations,
+            random_state=settings.random_state,
+        )
+    elif settings.solver == "weighted_fixed":
+        assert settings.weighted_weights is not None
+        rpca_result = weighted_ialm(
+            normalized_magnitude,
+            weights=settings.weighted_weights,
+            **common_options,
+        )
+    else:
+        assert settings.weight_constant is not None and settings.weight_epsilon is not None
+        rpca_result = weighted_ialm(
+            normalized_magnitude,
+            weight_constant=settings.weight_constant,
+            weight_epsilon=settings.weight_epsilon,
+            **common_options,
+        )
     low_rank = rpca_result.low_rank * scale
     sparse = rpca_result.sparse * scale
     masks = masks_from_components(

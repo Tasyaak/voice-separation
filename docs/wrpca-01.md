@@ -5,9 +5,10 @@
 `voice_separation.weighted_rpca` implements the weighted low-rank penalty that
 the source paper writes as $\|L\|_{w,*}=\sum_i w_i\sigma_i(L)$. It provides a
 fixed-weight proximal step, a weighted IALM driver, and the paper's inverse
-singular-value reweighting rule. It does not implement the gammatone front end,
-masks, VAD, F0 estimation, audio I/O, or randomized/thresholded SVD backends.
-The classical `rpca.ialm` and `svd.full_svt` reference behavior is unchanged.
+singular-value reweighting rule. The waveform pipeline accepts both weighted
+modes with full SVD. It does not implement the gammatone front end, VAD, F0
+estimation, or weighted partial/randomized SVD. The classical `rpca.ialm` and
+`svd.full_svt` reference behavior is unchanged.
 
 ## API
 
@@ -27,6 +28,19 @@ reweighted = weighted_ialm(
 
 # One weighted proximal step. threshold = 1/mu inside IALM.
 step = weighted_svt(matrix, threshold=1.0 / mu, weights=weights)
+
+# End-to-end pipeline. Illustrative values only; choose/freeze on validation.
+# The parameters are in normalized-magnitude units, not universal defaults.
+from voice_separation.pipeline import PipelineConfig, separate
+
+audio_result = separate(
+    waveform,
+    config=PipelineConfig(
+        solver="weighted_reweighted",
+        weight_constant=0.01,
+        weight_epsilon=0.01,
+    ),
+)
 ```
 
 `weights` must be finite, nonnegative, and sorted in nondecreasing order.
@@ -151,6 +165,40 @@ positive $\varepsilon$ and treats the broader domain as a documented heuristic
 extension; callers who want the paper's condition enforced should validate it
 themselves.
 
+### Input scaling and parameter units
+
+`weighted_ialm` interprets $C$ and $\varepsilon$ in the amplitude units of its
+input matrix. The audio pipeline divides each nonzero magnitude spectrogram by
+$a=\|M\|_F$ before solving. Its `weight_constant` and `weight_epsilon`
+configuration values are therefore defined directly in **normalized-magnitude
+units**; fixed weights are dimensionless. The pipeline does not infer or
+transform these values automatically. This gives BENCH-01 one explicit
+convention: solver inputs and solver parameters are frozen in the same
+unit-Frobenius domain.
+
+For users who instead want a normalized run to reproduce a solver call made on
+the original matrix, let $M_n=M/a$. The equivalent reweight parameters are
+$C_n=C/a$ and $\varepsilon_n=\varepsilon/a$, which preserve each weight
+$C/(\sigma_i+\varepsilon)$. Keep `lambda_scale`, `tolerance`, and $\rho$
+unchanged; transform an explicit penalty to $\mu_n=a\mu$ and the dual
+tolerance to $\eta_{d,n}=a\eta_d$. The default penalty already follows the
+same scaling. These transformations follow from the solver's normalized dual
+residual, which scales inversely with input gain. The public pipeline chooses
+parameters directly in normalized units instead; it does not silently apply
+this equivalence mapping.
+
+The paper's empirical $C=\max(m,n)$ is not an amplitude-invariant default.
+For the review case $M=\mathbf{1}_{8\times8}/8$, the Frobenius norm is one.
+Using $C=8$, $\varepsilon=10^{-6}$ makes the solver report convergence with
+$L=0$ and $S=M$. The same all-sparse outcome occurred on two seeded normalized
+synthetic low-rank-plus-sparse fixtures. This is a parameter/model outcome,
+not a failed equality residual or an arithmetic defect: at that weighting the
+low-rank penalty is large relative to the sparse penalty. Bounded sanity
+checks with other values produce different behavior, but do not establish a
+universally suitable pair. BENCH-01 must freeze $C$ and $\varepsilon$ on
+validation data, record them in normalized units, and report degenerate or
+unsuccessful outcomes. The test split must not be used to choose them.
+
 ## Source-paper equations, deviations, and ambiguities
 
 The source is Li, Hu and Wang (2023), DOI
@@ -260,19 +308,26 @@ separation numbers are claimed here.
 
 ## Complexity
 
-Each sweep performs one dense economy SVD, costing
+Each IALM sweep performs one dense economy SVD, costing
 $O(mn\min(m,n))$ time, plus $O(mn)$ array work and up to $O(mnr)$ to assemble a
 rank-$r$ low-rank iterate. Inverse reweighting adds one values-only SVD of $M$
 at initialization (the spectral norm needed for the classical initialization
-is its largest value). Memory is $O(mn)$ for working matrices and SVD factors;
+is its largest value); fixed-weight mode also computes a spectral norm there.
+An eligible inverse-weight convergence decision performs an extra full SVD
+lookahead. `WeightedRPCAResult.svd_decompositions` counts initialization,
+iteration, and lookahead decompositions; `lookahead_svd_decompositions` reports
+the lookahead subset. Elapsed time around `weighted_ialm` includes all of them.
+Do not infer computational cost from `len(history)` alone. Memory is $O(mn)$ for working matrices and SVD factors;
 each history entry stores $O(\min(m,n))$ weights plus scalar diagnostics.
 For a large spectrogram, the dense SVD dominates. Weighted RPCA does not by
 itself make the decomposition cheaper.
 
 ## Handoff
 
-Downstream audio work must supply the spectrogram, choose $C$ and
-$\varepsilon$ or fixed weights, apply any input normalization consistently, and
-consume the signed low-rank/sparse outputs through its own mask and
-reconstruction conventions. The weighted solver is an algorithmic building
-block, not a complete singing-voice separator.
+The pipeline can run weighted RPCA through `PipelineConfig` and the
+`separate_audio.py` CLI. Weighted modes currently require full SVD. Choose
+$C$ and $\varepsilon$ in normalized units, or supply fixed weights, and record
+the solver mode and parameters alongside the same audio, mask and metric
+settings used for classical variants. The weighted solver is not a complete
+reproduction of Li et al.'s singing-voice system and does not itself establish
+separation quality.

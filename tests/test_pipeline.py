@@ -1,3 +1,4 @@
+import json
 import runpy
 import sys
 from pathlib import Path
@@ -60,6 +61,85 @@ def test_partial_backend_is_passed_to_the_solver():
 
     assert result.config.svd_backend == "partial"
     assert result.rpca_result.svt_history
+
+
+def test_weighted_solver_is_available_through_the_end_to_end_pipeline():
+    audio = np.random.default_rng(81).standard_normal(256)
+    config = PipelineConfig(
+        stft=SMALL_STFT,
+        max_iterations=6,
+        solver="weighted_reweighted",
+        weight_constant=0.01,
+        weight_epsilon=0.01,
+    )
+
+    result = separate(audio, config=config)
+
+    assert result.rpca_result.weighting == "inverse_singular"
+    assert result.diagnostics["solver"] == "weighted_reweighted"
+    assert result.diagnostics["weighting"] == "inverse_singular"
+    assert len(result.diagnostics["weighted_history"]) == len(result.rpca_result.history)
+    assert result.diagnostics["svd_decompositions"] == (
+        1 + len(result.rpca_result.history) + result.rpca_result.lookahead_svd_decompositions
+    )
+    assert result.masks.vocal.shape == result.spectrogram.complex.shape
+    assert relative_error(result.vocals + result.accompaniment, audio) < 1e-12
+
+
+def test_fixed_weight_solver_is_available_through_the_end_to_end_pipeline():
+    audio = np.random.default_rng(83).standard_normal(256)
+    spectrum = stft(audio, SMALL_STFT)
+    weights = tuple(np.ones(min(spectrum.magnitude.shape)))
+    result = separate(
+        audio,
+        config=PipelineConfig(
+            stft=SMALL_STFT,
+            max_iterations=2,
+            solver="weighted_fixed",
+            weighted_weights=weights,
+        ),
+    )
+
+    assert result.rpca_result.weighting == "fixed"
+    np.testing.assert_array_equal(result.rpca_result.weights, weights)
+    assert result.diagnostics["lookahead_svd_decompositions"] == 0
+
+
+def test_weighted_pipeline_parameters_are_in_normalized_magnitude_units():
+    audio = np.random.default_rng(82).standard_normal(256)
+    config = PipelineConfig(
+        stft=SMALL_STFT,
+        max_iterations=3,
+        solver="weighted_reweighted",
+        weight_constant=0.01,
+        weight_epsilon=0.01,
+    )
+    reference = separate(audio, config=config)
+    gain = 0.25
+    scaled = separate(gain * audio, config=config)
+
+    np.testing.assert_allclose(scaled.low_rank / gain, reference.low_rank, rtol=1e-12, atol=1e-13)
+    np.testing.assert_allclose(scaled.sparse / gain, reference.sparse, rtol=1e-12, atol=1e-13)
+    assert len(scaled.rpca_result.history) == len(reference.rpca_result.history)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"solver": "weighted_fixed"},
+        {"solver": "weighted_reweighted", "weight_constant": 1.0},
+        {"solver": "weighted_reweighted", "weight_epsilon": 1e-3},
+        {
+            "solver": "weighted_fixed",
+            "weighted_weights": (1.0,),
+            "svd_backend": "randomized",
+            "target_rank": 1,
+        },
+    ],
+)
+def test_invalid_weighted_pipeline_settings_are_rejected(kwargs):
+    with pytest.raises(ValueError):
+        PipelineConfig(**kwargs)
 
 
 @pytest.mark.parametrize(
@@ -196,3 +276,46 @@ def test_cli_rejects_estimates_outside_float_wav_range(tmp_path, monkeypatch, ca
     assert error.value.code == 2
     assert "FLOAT WAV range" in capsys.readouterr().err
     assert not (tmp_path / "vocals.wav").exists()
+
+
+def test_cli_runs_weighted_reweighted_pipeline_and_records_parameters(
+    tmp_path, monkeypatch, capsys
+):
+    path = tmp_path / "input.wav"
+    sf.write(path, np.random.default_rng(84).standard_normal(256), 8000)
+    output = tmp_path / "weighted-output"
+    script = Path(__file__).resolve().parents[1] / "scripts" / "separate_audio.py"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            str(script),
+            str(path),
+            "--output-dir",
+            str(output),
+            "--n-fft",
+            "64",
+            "--hop-length",
+            "16",
+            "--max-iterations",
+            "2",
+            "--solver",
+            "weighted_reweighted",
+            "--weight-constant",
+            "0.01",
+            "--weight-epsilon",
+            "0.01",
+        ],
+    )
+
+    with pytest.raises(SystemExit) as error:
+        runpy.run_path(str(script), run_name="__main__")
+
+    assert error.value.code == 0
+    assert "weighted_reweighted" in capsys.readouterr().out
+    run = json.loads((output / "run.json").read_text(encoding="utf-8"))
+    assert run["config"]["solver"] == "weighted_reweighted"
+    assert run["config"]["weight_constant"] == 0.01
+    assert run["diagnostics"]["svd_decompositions"] >= 1
+    assert (output / "vocals.wav").is_file()
+    assert (output / "accompaniment.wav").is_file()
