@@ -101,7 +101,7 @@ def read_clip(archive, member, dataset, offset, duration, target_sr):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "clip.stem.mp4"
             path.write_bytes(archive.read(member))
-            signals = {}
+            decoded = {}
             for stem, index in zip(STEMS, (4, 1, 2, 3), strict=True):
                 raw = subprocess.check_output(
                     [
@@ -109,20 +109,18 @@ def read_clip(archive, member, dataset, offset, duration, target_sr):
                         "-nostdin",
                         "-v",
                         "error",
-                        "-ss",
-                        str(offset),
                         "-i",
                         str(path),
                         "-map",
                         f"0:a:{index}",
-                        "-t",
-                        str(duration),
                         "-f",
                         "f64le",
                         "-",
                     ]
                 )
-                signals[stem] = np.frombuffer(raw, dtype="<f8").reshape(-1, 2)
+                decoded[stem] = np.frombuffer(raw, dtype="<f8").reshape(-1, 2)
+            first = round(offset * SOURCE_SR)
+            signals = {stem: value[first : first + count] for stem, value in decoded.items()}
     if any(x.shape != (count, 2) or not np.isfinite(x).all() for x in signals.values()):
         raise ValueError(f"Incomplete or invalid clip: {member}")
     stems = {key: value.mean(axis=1) for key, value in signals.items()}
