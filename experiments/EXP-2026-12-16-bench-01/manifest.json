@@ -1,0 +1,106 @@
+{
+  "experiment": "EXP-2026-12-16-bench-01",
+  "timestamp_utc": "2026-12-16T19:45:01.874639+00:00",
+  "commit": "730e26e0a480958e65c191b6002a28cddb34302c",
+  "branch": "feat/BENCH-01-controlled-benchmark",
+  "dirty": false,
+  "dataset": "MUSDB18",
+  "split": "test",
+  "archive": "MUSDB18-7-STEMS.zip",
+  "archive_sha256": "365f66acffc57282e474a4c24b32afec3678258c50b8d45646ac849b0a287df3",
+  "selection_rule": "first N by SHA-256('20261215:' + member), excluding DSD100 Dev/validation title overlap",
+  "excluded_test_titles": [
+    "Angels In Amplifiers - I'm Alright"
+  ],
+  "members": [
+    "test/BKS - Bulldozer.stem.mp4",
+    "test/Timboz - Pony.stem.mp4",
+    "test/Ben Carrigan - We'll Talk About It All Tonight.stem.mp4",
+    "test/Juliet's Rescue - Heartbeats.stem.mp4",
+    "test/Sambasevam Shanmugam - Kaathaadi.stem.mp4",
+    "test/Secretariat - Over The Top.stem.mp4"
+  ],
+  "profile": "pilot",
+  "sample_rate": 22050,
+  "n_fft": 512,
+  "hop_length": 256,
+  "duration_seconds": 6.0,
+  "offset_seconds": 0.0,
+  "max_iterations": 4000,
+  "arms": {
+    "base": {
+      "row_scaling": "none",
+      "input_normalization": "frobenius",
+      "svd_backend": "full",
+      "mask_kind": "soft",
+      "mask_power": 1.0,
+      "lambda_scale": 1.0,
+      "tolerance": 1e-07,
+      "dual_tolerance": 1e-05,
+      "rho": 1.6
+    },
+    "plain_clipped": {
+      "row_scaling": "clipped_full",
+      "input_normalization": "frobenius",
+      "svd_backend": "full",
+      "mask_kind": "soft",
+      "mask_power": 1.0,
+      "lambda_scale": 1.0,
+      "tolerance": 1e-07,
+      "dual_tolerance": 1e-05,
+      "rho": 1.6
+    },
+    "rms_base": {
+      "row_scaling": "none",
+      "input_normalization": "rms",
+      "svd_backend": "full",
+      "mask_kind": "soft",
+      "mask_power": 1.0,
+      "lambda_scale": 1.0,
+      "tolerance": 1e-07,
+      "dual_tolerance": 1e-05,
+      "rho": 1.6
+    },
+    "rms_clipped": {
+      "row_scaling": "clipped_full",
+      "input_normalization": "rms",
+      "svd_backend": "full",
+      "mask_kind": "soft",
+      "mask_power": 1.0,
+      "lambda_scale": 1.0,
+      "tolerance": 1e-07,
+      "dual_tolerance": 1e-05,
+      "rho": 1.6
+    }
+  },
+  "metrics": {
+    "tool": "voice_separation.metrics.evaluate_track(bss=True)",
+    "bss": "mir_eval.separation.bss_eval_sources, whole-signal BSS Eval v3, no permutation",
+    "nsdr": "SDR(estimate) - SDR(unprocessed mixture) per source/track",
+    "si_sdr": "centered whole-signal SI-SDR; improvement subtracts mixture-as-estimate"
+  },
+  "timing": {
+    "pinned_core": true,
+    "threads": {
+      "OPENBLAS_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1"
+    },
+    "fresh_child_process_per_arm_clip": true,
+    "one_timed_run_per_arm_clip": true,
+    "svd_time": "cumulative wrapped SVT calls during separate()",
+    "memory": "child ru_maxrss absolute plus baseline RSS delta; includes shared interpreter/audio baseline"
+  },
+  "software": {
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "soundfile": "0.14.0",
+    "mir_eval": "0.8.2",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.44",
+    "cpu": "AMD Ryzen 7 5700X3D 8-Core Processor",
+    "logical_cpus": 16
+  },
+  "seed": 20261215
+}

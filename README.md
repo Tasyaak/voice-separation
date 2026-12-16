@@ -672,6 +672,10 @@ Generated PDFs are not committed.
 - [RPCA-02 synthetic validation](docs/rpca-02.md) - planted recovery, structural failures, and input-scale sensitivity;
 - `docs/wrpca-01.md` — weighted singular-value penalty, reweighting,
   nonconvexity caveats, and paper deviations;
+- [BENCH-01 controlled pipeline benchmark](docs/bench-01.md) — held-out
+  MUSDB18 test comparison of default and preconditioning arms;
+- [Optional row scaling and input normalization](docs/preconditioning-pipeline.md)
+  — opt-in pipeline/CLI settings and objective interpretation;
 - `docs/lean-verification.md` — formal-verification scope and roadmap;
 - `docs/references.md` — starter bibliography.
 

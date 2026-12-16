@@ -15,7 +15,6 @@
 | HARM-01 | Prototype harmonic and VAD mask extensions | L | M3 | 8–8 | AUDIO-01 | Ablations isolate each extension and failure modes are logged |
 | ADAPT-01 | Implement adaptive randomized rank selection and full-SVD fallback | O | M4 | 8–9 | RSVD-01 | Rank decisions, threshold coverage, approximation diagnostics, and full-SVD fallback are tested and logged; uncertainty is not silently treated as exact SVT |
 | STAB-01 | Evaluate numerical stability and convergence of RPCA variants | A | M5 | 9–9 | RPCA-02;ADAPT-01;PIPE-01 | Residuals, effective ranks, approximation errors, input-scale sensitivity, conditioning, and representative numerical failure cases are reported on a bounded suite |
-| BENCH-01 | Run controlled quality/runtime/memory and convergence benchmarks | K | M5 | 9–10 | DATA-01;EVAL-01;PIPE-01;SVD-01;WRPCA-01 | Final paired comparisons use common scaling, preprocessing, masks, hardware, and stopping policy unless explicitly varied; frozen validation settings, runtime, SVD time, iterations, memory, numerical accuracy, convergence status, and separation metrics are reported on held-out data |
 | TUNE-01 | Run bounded RPCA parameter and ablation experiments | A | M5 | 8–9 | RPCA-02;PIPE-01;WRPCA-01 | A small predefined validation-only parameter and ablation study records accuracy, iteration count, runtime, and frozen settings; alternative penalty updates are optional and compared separately from SVD changes |
 | LEAN-01 | Define exact Lean model and theorem inventory | A | M3 | 4–4 | SCOPE-01 | Definitions mirror implemented scalar/operator semantics and assumptions are explicit |
 | LEAN-02 | Prove scalar threshold and mask invariants | A | M3 | 5–6 | LEAN-01 | Theorems compile without sorry and are linked to implementation tests |
@@ -67,6 +66,7 @@
 | WRPCA-01 | Implement weighted singular-value penalty | A | M3 | 5–6 | RPCA-01 | Weights, nonconvex caveat, and convergence are documented |
 | SVD-01 | Implement partial/truncated SVD backend for RPCA | O | M4 | 5–6 | RPCA-01 | Partial SVT is compared with full SVT; threshold coverage, approximation error, and any insufficient fixed-rank truncation are checked and reported |
 | RSVD-01 | Implement randomized SVD with oversampling, power iterations, and residual checks | O | M4 | 6–8 | RPCA-01 | Configurable oversampling and power iterations are implemented; approximation error, orthogonality, residual checks, reproducibility, and runtime are evaluated against full SVD |
+| BENCH-01 | Run controlled quality/runtime/memory and convergence benchmarks | K | M5 | 9–10 | DATA-01;EVAL-01;PIPE-01;SVD-01;WRPCA-01 | Final paired comparisons use common scaling, preprocessing, masks, hardware, and stopping policy unless explicitly varied; frozen validation settings, runtime, SVD time, iterations, memory, numerical accuracy, convergence status, and separation metrics are reported on held-out data |
 
 ## Tracking rules
 
