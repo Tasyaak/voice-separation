@@ -73,6 +73,8 @@ class WeightedRPCAResult:
     weight_epsilon: float | None
     history: tuple[WeightedIteration, ...]
     stop_reason: Literal["converged", "max_iterations", "zero_input"]
+    svd_decompositions: int = 0
+    lookahead_svd_decompositions: int = 0
 
     @property
     def converged(self) -> bool:
@@ -217,9 +219,15 @@ def weighted_ialm(
             reported_epsilon,
             (),
             "zero_input",
+            0,
+            0,
         )
 
     with np.errstate(over="raise", divide="raise", invalid="raise"):
+        # The spectral-norm initialization is one decomposition in either
+        # weighting mode. Count it separately from IALM sweeps and lookahead.
+        svd_decompositions = 1
+        lookahead_svd_decompositions = 0
         if weighting == "inverse_singular":
             initial_spectrum = np.linalg.svd(data, compute_uv=False)
             if not np.isfinite(initial_spectrum).all():
@@ -243,6 +251,7 @@ def weighted_ialm(
         for sweep in range(max_iterations):
             shifted = data + dual / penalty
             low_rank_result = weighted_svt(shifted - sparse, 1.0 / penalty, current_weights)
+            svd_decompositions += 1
             low_rank = low_rank_result.matrix
             previous_sparse = sparse
             sparse = soft_threshold(shifted - low_rank, lambda_ / penalty)
@@ -287,6 +296,8 @@ def weighted_ialm(
                     next_low_rank = weighted_svt(
                         shifted_next - sparse, 1.0 / penalty, current_weights
                     ).matrix
+                    svd_decompositions += 1
+                    lookahead_svd_decompositions += 1
                     next_sparse = soft_threshold(shifted_next - next_low_rank, lambda_ / penalty)
                     low_rank_change = (
                         norm((next_low_rank - low_rank).ravel(order="K"), check_finite=False)
@@ -312,4 +323,6 @@ def weighted_ialm(
             reported_epsilon,
             tuple(history),
             reason,
+            svd_decompositions,
+            lookahead_svd_decompositions,
         )

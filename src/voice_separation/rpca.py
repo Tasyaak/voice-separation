@@ -9,7 +9,17 @@ from numpy.typing import ArrayLike, NDArray
 from scipy.linalg import norm
 
 from ._validation import finite_scalar, real_array
-from .svd import PartialSVTDiagnostics, _validate_target_rank, full_svt, partial_svt
+from .svd import (
+    PartialSVTDiagnostics,
+    RandomizedSVTDiagnostics,
+    _nonnegative_integer,
+    _validate_target_rank,
+    full_svt,
+    partial_svt,
+    randomized_svt,
+)
+
+SVDBackend = Literal["full", "partial", "randomized"]
 
 
 @dataclass(frozen=True)
@@ -37,7 +47,7 @@ class RPCAResult:
     stop_reason: Literal[
         "converged", "max_iterations", "zero_input", "inexact_svt", "unverified_svt"
     ]
-    svt_history: tuple[PartialSVTDiagnostics, ...] = ()
+    svt_history: tuple[PartialSVTDiagnostics | RandomizedSVTDiagnostics, ...] = ()
 
     @property
     def converged(self) -> bool:
@@ -65,8 +75,11 @@ def ialm(
     max_iterations: int = 5000,
     mu: float | None = None,
     rho: float = 1.6,
-    svd_backend: Literal["full", "partial"] = "full",
+    svd_backend: SVDBackend = "full",
     target_rank: int | None = None,
+    oversampling: int = 8,
+    power_iterations: int = 1,
+    random_state: int = 0,
 ) -> RPCAResult:
     """Solve min ||L||_* + lambda ||S||_1 subject to L + S = M.
 
@@ -83,20 +96,30 @@ def ialm(
     An exhausted budget returns the last iterate. An all-zero matrix returns
     the exact solution and an empty history.
 
-    The partial backend requires a fixed target_rank. Read svt_history for
-    each sweep's coverage and actual method. If both stopping tests pass
+    Both approximate backends require a fixed target_rank. Randomized IALM
+    starts one PCG64 stream per solve and draws a fresh sketch on each randomized sweep.
+    Read svt_history for each sweep's coverage and actual method. If both stopping tests pass
     after a known insufficient sweep, stop_reason is "inexact_svt". With
-    unresolved coverage alone it is "unverified_svt". Both retain the iterates.
+    unresolved coverage or randomized proximal accuracy it is "unverified_svt".
+    Both retain the iterates.
     """
     data = real_array(matrix, matrix=True)
-    if svd_backend == "partial":
+    if svd_backend in ("partial", "randomized"):
         if target_rank is None:
-            raise ValueError("the partial backend requires target_rank")
+            raise ValueError(f"the {svd_backend} backend requires target_rank")
         target_rank = _validate_target_rank(target_rank, min(data.shape))
     elif svd_backend != "full" or target_rank is not None:
         raise ValueError(
-            "use svd_backend='full' without target_rank, or 'partial' with target_rank"
+            "use 'full' without target_rank, or 'partial' or 'randomized' with target_rank"
         )
+    if svd_backend == "randomized":
+        oversampling = _nonnegative_integer("oversampling", oversampling)
+        power_iterations = _nonnegative_integer("power_iterations", power_iterations)
+        rng = np.random.Generator(
+            np.random.PCG64(_nonnegative_integer("random_state", random_state))
+        )
+    elif (oversampling, power_iterations, random_state) != (8, 1, 0):
+        raise ValueError("randomized SVD options require svd_backend='randomized'")
     lambda_ = finite_scalar("lambda_scale", lambda_scale) / np.sqrt(max(data.shape))
     tolerance = finite_scalar("tolerance", tolerance)
     dual_tolerance = finite_scalar("dual_tolerance", dual_tolerance)
@@ -128,7 +151,7 @@ def ialm(
         penalty = 1.25 / spectral_norm if mu is None else np.float64(mu)
         sparse = np.zeros_like(data)
         history = []
-        svt_history: list[PartialSVTDiagnostics] = []
+        svt_history: list[PartialSVTDiagnostics | RandomizedSVTDiagnostics] = []
         reason: Literal["converged", "max_iterations", "inexact_svt", "unverified_svt"] = (
             "max_iterations"
         )
@@ -137,7 +160,17 @@ def ialm(
             if target_rank is None:
                 low_rank, singular_values = full_svt(shifted - sparse, 1.0 / penalty)
             else:
-                step = partial_svt(shifted - sparse, 1.0 / penalty, target_rank=target_rank)
+                if svd_backend == "randomized":
+                    step = randomized_svt(
+                        shifted - sparse,
+                        1.0 / penalty,
+                        target_rank=target_rank,
+                        oversampling=oversampling,
+                        power_iterations=power_iterations,
+                        random_state=rng,
+                    )
+                else:
+                    step = partial_svt(shifted - sparse, 1.0 / penalty, target_rank=target_rank)
                 low_rank, singular_values = step.matrix, step.singular_values
                 svt_history.append(step.diagnostics)
             previous_sparse = sparse
@@ -163,7 +196,13 @@ def ialm(
                     reason = "converged"
                     if any(d.coverage == "insufficient" for d in svt_history):
                         reason = "inexact_svt"
-                    elif any(d.coverage == "uncertain" for d in svt_history):
+                    elif any(
+                        d.coverage == "uncertain"
+                        or (
+                            isinstance(d, RandomizedSVTDiagnostics) and not d.prox_accuracy_verified
+                        )
+                        for d in svt_history
+                    ):
                         reason = "unverified_svt"
                     break
                 if sweep + 1 < max_iterations:
