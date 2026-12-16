@@ -12,6 +12,7 @@ releases may reject newer syntax.
 | Path | Purpose |
 | --- | --- |
 | `slides.typ` | The editable deck: title, motivation, RPCA/IALM, weighted RPCA, randomized SVD, Lean 4 plan, experiments, metrics, team plan, risks, conclusion, references |
+| `defense.typ` | Team defense deck for 17 December 2026: 9 slides, 6-minute talk, ends on Contributions. Figures in `assets/` come from `experiments/` and `scripts/plot_slide_spectrogram.py` |
 | `skoltech-slides.typ` | Reusable slide theme and helper API (`title-slide`, `slide`, `two-column-slide`, `figure-slide`, `section-slide`, `backup-slide`, `formula`, `keybox`, ...) |
 | `assets/` | Template brand assets: three logo variants, title background, campus photo. Add your own figures here |
 | `fonts/` | Bundled Liberation Sans Regular / Bold / Italic / Bold Italic |
@@ -129,6 +130,12 @@ loads `assets/...` relative to itself.
 ```sh
 cd slides
 typst compile --font-path fonts slides.typ
+```
+
+The defense deck compiles the same way:
+
+```sh
+typst compile --font-path fonts defense.typ
 ```
 
 This writes `slides.pdf` next to `slides.typ`. The PDF is a build artifact and
