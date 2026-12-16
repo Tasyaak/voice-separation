@@ -91,6 +91,9 @@
               export UV_PROJECT_ENVIRONMENT="$PWD/.venv"
               export PYTHONNOUSERSITE=1
               export PATH="${lean}/bin:$PATH"
+              ${pkgs.lib.optionalString pkgs.stdenv.isLinux ''
+                export LD_LIBRARY_PATH="${pkgs.stdenv.cc.cc.lib}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+              ''}
 
               echo "Voice Separation development shell"
               echo "  Python: ${python.version}"

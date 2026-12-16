@@ -31,8 +31,40 @@ Package modules (including planned work)
 - `masks.py` — soft/complementary time-frequency masks.
 - `metrics.py` — separation metrics and evaluation helpers.
 - `pipeline.py` — end-to-end mixture → vocals/accompaniment workflow, including
-  consistent RPCA input scaling, inverse scaling, zero-input handling, backend
-  selection, and convergence status (planned `PIPE-01`).
+  consistent RPCA input scaling, inverse scaling, zero-input handling, full or
+  fixed-rank partial SVD selection, and convergence diagnostics (`PIPE-01`).
+
+The numerical integration entry point is `voice_separation.pipeline.separate`:
+
+```python
+from voice_separation.pipeline import PipelineConfig, separate
+from voice_separation.stft import STFTConfig
+
+config = PipelineConfig(stft=STFTConfig(sample_rate=44_100), svd_backend="full")
+result = separate(mono_audio, config=config)
+vocals = result.vocals
+accompaniment = result.accompaniment
+print(result.stop_reason, result.diagnostics)
+```
+
+The pipeline assumes audio is already sampled at `config.stft.sample_rate`;
+file I/O and resampling stay with the caller. It normalizes nonzero magnitude
+spectrograms by their Frobenius norm before IALM and restores the component
+scale before mask construction. A zero magnitude skips division and returns
+the solver's explicit `zero_input` status. The default reference backend is
+full SVD; fixed-rank partial SVD requires `target_rank`.
 
 Keep numerical kernels independent from audio I/O so they can be unit-tested on
 small deterministic matrices.
+
+The CLI preserves the file rate and averages channels. Its window needs at least
+`ceil(n_fft / 2)` input samples. Explicit `mu` applies to the unit-Frobenius
+matrix (equivalent original-unit penalty is `mu / scaling_factor` for nonzero
+input). Soft-mask epsilon uses restored magnitude raised to the mask power,
+so changing waveform gain can change quiet-bin weights.
+
+In `run.json`, `svt_history` contains one diagnostics record per partial
+sweep, including dense retries and coverage even on budget exhaustion.
+Full SVT and silence leave this list empty. Elapsed time covers the numerical
+pipeline and excludes file I/O. Both backends also compute a dense spectral
+norm during nonzero IALM initialization.

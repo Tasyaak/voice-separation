@@ -19,7 +19,7 @@ gantt
     RPCA-01 Implement classical IALM with full SVD and SVT :done, 3, 2w
     RPCA-02 Validate classical full-SVD RPCA on synthetic data :done, 4, 2w
     MASK-01 Implement complementary soft masks and reconstruction :done, 4, 2w
-    PIPE-01 Implement end-to-end separation pipeline and consistent RPCA input scaling :backlog, 5, 2w
+    PIPE-01 Implement end-to-end separation pipeline and consistent RPCA input scaling :in_progress, 5, 2w
     section M3
     WRPCA-01 Implement weighted singular-value penalty :review, 5, 2w
     GAM-01 Prototype gammatone front-end and compare with STFT :backlog, 7, 1w
