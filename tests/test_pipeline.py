@@ -91,7 +91,7 @@ def test_multichannel_input_is_downmixed_before_stft():
 
 
 @pytest.mark.parametrize("gain", [1.0, 2**-20])
-@pytest.mark.parametrize("backend,rank", [("full", None), ("partial", 1)])
+@pytest.mark.parametrize("backend,rank", [("full", None), ("partial", 1), ("randomized", 1)])
 def test_normalized_solver_agreement_and_coverage(gain, backend, rank):
     audio = np.random.default_rng(7).normal(size=256)
     options = {"mu": 100, "max_iterations": 1, "svd_backend": backend, "target_rank": rank}
@@ -107,7 +107,7 @@ def test_normalized_solver_agreement_and_coverage(gain, backend, rank):
     steps = result.diagnostics["svt_history"]
     if rank:
         assert steps[0]["coverage"] == "insufficient"
-        assert steps[0]["method"] == "arpack"
+        assert steps[0]["method"] == {"partial": "arpack", "randomized": "randomized"}[backend]
     else:
         assert steps == []
 

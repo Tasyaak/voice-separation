@@ -13,7 +13,6 @@
 |---|---|---|---|---:|---|---|
 | GAM-01 | Prototype gammatone front-end and compare with STFT | L | M3 | 7–7 | AUDIO-01 | Front-end comparison is controlled and reproducible |
 | HARM-01 | Prototype harmonic and VAD mask extensions | L | M3 | 8–8 | AUDIO-01 | Ablations isolate each extension and failure modes are logged |
-| RSVD-01 | Implement randomized SVD with oversampling, power iterations, and residual checks | O | M4 | 6–8 | RPCA-01 | Configurable oversampling and power iterations are implemented; approximation error, orthogonality, residual checks, reproducibility, and runtime are evaluated against full SVD |
 | ADAPT-01 | Implement adaptive randomized rank selection and full-SVD fallback | O | M4 | 8–9 | RSVD-01 | Rank decisions, threshold coverage, approximation diagnostics, and full-SVD fallback are tested and logged; uncertainty is not silently treated as exact SVT |
 | STAB-01 | Evaluate numerical stability and convergence of RPCA variants | A | M5 | 9–9 | RPCA-02;ADAPT-01;PIPE-01 | Residuals, effective ranks, approximation errors, input-scale sensitivity, conditioning, and representative numerical failure cases are reported on a bounded suite |
 | BENCH-01 | Run controlled quality/runtime/memory and convergence benchmarks | K | M5 | 9–10 | DATA-01;EVAL-01;PIPE-01;SVD-01;WRPCA-01;GAM-01;HARM-01;ADAPT-01;STAB-01;TUNE-01 | Final paired comparisons use common scaling, preprocessing, masks, hardware, and stopping policy unless explicitly varied; frozen validation settings, runtime, SVD time, iterations, memory, numerical accuracy, convergence status, and separation metrics are reported on held-out data |
@@ -66,6 +65,7 @@
 | MASK-01 | Implement complementary soft masks and reconstruction | L | M2 | 4–5 | AUDIO-01 | Mixture consistency and mask edge cases are tested |
 | PIPE-01 | Implement end-to-end separation pipeline and consistent RPCA input scaling | K | M2 | 5–6 | AUDIO-01;RPCA-01;MASK-01 | The baseline pipeline is tested end to end; normalization, inverse scaling, zero input, backend selection, and convergence status are handled consistently without changing the reference solver |
 | SVD-01 | Implement partial/truncated SVD backend for RPCA | O | M4 | 5–6 | RPCA-01 | Partial SVT is compared with full SVT; threshold coverage, approximation error, and any insufficient fixed-rank truncation are checked and reported |
+| RSVD-01 | Implement randomized SVD with oversampling, power iterations, and residual checks | O | M4 | 6–8 | RPCA-01 | Configurable oversampling and power iterations are implemented; approximation error, orthogonality, residual checks, reproducibility, and runtime are evaluated against full SVD |
 
 ## Tracking rules
 
