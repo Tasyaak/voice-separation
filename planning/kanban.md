@@ -43,7 +43,7 @@
 
 | ID | Task | Owner | Milestone | Weeks | Depends on | Acceptance |
 |---|---|---|---|---:|---|---|
-| — | No tasks | — | — | — | — | — |
+| BENCH-01 | Run controlled quality/runtime/memory and convergence benchmarks | K | M5 | 9–10 | DATA-01;EVAL-01;PIPE-01;SVD-01;WRPCA-01 | Reduced-scope held-out preconditioning benchmark is documented; full partial/randomized-SVD and weighted-RPCA audio comparisons remain untested |
 
 ## Blocked
 
@@ -66,7 +66,6 @@
 | WRPCA-01 | Implement weighted singular-value penalty | A | M3 | 5–6 | RPCA-01 | Weights, nonconvex caveat, and convergence are documented |
 | SVD-01 | Implement partial/truncated SVD backend for RPCA | O | M4 | 5–6 | RPCA-01 | Partial SVT is compared with full SVT; threshold coverage, approximation error, and any insufficient fixed-rank truncation are checked and reported |
 | RSVD-01 | Implement randomized SVD with oversampling, power iterations, and residual checks | O | M4 | 6–8 | RPCA-01 | Configurable oversampling and power iterations are implemented; approximation error, orthogonality, residual checks, reproducibility, and runtime are evaluated against full SVD |
-| BENCH-01 | Run controlled quality/runtime/memory and convergence benchmarks | K | M5 | 9–10 | DATA-01;EVAL-01;PIPE-01;SVD-01;WRPCA-01 | Final paired comparisons use common scaling, preprocessing, masks, hardware, and stopping policy unless explicitly varied; frozen validation settings, runtime, SVD time, iterations, memory, numerical accuracy, convergence status, and separation metrics are reported on held-out data |
 
 ## Tracking rules
 

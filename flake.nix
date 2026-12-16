@@ -23,6 +23,7 @@
         pkgs.uv
         pkgs.python312
         pkgs.git
+        pkgs.git-lfs
         pkgs.gnumake
         pkgs.pkg-config
         pkgs.stdenv.cc
