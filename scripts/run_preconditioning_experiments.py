@@ -257,37 +257,39 @@ def summarize(rows, variants):
 
 
 def plot_demo(path, audio, sr, profile, outputs, variant_names):
-    fig, axes = plt.subplots(len(variant_names) + 1, 2, figsize=(12, 4 * (len(variant_names) + 1)))
+    fig, axes = plt.subplots(2, len(variant_names) + 1, figsize=(6 * (len(variant_names) + 1), 8))
 
-    # Use one common dB scale per column so differences are visible but honest.
     def db(image, reference):
         return 20 * np.log10(np.maximum(image, reference * 1e-6) / reference)
 
-    mixture = outputs["base"][0].spectrogram.magnitude
+    config = STFTConfig(sample_rate=sr, n_fft=profile[1], hop_length=profile[2])
+    mixture = np.abs(stft(audio, config).complex)
     ref = max(float(mixture.max()), 1e-12)
     image = None
-    for column, title in enumerate(("Vocal estimate", "Accompaniment estimate")):
-        ax = axes[0, column]
-        ax.imshow(db(mixture, ref), origin="lower", aspect="auto", cmap="magma", vmin=-80, vmax=0)
-        ax.set_title(f"Mixture magnitude ({title})")
-        ax.set_ylabel("frequency bin")
-        for row, name in enumerate(variant_names, start=1):
+    for row, title in enumerate(("Vocal estimate", "Accompaniment estimate")):
+        ax = axes[row, 0]
+        image = ax.imshow(
+            db(mixture, ref), origin="lower", aspect="auto", cmap="magma", vmin=-80, vmax=0
+        )
+        ax.set_title("Mixture magnitude")
+        ax.set_ylabel(f"{title}: frequency bin")
+        if row == 1:
+            ax.set_xlabel("frame")
+        for column, name in enumerate(variant_names, start=1):
             _, estimates, _, _, _ = outputs[name]
-            # Recompute an STFT magnitude of the estimate with the same config.
-            estimated_spec = STFTConfig(sample_rate=sr, n_fft=profile[1], hop_length=profile[2])
-            estimate_mag = np.abs(stft(estimates[column], estimated_spec).complex)
+            estimate_mag = np.abs(stft(estimates[row], config).complex)
             ax = axes[row, column]
             image = ax.imshow(
                 db(estimate_mag, ref), origin="lower", aspect="auto", cmap="magma", vmin=-80, vmax=0
             )
             ax.set_title(f"{name}: {title}")
-            ax.set_ylabel("frequency bin")
-            ax.set_xlabel("frame")
+            if row == 1:
+                ax.set_xlabel("frame")
     fig.suptitle("RPCA pipeline: base vs preconditioned speed variant (mono dev excerpt)", y=0.998)
     fig.tight_layout()
     assert image is not None
     fig.colorbar(image, ax=axes.ravel().tolist(), shrink=0.6, label="dB relative to mixture peak")
-    fig.savefig(path, dpi=130)
+    fig.savefig(path, dpi=120)
     plt.close(fig)
 
 

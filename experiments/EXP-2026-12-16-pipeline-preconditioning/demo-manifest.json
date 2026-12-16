@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-12-16T06:54:31.218164+00:00",
+  "commit": "a9d0c5ab4e99836ef8f0b2371bf0bb3bc632cac1",
+  "branch": "preconditioning-on-pr15",
+  "dirty": false,
+  "profile": "pilot",
+  "sample_rate": 22050,
+  "n_fft": 512,
+  "hop_length": 256,
+  "max_iterations": 600,
+  "demo_max_iterations": 4000,
+  "variants": {
+    "base": {
+      "row_scaling": "none",
+      "input_normalization": "frobenius"
+    },
+    "rms_clipped": {
+      "row_scaling": "clipped_full",
+      "input_normalization": "rms"
+    }
+  },
+  "dtype": "float64",
+  "seed": 20261215,
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.44",
+  "threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1"
+  }
+}

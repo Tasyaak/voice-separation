@@ -1,0 +1,45 @@
+{
+  "input_name": "mixture.wav",
+  "sample_rate": 22050,
+  "input_channels": 1,
+  "processed_samples": 220500,
+  "duration_seconds": 10.0,
+  "start_seconds": 0.0,
+  "elapsed_seconds": 9.038560438988497,
+  "config": {
+    "n_fft": 512,
+    "hop_length": 256,
+    "lambda_scale": 1.0,
+    "tolerance": 1e-07,
+    "dual_tolerance": 1e-05,
+    "max_iterations": 4000,
+    "mu": null,
+    "rho": 1.6,
+    "svd_backend": "full",
+    "target_rank": null,
+    "mask_kind": "soft",
+    "mask_power": 1.0,
+    "mask_epsilon": 1e-12,
+    "row_scaling": "clipped_full",
+    "input_normalization": "rms"
+  },
+  "diagnostics": {
+    "scaling_factor": 0.4251041809150292,
+    "stop_reason": "converged",
+    "converged": true,
+    "iterations": 372,
+    "primal_residual": 4.200816742046303e-08,
+    "dual_residual": 9.971434900547661e-06,
+    "mask": {
+      "vocal_min": 0.0,
+      "vocal_max": 0.999069003707695,
+      "vocal_mean": 0.19534284894214562,
+      "complement_error": 0.0,
+      "clipped_entries": 75879.0
+    },
+    "row_scaling": "clipped_full",
+    "input_normalization": "rms",
+    "row_weight_min": 0.25,
+    "row_weight_max": 2.3856886356066225
+  }
+}
