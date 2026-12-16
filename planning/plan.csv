@@ -6,7 +6,7 @@ EVAL-01,Implement evaluation harness and metrics,L,Done,M1,3,4,AUDIO-01,High,"Me
 RPCA-01,Implement classical IALM with full SVD and SVT,O,Done,M2,3,4,SCOPE-01,High,"Primal/dual residuals and convergence are tested"
 RPCA-02,Validate classical full-SVD RPCA on synthetic data,O,Done,M2,4,5,RPCA-01,High,"Recovery accuracy, convergence, input-scale sensitivity, and representative failure cases are documented on a small reproducible synthetic suite"
 MASK-01,Implement complementary soft masks and reconstruction,L,Done,M2,4,5,AUDIO-01,High,"Mixture consistency and mask edge cases are tested"
-PIPE-01,Implement end-to-end separation pipeline and consistent RPCA input scaling,K,In Progress,M2,5,6,"AUDIO-01;RPCA-01;MASK-01",High,"The baseline pipeline is tested end to end; normalization, inverse scaling, zero input, backend selection, and convergence status are handled consistently without changing the reference solver"
+PIPE-01,Implement end-to-end separation pipeline and consistent RPCA input scaling,K,Done,M2,5,6,"AUDIO-01;RPCA-01;MASK-01",High,"The baseline pipeline is tested end to end; normalization, inverse scaling, zero input, backend selection, and convergence status are handled consistently without changing the reference solver"
 WRPCA-01,Implement weighted singular-value penalty,A,Review,M3,5,6,RPCA-01,High,"Weights, nonconvex caveat, and convergence are documented"
 GAM-01,Prototype gammatone front-end and compare with STFT,L,Backlog,M3,7,7,AUDIO-01,Medium,"Front-end comparison is controlled and reproducible"
 HARM-01,Prototype harmonic and VAD mask extensions,L,Backlog,M3,8,8,AUDIO-01,Medium,"Ablations isolate each extension and failure modes are logged"
