@@ -53,8 +53,13 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--mu", type=float, help="initial IALM penalty in normalized units")
     parser.add_argument("--rho", type=float, default=1.6)
-    parser.add_argument("--svd-backend", choices=("full", "partial"), default="full")
-    parser.add_argument("--target-rank", type=int, help="required with --svd-backend partial")
+    parser.add_argument("--svd-backend", choices=("full", "partial", "randomized"), default="full")
+    parser.add_argument("--target-rank", type=int, help="required with partial or randomized SVD")
+    parser.add_argument("--oversampling", type=int, default=8, help="extra Gaussian sketch columns")
+    parser.add_argument("--power-iterations", type=int, default=1)
+    parser.add_argument(
+        "--random-state", type=int, default=0, help="PCG64 seed for randomized IALM"
+    )
     parser.add_argument("--mask-kind", choices=("soft", "binary"), default="soft")
     parser.add_argument("--mask-power", type=float, default=1.0)
     parser.add_argument("--mask-epsilon", type=float, default=1e-12)
@@ -117,6 +122,9 @@ def main() -> int:
             rho=args.rho,
             svd_backend=args.svd_backend,
             target_rank=args.target_rank,
+            oversampling=args.oversampling,
+            power_iterations=args.power_iterations,
+            random_state=args.random_state,
             mask_kind=args.mask_kind,
             mask_power=args.mask_power,
             mask_epsilon=args.mask_epsilon,
@@ -189,6 +197,15 @@ def main() -> int:
             "rho": args.rho,
             "svd_backend": args.svd_backend,
             "target_rank": args.target_rank,
+            **(
+                {
+                    "oversampling": args.oversampling,
+                    "power_iterations": args.power_iterations,
+                    "random_state": args.random_state,
+                }
+                if args.svd_backend == "randomized"
+                else {}
+            ),
             "mask_kind": args.mask_kind,
             "mask_power": args.mask_power,
             "mask_epsilon": args.mask_epsilon,

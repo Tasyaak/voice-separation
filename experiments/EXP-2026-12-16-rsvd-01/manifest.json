@@ -1,0 +1,105 @@
+{
+  "experiment": "EXP-2026-12-16-rsvd-01",
+  "owner": "O",
+  "timestamp_utc": "2026-12-16T13:05:07.391868+00:00",
+  "commit": "d1cc032c5016d76d7802eaeb4be7a20b42db5ab7",
+  "branch": "feat/RSVD-01-randomized-svd",
+  "dirty": true,
+  "command": "uv run --no-sync python scripts/validate_randomized_svt.py --output experiments/EXP-2026-12-16-rsvd-01 --audio-smoke",
+  "output": "experiments/EXP-2026-12-16-rsvd-01",
+  "seconds": 6.507518599999912,
+  "dtype": "float64",
+  "cpu": "AMD Ryzen 7 5700U with Radeon Graphics",
+  "os": "Windows-11-10.0.26300-SP0",
+  "logical_cpus": 16,
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "matplotlib": "3.11.2",
+  "soundfile": "0.14.0",
+  "threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "blas": {
+    "numpy": {
+      "name": "scipy-openblas",
+      "version": "0.3.34.237.2",
+      "openblas configuration": "OpenBLAS 0.3.34.237.2  USE64BITINT DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=24"
+    },
+    "scipy": {
+      "name": "scipy-openblas",
+      "version": "0.3.31.dev",
+      "openblas configuration": "OpenBLAS 0.3.31.dev DYNAMIC_ARCH NO_AFFINITY SkylakeX MAX_THREADS=24"
+    }
+  },
+  "generator": "PCG64 Gaussian",
+  "rotation_seeds": [
+    32,
+    35
+  ],
+  "planted_seed": 17,
+  "arpack_seed": 0,
+  "slow_sketch_seeds": [
+    0,
+    1,
+    2
+  ],
+  "slow_p_q": [
+    [
+      0,
+      0
+    ],
+    [
+      8,
+      0
+    ],
+    [
+      8,
+      1
+    ],
+    [
+      8,
+      2
+    ]
+  ],
+  "default_randomized": {
+    "target_rank": 6,
+    "oversampling": 8,
+    "power_iterations": 1,
+    "random_state": 0
+  },
+  "outer_settings": {
+    "lambda_scale": 1.0,
+    "rho": 1.6,
+    "tolerance": 1e-07,
+    "mu": null,
+    "max_iterations": 100,
+    "dual_tolerance": 1e-05
+  },
+  "warmups": 1,
+  "timing_repeats": 5,
+  "outer_repeats": 3,
+  "order": "rotating",
+  "source_sha256_lf": {
+    "uv.lock": "f32aa2ce3c5daae7df7f0523a805eccb2cf03ede3f7ce082f3b1d6de9e5f9e0c",
+    "scripts/validate_randomized_svt.py": "f2a53f615613c41ad2caa61274b4f2f0ea6d58caf6b478c9c6d29c9950fc9d24",
+    "scripts/validate_partial_svt.py": "27dee1dc36768f2e1d47f8754aa450379ddf63a49aa233f35a61584c95dcea19",
+    "scripts/validate_rpca.py": "32af6960f6f43eb9482aa175dec5eca89002a80df070756f964824d24f8508e2",
+    "scripts/separate_audio.py": "4b3afcaf642e128a4fa7f18467f9d3b1d6bf47de5a1f25fc721f1844d7b78cce",
+    "src/voice_separation/svd.py": "1519feecae897c5014a8b524cf6ed287e25a965591f12a36b1885ae9b1a3d859",
+    "src/voice_separation/rpca.py": "012d6aa084edaafc27b8f8dfe31e2d88e6b343fbc96917255fb15dfdcf346c2f",
+    "src/voice_separation/_validation.py": "ffa31247c47a6ab399ad79be99504dcb7f685ed7ea4357d16f5539d4642b082e",
+    "src/voice_separation/pipeline.py": "b9b3c5739a4c6b6304da7b1b40b71c1c63737e68cbc83e356183d4972825f896",
+    "src/voice_separation/stft.py": "190147a30d788561a69561da9f1e18673f05a41c817b27ef41d06db197505f03",
+    "src/voice_separation/masks.py": "10fb97e7428974096a517a21e3aca9ad91b76c233badea1fa60636e1b29e745a"
+  },
+  "output_sha256": {
+    "operator.csv": "866918a4496f493d956c2a9d64240c94f3707b0dc58c533990f5a8ca3bb8e5d3",
+    "timing.csv": "7153859a9fc7135d870a3a4d8ad147aed39811319c0a579e7fd3c51c0b9eee96",
+    "outer.csv": "3d9dd7fbe2de7dfd27f0ce885fc73bdb5e4b4e4257bbafc2a6d35425b9c858b5",
+    "summary.png": "b79526c1f32abd42c042782c3e9f1c75a1a8d85d06a8d7edd57aec5521440736",
+    "smoke.json": "5d1fdc82dcfdc0137dd75b569b0a89b6cc370e70deb6018e7572801d847a93fc"
+  }
+}

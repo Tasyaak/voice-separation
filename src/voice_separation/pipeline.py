@@ -6,10 +6,9 @@ from numpy.typing import ArrayLike, NDArray
 from scipy.linalg import norm
 
 from .masks import Masks, Separation, mask_diagnostics, masks_from_components, reconstruct
-from .rpca import RPCAResult, ialm
+from .rpca import RPCAResult, SVDBackend, ialm
 from .stft import Spectrogram, STFTConfig, stft, to_mono
 
-SVDBackend = Literal["full", "partial"]
 MaskKind = Literal["soft", "binary"]
 
 
@@ -19,8 +18,7 @@ class PipelineConfig:
 
     ``mu`` is expressed in normalized-magnitude units because the pipeline
     scales the STFT magnitude to unit Frobenius norm before calling IALM.
-    The partial backend is available for fixed-rank comparisons; randomized
-    and adaptive backends are not wired into the pipeline yet.
+    Both partial and randomized backends accept a fixed rank cap.
     """
 
     stft: STFTConfig = field(default_factory=STFTConfig)
@@ -35,14 +33,17 @@ class PipelineConfig:
     mask_kind: MaskKind = "soft"
     mask_power: float = 1.0
     mask_epsilon: float = 1e-12
+    oversampling: int = 8
+    power_iterations: int = 1
+    random_state: int = 0
 
     def __post_init__(self) -> None:
         if self.svd_backend == "full" and self.target_rank is not None:
-            raise ValueError("target_rank is only valid with svd_backend='partial'")
-        if self.svd_backend == "partial" and self.target_rank is None:
-            raise ValueError("target_rank is required with svd_backend='partial'")
-        if self.svd_backend not in ("full", "partial"):
-            raise ValueError("svd_backend must be 'full' or 'partial'")
+            raise ValueError("target_rank requires a fixed-rank backend")
+        if self.svd_backend in ("partial", "randomized") and self.target_rank is None:
+            raise ValueError(f"target_rank is required with svd_backend='{self.svd_backend}'")
+        if self.svd_backend not in ("full", "partial", "randomized"):
+            raise ValueError("svd_backend must be 'full', 'partial' or 'randomized'")
         if self.mask_kind not in ("soft", "binary"):
             raise ValueError("mask_kind must be 'soft' or 'binary'")
 
@@ -144,6 +145,9 @@ def separate(
         rho=settings.rho,
         svd_backend=settings.svd_backend,
         target_rank=settings.target_rank,
+        oversampling=settings.oversampling,
+        power_iterations=settings.power_iterations,
+        random_state=settings.random_state,
     )
     low_rank = rpca_result.low_rank * scale
     sparse = rpca_result.sparse * scale
