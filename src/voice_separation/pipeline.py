@@ -164,10 +164,11 @@ def separate(
 
     Multichannel input is averaged using ``channel_axis``. The pipeline then
     computes a complex STFT, applies one Frobenius-norm scale to its magnitude,
-    runs classical IALM, restores component units, builds complementary masks,
+    runs the selected RPCA solver, restores component units, builds complementary masks,
     and applies them to the original complex STFT. The input is assumed to
     already use ``config.stft.sample_rate``; resampling and audio-file I/O are
     intentionally outside this numerical function.
+
     """
     settings = PipelineConfig() if config is None else config
     waveform = to_mono(audio, channel_axis=channel_axis)

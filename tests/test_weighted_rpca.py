@@ -365,3 +365,52 @@ def test_invalid_matrix_is_rejected(matrix):
 def test_invalid_svt_threshold(threshold):
     with pytest.raises(ValueError, match="threshold"):
         weighted_svt(np.eye(2), threshold, [1.0, 1.0])
+
+
+@pytest.mark.parametrize("seed", [43, 44])
+def test_inverse_reweighting_recovers_low_rank_and_sparse_components(seed):
+    rng = np.random.default_rng(seed)
+
+    low_rank = rng.normal(size=(24, 2)) @ rng.normal(size=(2, 30))
+
+    sparse = np.zeros_like(low_rank)
+    support = rng.choice(sparse.size, 30, replace=False)
+    sparse.flat[support] = rng.choice([-6.0, 6.0], size=30)
+
+    matrix = low_rank + sparse
+
+    scale = np.linalg.norm(matrix)
+    matrix = matrix / scale
+    low_rank = low_rank / scale
+    sparse = sparse / scale
+
+    result = weighted_ialm(
+        matrix,
+        weight_constant=0.1,
+        weight_epsilon=0.01,
+        max_iterations=800,
+    )
+
+    assert result.converged
+    assert result.stop_reason == "converged"
+
+    low_rank_error = np.linalg.norm(result.low_rank - low_rank) / np.linalg.norm(low_rank)
+    sparse_error = np.linalg.norm(result.sparse - sparse) / np.linalg.norm(sparse)
+
+    assert low_rank_error < 1e-4
+    assert sparse_error < 1e-4
+
+    last = result.history[-1]
+
+    assert last.rank == 2
+    assert last.sparse_nnz == support.size
+    assert last.primal_residual < 1e-7
+    assert last.dual_residual < 1e-5
+
+    assert result.lookahead_svd_decompositions >= 1
+    assert result.svd_decompositions == (
+        1 + len(result.history) + result.lookahead_svd_decompositions
+    )
+
+    assert np.all(np.isfinite(result.weights))
+    assert not np.allclose(result.weights, 1.0)

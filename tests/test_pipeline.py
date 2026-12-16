@@ -40,17 +40,47 @@ def test_pipeline_runs_end_to_end_and_restores_component_scale():
     assert relative_error(result.vocals + result.accompaniment, audio) < 1e-12
 
 
-def test_zero_input_skips_scaling_and_reports_zero_input():
+@pytest.mark.parametrize(
+    "solver",
+    ["classical", "weighted_fixed", "weighted_reweighted"],
+)
+def test_zero_input_skips_scaling_and_reports_zero_input(solver):
     audio = np.zeros(256)
 
-    result = separate(audio, config=PipelineConfig(stft=SMALL_STFT))
+    options = {}
+
+    if solver == "weighted_fixed":
+        spectrum = stft(audio, SMALL_STFT)
+        options["weighted_weights"] = tuple(np.ones(min(spectrum.magnitude.shape)))
+
+    elif solver == "weighted_reweighted":
+        options["weight_constant"] = 0.1
+        options["weight_epsilon"] = 0.01
+
+    result = separate(
+        audio,
+        config=PipelineConfig(
+            stft=SMALL_STFT,
+            solver=solver,
+            **options,
+        ),
+    )
 
     assert result.scaling_factor == 0.0
     assert result.stop_reason == "zero_input"
     assert result.converged
     assert not result.rpca_result.history
+
     np.testing.assert_array_equal(result.vocals, audio)
     np.testing.assert_array_equal(result.accompaniment, audio)
+
+    assert result.diagnostics["iterations"] == 0
+    assert result.diagnostics["effective_rank"] == 0
+
+    if solver != "classical":
+        assert result.diagnostics["svd_decompositions"] == 0
+        assert result.diagnostics["lookahead_svd_decompositions"] == 0
+        assert result.diagnostics["weighted_history"] == []
 
 
 def test_partial_backend_is_passed_to_the_solver():
@@ -319,3 +349,67 @@ def test_cli_runs_weighted_reweighted_pipeline_and_records_parameters(
     assert run["diagnostics"]["svd_decompositions"] >= 1
     assert (output / "vocals.wav").is_file()
     assert (output / "accompaniment.wav").is_file()
+
+
+def test_unit_weights_reproduce_classical_pipeline():
+    audio = np.random.default_rng(85).standard_normal(256)
+
+    spectrum = stft(audio, SMALL_STFT)
+    weights = tuple(np.ones(min(spectrum.magnitude.shape)))
+
+    common = {
+        "stft": SMALL_STFT,
+        "max_iterations": 100,
+        "tolerance": 1e-7,
+        "dual_tolerance": 1e-5,
+    }
+
+    classical = separate(
+        audio,
+        config=PipelineConfig(
+            **common,
+            solver="classical",
+            svd_backend="full",
+        ),
+    )
+
+    weighted = separate(
+        audio,
+        config=PipelineConfig(
+            **common,
+            solver="weighted_fixed",
+            weighted_weights=weights,
+        ),
+    )
+
+    for name in ("low_rank", "sparse", "vocals", "accompaniment"):
+        np.testing.assert_allclose(
+            getattr(weighted, name),
+            getattr(classical, name),
+            rtol=1e-10,
+            atol=1e-12,
+        )
+
+    np.testing.assert_allclose(
+        weighted.masks.vocal,
+        classical.masks.vocal,
+        rtol=1e-10,
+        atol=1e-12,
+    )
+
+    np.testing.assert_allclose(
+        weighted.masks.accompaniment,
+        classical.masks.accompaniment,
+        rtol=1e-10,
+        atol=1e-12,
+    )
+
+    assert weighted.stop_reason == classical.stop_reason
+    assert weighted.converged == classical.converged
+
+    assert len(weighted.rpca_result.history) == len(classical.rpca_result.history)
+
+    assert weighted.scaling_factor == classical.scaling_factor
+
+    assert weighted.rpca_result.lookahead_svd_decompositions == 0
+    assert weighted.rpca_result.svd_decompositions == (1 + len(weighted.rpca_result.history))
