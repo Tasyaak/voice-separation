@@ -43,6 +43,15 @@ def test_zero_and_large_weights_have_the_expected_singular_value_effect():
     np.testing.assert_array_equal(removed.shrunk_singular_values, [0.0, 0.0, 0.0])
 
 
+def test_repeated_singular_values_and_exact_threshold_boundary():
+    matrix = np.diag([2.0, 2.0, 1.0, 0.5])
+    result = weighted_svt(matrix, threshold=1.0, weights=[0.5, 0.5, 1.0, 2.0])
+
+    np.testing.assert_array_equal(result.singular_values, [2.0, 2.0, 1.0, 0.5])
+    np.testing.assert_array_equal(result.shrunk_singular_values, [1.5, 1.5, 0.0, 0.0])
+    np.testing.assert_allclose(result.matrix, np.diag([1.5, 1.5, 0.0, 0.0]), atol=1e-14)
+
+
 def test_decreasing_weights_are_rejected_without_a_qp_fallback():
     # Gu et al.'s closed form requires 0 <= w_1 <= ... <= w_n. Arbitrary
     # weights need a constrained quadratic program and are outside this API.
@@ -126,6 +135,48 @@ def test_inverse_singular_weights_follow_the_documented_formula():
         result.weights, constant / (independent_spectrum + epsilon), rtol=1e-10
     )
     assert np.all(np.isfinite(result.low_rank))
+    assert result.svd_decompositions == 1 + len(result.history)
+    assert result.lookahead_svd_decompositions == 0
+
+
+def test_inverse_weight_parameters_transform_consistently_with_input_units():
+    matrix = _rotated_matrix((9, 7), [4.0, 2.0, 1.0, 0.5, 0.2, 0.1, 0.05], seed=19)
+    options = {
+        "weight_constant": 0.2,
+        "weight_epsilon": 0.1,
+        "max_iterations": 12,
+    }
+    reference = weighted_ialm(matrix, **options)
+
+    for gain in (1e-3, 10.0):
+        scaled = weighted_ialm(
+            gain * matrix,
+            weight_constant=gain * options["weight_constant"],
+            weight_epsilon=gain * options["weight_epsilon"],
+            max_iterations=options["max_iterations"],
+            dual_tolerance=1e-5 / gain,
+        )
+        np.testing.assert_allclose(
+            scaled.low_rank / gain, reference.low_rank, rtol=1e-11, atol=1e-13
+        )
+        np.testing.assert_allclose(scaled.sparse / gain, reference.sparse, rtol=1e-11, atol=1e-13)
+        assert scaled.stop_reason == reference.stop_reason
+        assert len(scaled.history) == len(reference.history)
+
+
+def test_paper_sized_c_can_select_the_all_sparse_split_on_unit_scale_rank_one_input():
+    matrix = np.ones((8, 8)) / 8.0
+    result = weighted_ialm(matrix, weight_constant=8.0, weight_epsilon=1e-6, max_iterations=50)
+
+    assert result.stop_reason == "converged"
+    np.testing.assert_array_equal(result.low_rank, np.zeros_like(matrix))
+    np.testing.assert_allclose(result.sparse, matrix, rtol=0, atol=1e-14)
+    assert result.history[-1].rank == 0
+    assert result.history[-1].sparse_nnz == matrix.size
+    assert result.history[-1].primal_residual == 0.0
+    assert result.svd_decompositions == (
+        1 + len(result.history) + result.lookahead_svd_decompositions
+    )
 
 
 def test_fixed_weights_are_preserved_and_diagnostics_are_consistent():
@@ -314,3 +365,52 @@ def test_invalid_matrix_is_rejected(matrix):
 def test_invalid_svt_threshold(threshold):
     with pytest.raises(ValueError, match="threshold"):
         weighted_svt(np.eye(2), threshold, [1.0, 1.0])
+
+
+@pytest.mark.parametrize("seed", [43, 44])
+def test_inverse_reweighting_recovers_low_rank_and_sparse_components(seed):
+    rng = np.random.default_rng(seed)
+
+    low_rank = rng.normal(size=(24, 2)) @ rng.normal(size=(2, 30))
+
+    sparse = np.zeros_like(low_rank)
+    support = rng.choice(sparse.size, 30, replace=False)
+    sparse.flat[support] = rng.choice([-6.0, 6.0], size=30)
+
+    matrix = low_rank + sparse
+
+    scale = np.linalg.norm(matrix)
+    matrix = matrix / scale
+    low_rank = low_rank / scale
+    sparse = sparse / scale
+
+    result = weighted_ialm(
+        matrix,
+        weight_constant=0.1,
+        weight_epsilon=0.01,
+        max_iterations=800,
+    )
+
+    assert result.converged
+    assert result.stop_reason == "converged"
+
+    low_rank_error = np.linalg.norm(result.low_rank - low_rank) / np.linalg.norm(low_rank)
+    sparse_error = np.linalg.norm(result.sparse - sparse) / np.linalg.norm(sparse)
+
+    assert low_rank_error < 1e-4
+    assert sparse_error < 1e-4
+
+    last = result.history[-1]
+
+    assert last.rank == 2
+    assert last.sparse_nnz == support.size
+    assert last.primal_residual < 1e-7
+    assert last.dual_residual < 1e-5
+
+    assert result.lookahead_svd_decompositions >= 1
+    assert result.svd_decompositions == (
+        1 + len(result.history) + result.lookahead_svd_decompositions
+    )
+
+    assert np.all(np.isfinite(result.weights))
+    assert not np.allclose(result.weights, 1.0)

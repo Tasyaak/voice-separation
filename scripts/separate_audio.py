@@ -53,6 +53,27 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--mu", type=float, help="initial IALM penalty in normalized units")
     parser.add_argument("--rho", type=float, default=1.6)
+    parser.add_argument(
+        "--solver",
+        choices=("classical", "weighted_fixed", "weighted_reweighted"),
+        default="classical",
+    )
+    parser.add_argument(
+        "--weighted-weights",
+        type=float,
+        nargs="+",
+        help="fixed nondecreasing weights (length min(spectrogram.shape))",
+    )
+    parser.add_argument(
+        "--weight-constant",
+        type=float,
+        help="inverse-weight C in normalized-magnitude units",
+    )
+    parser.add_argument(
+        "--weight-epsilon",
+        type=float,
+        help="inverse-weight epsilon in normalized-magnitude units",
+    )
     parser.add_argument("--svd-backend", choices=("full", "partial", "randomized"), default="full")
     parser.add_argument("--target-rank", type=int, help="required with partial or randomized SVD")
     parser.add_argument("--oversampling", type=int, default=8, help="extra Gaussian sketch columns")
@@ -125,6 +146,12 @@ def main() -> int:
             oversampling=args.oversampling,
             power_iterations=args.power_iterations,
             random_state=args.random_state,
+            solver=args.solver,
+            weighted_weights=(
+                tuple(args.weighted_weights) if args.weighted_weights is not None else None
+            ),
+            weight_constant=args.weight_constant,
+            weight_epsilon=args.weight_epsilon,
             mask_kind=args.mask_kind,
             mask_power=args.mask_power,
             mask_epsilon=args.mask_epsilon,
@@ -147,7 +174,8 @@ def main() -> int:
             parser.error(f"output path aliases the input or another output: {path}")
         existing.append(path)
     print(
-        f"Separating {duration:.2f}s at {sample_rate} Hz with {args.svd_backend} SVD "
+        f"Separating {duration:.2f}s at {sample_rate} Hz with {args.solver} "
+        f"({args.svd_backend} SVD) "
         f"(max {args.max_iterations} iterations).",
         flush=True,
     )
@@ -195,6 +223,10 @@ def main() -> int:
             "max_iterations": args.max_iterations,
             "mu": args.mu,
             "rho": args.rho,
+            "solver": args.solver,
+            "weighted_weights": args.weighted_weights,
+            "weight_constant": args.weight_constant,
+            "weight_epsilon": args.weight_epsilon,
             "svd_backend": args.svd_backend,
             "target_rank": args.target_rank,
             **(
