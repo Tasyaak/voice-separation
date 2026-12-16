@@ -12,6 +12,7 @@ All functions take mono float signals of equal length, shaped ``(samples,)``.
 Every value is in dB and larger is better.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from numbers import Integral
 from typing import Literal
@@ -129,8 +130,8 @@ def bss_eval(references: ArrayLike, estimates: ArrayLike) -> BSSScores:
 
 
 def evaluate_track(
-    references: dict[str, ArrayLike],
-    estimates: dict[str, ArrayLike],
+    references: Mapping[str, ArrayLike],
+    estimates: Mapping[str, ArrayLike],
     mixture: ArrayLike,
     *,
     bss: bool = False,

@@ -147,7 +147,7 @@ def run_track(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--manifest", type=Path, default=Path("data/manifests/dsd100subset.json"))
     parser.add_argument("--root", type=Path, default=Path("data/extracted/DSD100subset"))
     parser.add_argument("--output", type=Path, default=Path("artifacts") / EXP_ID)

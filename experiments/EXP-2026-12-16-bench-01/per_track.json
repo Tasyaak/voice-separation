@@ -1,0 +1,1178 @@
+[
+  {
+    "dataset": "MUSDB18",
+    "member": "test/BKS - Bulldozer.stem.mp4",
+    "offset_seconds": 0.0,
+    "duration_seconds": 6.0,
+    "arms": {
+      "base": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -13.670107583388898,
+            "si_sdr_improvement": -3.085487753251389,
+            "sdr": -13.077683292991393,
+            "sir": -12.239903973765491,
+            "sar": 6.972774545946276,
+            "nsdr": -2.7518302087392215
+          },
+          "accompaniment": {
+            "si_sdr": 4.691762079437904,
+            "si_sdr_improvement": -5.741736554742058,
+            "sdr": 5.603426182497149,
+            "sir": 9.243156097916712,
+            "sar": 8.552526263633238,
+            "nsdr": -4.859319233022541
+          }
+        },
+        "diagnostics": {
+          "seconds": 70.31123879199731,
+          "svd_seconds": 66.99928943131818,
+          "svd_fraction": 0.9528958752884881,
+          "svd_calls": 4000,
+          "iterations": 4000,
+          "stop_reason": "max_iterations",
+          "converged": false,
+          "scaling_factor": 656.2670588060251,
+          "row_weight_min": 1.0,
+          "row_weight_max": 1.0,
+          "primal_residual": 9.95336478750503e-06,
+          "dual_residual": 1.3122974327813563e-05,
+          "original_relative_primal": 9.953364787505027e-06,
+          "effective_rank": 150,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9985488931112874,
+            "vocal_mean": 0.17574478618570555,
+            "complement_error": 0.0,
+            "clipped_entries": 42662.0
+          },
+          "complement_error": 2.2785965628118395e-16,
+          "baseline_rss_mb": 78.97265625,
+          "peak_rss_mb": 109.3203125,
+          "peak_rss_delta_mb": 30.34765625
+        }
+      },
+      "plain_clipped": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -14.156267970386757,
+            "si_sdr_improvement": -3.5716481402492484,
+            "sdr": -13.49351155888209,
+            "sir": -12.575880222996929,
+            "sar": 6.517864739934146,
+            "nsdr": -3.167658474629919
+          },
+          "accompaniment": {
+            "si_sdr": 4.755075867922435,
+            "si_sdr_improvement": -5.678422766257527,
+            "sdr": 5.665509848330686,
+            "sir": 9.148949707882213,
+            "sar": 8.747755241725658,
+            "nsdr": -4.797235567189004
+          }
+        },
+        "diagnostics": {
+          "seconds": 32.097085973015055,
+          "svd_seconds": 30.561481730808737,
+          "svd_fraction": 0.9521575184894558,
+          "svd_calls": 1813,
+          "iterations": 1813,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 187.40018009900479,
+          "row_weight_min": 0.25,
+          "row_weight_max": 3.7727818512931584,
+          "primal_residual": 9.339532201435733e-08,
+          "dual_residual": 9.729844028752067e-06,
+          "original_relative_primal": 2.976813092030459e-08,
+          "effective_rank": 149,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9782409240340545,
+            "vocal_mean": 0.1725940826191104,
+            "complement_error": 0.0,
+            "clipped_entries": 41530.0
+          },
+          "complement_error": 2.291426499908711e-16,
+          "baseline_rss_mb": 93.48046875,
+          "peak_rss_mb": 114.36328125,
+          "peak_rss_delta_mb": 20.8828125
+        }
+      },
+      "rms_base": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -13.670438337865825,
+            "si_sdr_improvement": -3.085818507728316,
+            "sdr": -13.077971721791764,
+            "sir": -12.240128607899113,
+            "sar": 6.9723982767668495,
+            "nsdr": -2.752118637539592
+          },
+          "accompaniment": {
+            "si_sdr": 4.69175564405134,
+            "si_sdr_improvement": -5.741742990128622,
+            "sdr": 5.60338282397415,
+            "sir": 9.243047306850261,
+            "sar": 8.55254435392289,
+            "nsdr": -4.85936259154554
+          }
+        },
+        "diagnostics": {
+          "seconds": 8.415460066025844,
+          "svd_seconds": 7.953375244134804,
+          "svd_fraction": 0.9450909613656742,
+          "svd_calls": 478,
+          "iterations": 478,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 1.7986603617832482,
+          "row_weight_min": 1.0,
+          "row_weight_max": 1.0,
+          "primal_residual": 3.486559495360228e-08,
+          "dual_residual": 9.989806560593328e-06,
+          "original_relative_primal": 3.486559495359977e-08,
+          "effective_rank": 150,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9981403064595266,
+            "vocal_mean": 0.1757696776140171,
+            "complement_error": 0.0,
+            "clipped_entries": 42743.0
+          },
+          "complement_error": 2.2938618982221793e-16,
+          "baseline_rss_mb": 94.703125,
+          "peak_rss_mb": 112.9140625,
+          "peak_rss_delta_mb": 18.2109375
+        }
+      },
+      "rms_clipped": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -14.155664048740228,
+            "si_sdr_improvement": -3.5710442186027187,
+            "sdr": -13.492942705210766,
+            "sir": -12.575111128634289,
+            "sar": 6.516853782877381,
+            "nsdr": -3.1670896209585937
+          },
+          "accompaniment": {
+            "si_sdr": 4.7556660498160905,
+            "si_sdr_improvement": -5.6778325843638715,
+            "sdr": 5.66605237621528,
+            "sir": 9.149615173394363,
+            "sar": 8.748125671262937,
+            "nsdr": -4.79669303930441
+          }
+        },
+        "diagnostics": {
+          "seconds": 5.702196531987283,
+          "svd_seconds": 5.385278218949679,
+          "svd_fraction": 0.9444217134116992,
+          "svd_calls": 322,
+          "iterations": 322,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 0.5136160214233004,
+          "row_weight_min": 0.25,
+          "row_weight_max": 3.7727818512931584,
+          "primal_residual": 6.822873365688842e-08,
+          "dual_residual": 9.794708595056058e-06,
+          "original_relative_primal": 2.9072976954396472e-08,
+          "effective_rank": 149,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9780488314215467,
+            "vocal_mean": 0.17259276485750066,
+            "complement_error": 0.0,
+            "clipped_entries": 41545.0
+          },
+          "complement_error": 2.297218122381217e-16,
+          "baseline_rss_mb": 93.5625,
+          "peak_rss_mb": 114.0703125,
+          "peak_rss_delta_mb": 20.5078125
+        }
+      }
+    }
+  },
+  {
+    "dataset": "MUSDB18",
+    "member": "test/Timboz - Pony.stem.mp4",
+    "offset_seconds": 0.0,
+    "duration_seconds": 6.0,
+    "arms": {
+      "base": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -8.901525070663519,
+            "si_sdr_improvement": -0.7276116187392887,
+            "sdr": -8.625812633584268,
+            "sir": -7.683875478700069,
+            "sar": 6.841697416808961,
+            "nsdr": -0.5420525261079341
+          },
+          "accompaniment": {
+            "si_sdr": 6.252060346128445,
+            "si_sdr_improvement": -1.973067291709004,
+            "sdr": 6.379240818723626,
+            "sir": 8.390633221447208,
+            "sar": 11.276575246822308,
+            "nsdr": -1.8744424145048244
+          }
+        },
+        "diagnostics": {
+          "seconds": 69.04515863399138,
+          "svd_seconds": 65.86000503617106,
+          "svd_fraction": 0.9538685454442241,
+          "svd_calls": 4000,
+          "iterations": 4000,
+          "stop_reason": "max_iterations",
+          "converged": false,
+          "scaling_factor": 608.8312406292746,
+          "row_weight_min": 1.0,
+          "row_weight_max": 1.0,
+          "primal_residual": 2.7167619219371944e-05,
+          "dual_residual": 1.7772857103375804e-05,
+          "original_relative_primal": 2.716761921937195e-05,
+          "effective_rank": 151,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9637243932736337,
+            "vocal_mean": 0.17203113793997335,
+            "complement_error": 0.0,
+            "clipped_entries": 42957.0
+          },
+          "complement_error": 2.2828969061600143e-16,
+          "baseline_rss_mb": 114.5859375,
+          "peak_rss_mb": 122.671875,
+          "peak_rss_delta_mb": 8.0859375
+        }
+      },
+      "plain_clipped": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -9.018726299902292,
+            "si_sdr_improvement": -0.8448128479780621,
+            "sdr": -8.733691377145819,
+            "sir": -7.709427098326097,
+            "sar": 6.431369380108248,
+            "nsdr": -0.6499312696694854
+          },
+          "accompaniment": {
+            "si_sdr": 6.287068499598867,
+            "si_sdr_improvement": -1.9380591382385823,
+            "sdr": 6.421642171760173,
+            "sir": 8.371679456433757,
+            "sar": 11.427564535937552,
+            "nsdr": -1.8320410614682778
+          }
+        },
+        "diagnostics": {
+          "seconds": 29.190636585990433,
+          "svd_seconds": 27.811366038484266,
+          "svd_fraction": 0.9527495557199281,
+          "svd_calls": 1661,
+          "iterations": 1661,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 167.54726888768568,
+          "row_weight_min": 0.25,
+          "row_weight_max": 4.0,
+          "primal_residual": 9.035386730712382e-08,
+          "dual_residual": 9.799545789016899e-06,
+          "original_relative_primal": 4.4929970914863435e-08,
+          "effective_rank": 148,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.8571153769100711,
+            "vocal_mean": 0.16879476128636403,
+            "complement_error": 0.0,
+            "clipped_entries": 42025.0
+          },
+          "complement_error": 2.2790086643766795e-16,
+          "baseline_rss_mb": 111.62890625,
+          "peak_rss_mb": 119.328125,
+          "peak_rss_delta_mb": 7.69921875
+        }
+      },
+      "rms_base": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -8.901620193112645,
+            "si_sdr_improvement": -0.727706741188415,
+            "sdr": -8.625941924956114,
+            "sir": -7.684005006292384,
+            "sar": 6.841679765171272,
+            "nsdr": -0.542181817479781
+          },
+          "accompaniment": {
+            "si_sdr": 6.252038118961343,
+            "si_sdr_improvement": -1.9730895188761064,
+            "sdr": 6.3792085160297205,
+            "sir": 8.390576218894022,
+            "sar": 11.276592088144708,
+            "nsdr": -1.87447471719873
+          }
+        },
+        "diagnostics": {
+          "seconds": 8.361285177001264,
+          "svd_seconds": 7.918041877594078,
+          "svd_fraction": 0.9469886159813827,
+          "svd_calls": 488,
+          "iterations": 488,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 1.668650901856208,
+          "row_weight_min": 1.0,
+          "row_weight_max": 1.0,
+          "primal_residual": 5.6297559356210594e-08,
+          "dual_residual": 9.258941538398657e-06,
+          "original_relative_primal": 5.629755935622837e-08,
+          "effective_rank": 152,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.959134078831154,
+            "vocal_mean": 0.17208412528207528,
+            "complement_error": 0.0,
+            "clipped_entries": 43127.0
+          },
+          "complement_error": 2.2780674844059943e-16,
+          "baseline_rss_mb": 112.6484375,
+          "peak_rss_mb": 119.734375,
+          "peak_rss_delta_mb": 7.0859375
+        }
+      },
+      "rms_clipped": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -9.020232027698787,
+            "si_sdr_improvement": -0.846318575774557,
+            "sdr": -8.73516770766834,
+            "sir": -7.711090898437542,
+            "sar": 6.432020703309026,
+            "nsdr": -0.651407600192007
+          },
+          "accompaniment": {
+            "si_sdr": 6.285858394506592,
+            "si_sdr_improvement": -1.9392692433308572,
+            "sdr": 6.420514036837368,
+            "sir": 8.370771253955771,
+            "sar": 11.426163741222135,
+            "nsdr": -1.8331691963910828
+          }
+        },
+        "diagnostics": {
+          "seconds": 5.419839657988632,
+          "svd_seconds": 5.11315148306312,
+          "svd_fraction": 0.9434137918686459,
+          "svd_calls": 311,
+          "iterations": 311,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 0.4592042633095103,
+          "row_weight_min": 0.25,
+          "row_weight_max": 4.0,
+          "primal_residual": 7.705627975523648e-08,
+          "dual_residual": 9.397579242053553e-06,
+          "original_relative_primal": 4.3917724637831137e-08,
+          "effective_rank": 148,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.857085369453075,
+            "vocal_mean": 0.16879216697225524,
+            "complement_error": 0.0,
+            "clipped_entries": 42052.0
+          },
+          "complement_error": 2.289460599004525e-16,
+          "baseline_rss_mb": 111.6328125,
+          "peak_rss_mb": 118.95703125,
+          "peak_rss_delta_mb": 7.32421875
+        }
+      }
+    }
+  },
+  {
+    "dataset": "MUSDB18",
+    "member": "test/Ben Carrigan - We'll Talk About It All Tonight.stem.mp4",
+    "offset_seconds": 0.0,
+    "duration_seconds": 6.0,
+    "arms": {
+      "base": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -7.822652680117875,
+            "si_sdr_improvement": -0.17361240032847913,
+            "sdr": -7.3105144863947125,
+            "sir": -6.379550578159528,
+            "sar": 7.114364997849956,
+            "nsdr": -0.12735192952662366
+          },
+          "accompaniment": {
+            "si_sdr": 5.457504666168931,
+            "si_sdr_improvement": -2.1299112047898863,
+            "sdr": 5.706844319022718,
+            "sir": 8.102526411013963,
+            "sar": 10.05834831678209,
+            "nsdr": -1.9625578297238846
+          }
+        },
+        "diagnostics": {
+          "seconds": 69.16671380001935,
+          "svd_seconds": 65.91335976717528,
+          "svd_fraction": 0.9529635882044296,
+          "svd_calls": 3986,
+          "iterations": 3986,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 605.4074674287151,
+          "row_weight_min": 1.0,
+          "row_weight_max": 1.0,
+          "primal_residual": 7.136809090277234e-08,
+          "dual_residual": 9.963883093200453e-06,
+          "original_relative_primal": 7.13680909027714e-08,
+          "effective_rank": 150,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9990711267398954,
+            "vocal_mean": 0.1723338358981058,
+            "complement_error": 0.0,
+            "clipped_entries": 42576.0
+          },
+          "complement_error": 2.248930528049432e-16,
+          "baseline_rss_mb": 114.6171875,
+          "peak_rss_mb": 122.703125,
+          "peak_rss_delta_mb": 8.0859375
+        }
+      },
+      "plain_clipped": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -7.79952431391261,
+            "si_sdr_improvement": -0.1504840341232141,
+            "sdr": -7.253861447348127,
+            "sir": -6.198092954287427,
+            "sar": 6.53776021672027,
+            "nsdr": -0.0706988904800383
+          },
+          "accompaniment": {
+            "si_sdr": 5.788899524464465,
+            "si_sdr_improvement": -1.7985163464943517,
+            "sdr": 5.985877449750669,
+            "sir": 8.140781678946158,
+            "sar": 10.682360479467398,
+            "nsdr": -1.6835246989959334
+          }
+        },
+        "diagnostics": {
+          "seconds": 34.50489387498237,
+          "svd_seconds": 32.84943043530802,
+          "svd_fraction": 0.952022358171209,
+          "svd_calls": 1946,
+          "iterations": 1946,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 193.38465264129528,
+          "row_weight_min": 0.25,
+          "row_weight_max": 3.144611727045003,
+          "primal_residual": 9.949011614993352e-08,
+          "dual_residual": 9.826399917914098e-06,
+          "original_relative_primal": 4.2943687812322067e-08,
+          "effective_rank": 148,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9953526259022834,
+            "vocal_mean": 0.1700999921360521,
+            "complement_error": 0.0,
+            "clipped_entries": 41606.0
+          },
+          "complement_error": 2.247280240732619e-16,
+          "baseline_rss_mb": 111.6640625,
+          "peak_rss_mb": 119.36328125,
+          "peak_rss_delta_mb": 7.69921875
+        }
+      },
+      "rms_base": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -7.82271290698683,
+            "si_sdr_improvement": -0.17367262719743426,
+            "sdr": -7.310615125521268,
+            "sir": -6.379501215728656,
+            "sar": 7.11359685463983,
+            "nsdr": -0.12745256865317955
+          },
+          "accompaniment": {
+            "si_sdr": 5.457647472768286,
+            "si_sdr_improvement": -2.1297683981905307,
+            "sdr": 5.706972360370502,
+            "sir": 8.102557606396392,
+            "sar": 10.058603751064542,
+            "nsdr": -1.9624297883761006
+          }
+        },
+        "diagnostics": {
+          "seconds": 7.995152642019093,
+          "svd_seconds": 7.555905314220581,
+          "svd_fraction": 0.9450607952761256,
+          "svd_calls": 462,
+          "iterations": 462,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 1.6592672141319054,
+          "row_weight_min": 1.0,
+          "row_weight_max": 1.0,
+          "primal_residual": 4.538041139378334e-08,
+          "dual_residual": 9.952282462862084e-06,
+          "original_relative_primal": 4.538041139381021e-08,
+          "effective_rank": 150,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9969753267085381,
+            "vocal_mean": 0.17232847734220208,
+            "complement_error": 0.0,
+            "clipped_entries": 42600.0
+          },
+          "complement_error": 2.2489136375881403e-16,
+          "baseline_rss_mb": 111.6640625,
+          "peak_rss_mb": 118.75,
+          "peak_rss_delta_mb": 7.0859375
+        }
+      },
+      "rms_clipped": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -7.7997020536548645,
+            "si_sdr_improvement": -0.15066177386546897,
+            "sdr": -7.254037915091361,
+            "sir": -6.198186751416834,
+            "sar": 6.537358999319416,
+            "nsdr": -0.0708753582232724
+          },
+          "accompaniment": {
+            "si_sdr": 5.788976128125776,
+            "si_sdr_improvement": -1.7984397428330414,
+            "sdr": 5.9859090010502225,
+            "sir": 8.140682661421309,
+            "sar": 10.682608448237911,
+            "nsdr": -1.68349314769638
+          }
+        },
+        "diagnostics": {
+          "seconds": 5.738424270006362,
+          "svd_seconds": 5.417731214052765,
+          "svd_fraction": 0.9441147881606109,
+          "svd_calls": 329,
+          "iterations": 329,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 0.5300179319009978,
+          "row_weight_min": 0.25,
+          "row_weight_max": 3.144611727045003,
+          "primal_residual": 9.497906695292544e-08,
+          "dual_residual": 8.766418519628432e-06,
+          "original_relative_primal": 4.473632155354114e-08,
+          "effective_rank": 148,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9939989256414087,
+            "vocal_mean": 0.17009594174505197,
+            "complement_error": 0.0,
+            "clipped_entries": 41631.0
+          },
+          "complement_error": 2.2664692578905453e-16,
+          "baseline_rss_mb": 106.65234375,
+          "peak_rss_mb": 115.8515625,
+          "peak_rss_delta_mb": 9.19921875
+        }
+      }
+    }
+  },
+  {
+    "dataset": "MUSDB18",
+    "member": "test/Juliet's Rescue - Heartbeats.stem.mp4",
+    "offset_seconds": 0.0,
+    "duration_seconds": 6.0,
+    "arms": {
+      "base": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -8.604748240458978,
+            "si_sdr_improvement": -0.019103961123787983,
+            "sdr": -8.373174077298486,
+            "sir": -7.933622741159663,
+            "sar": 10.374179256595813,
+            "nsdr": 0.10578872699344011
+          },
+          "accompaniment": {
+            "si_sdr": 2.9909418778243095,
+            "si_sdr_improvement": -5.543367653621224,
+            "sdr": 5.0616470084270535,
+            "sir": 9.87043577177448,
+            "sar": 7.229759158742731,
+            "nsdr": -3.4934021688483607
+          }
+        },
+        "diagnostics": {
+          "seconds": 74.03130272700218,
+          "svd_seconds": 70.4111727088457,
+          "svd_fraction": 0.9511000092554621,
+          "svd_calls": 4000,
+          "iterations": 4000,
+          "stop_reason": "max_iterations",
+          "converged": false,
+          "scaling_factor": 701.0569349123336,
+          "row_weight_min": 1.0,
+          "row_weight_max": 1.0,
+          "primal_residual": 5.727177304702014e-05,
+          "dual_residual": 2.2054228073586746e-05,
+          "original_relative_primal": 5.7271773047020136e-05,
+          "effective_rank": 144,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.997541795610117,
+            "vocal_mean": 0.1759592423713447,
+            "complement_error": 0.0,
+            "clipped_entries": 41488.0
+          },
+          "complement_error": 2.273242120513746e-16,
+          "baseline_rss_mb": 84.38671875,
+          "peak_rss_mb": 113.59765625,
+          "peak_rss_delta_mb": 29.2109375
+        }
+      },
+      "plain_clipped": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -8.580125565190098,
+            "si_sdr_improvement": 0.005518714145091863,
+            "sdr": -8.342086489922325,
+            "sir": -7.866028088442947,
+            "sar": 10.018531934917974,
+            "nsdr": 0.13687631436960146
+          },
+          "accompaniment": {
+            "si_sdr": 3.3221998384992233,
+            "si_sdr_improvement": -5.21210969294631,
+            "sdr": 5.346279087036079,
+            "sir": 9.910271030480692,
+            "sar": 7.636792770683662,
+            "nsdr": -3.2087700902393355
+          }
+        },
+        "diagnostics": {
+          "seconds": 51.315710599010345,
+          "svd_seconds": 48.772611653461354,
+          "svd_fraction": 0.9504420982217084,
+          "svd_calls": 2812,
+          "iterations": 2812,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 201.46155296449496,
+          "row_weight_min": 0.25,
+          "row_weight_max": 2.865776061844035,
+          "primal_residual": 6.130680586520417e-08,
+          "dual_residual": 9.955796499919208e-06,
+          "original_relative_primal": 2.126115538133553e-08,
+          "effective_rank": 145,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.999514775632504,
+            "vocal_mean": 0.17533446330691504,
+            "complement_error": 0.0,
+            "clipped_entries": 41037.0
+          },
+          "complement_error": 2.2655276974630534e-16,
+          "baseline_rss_mb": 94.58984375,
+          "peak_rss_mb": 114.6640625,
+          "peak_rss_delta_mb": 20.07421875
+        }
+      },
+      "rms_base": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -8.604302149236604,
+            "si_sdr_improvement": -0.01865786990141416,
+            "sdr": -8.372693584929838,
+            "sir": -7.933096689215282,
+            "sar": 10.37377889498539,
+            "nsdr": 0.10626921936208866
+          },
+          "accompaniment": {
+            "si_sdr": 2.9919545830618786,
+            "si_sdr_improvement": -5.542354948383655,
+            "sdr": 5.062164427126974,
+            "sir": 9.870810389962392,
+            "sar": 7.230312070909597,
+            "nsdr": -3.4928847501484404
+          }
+        },
+        "diagnostics": {
+          "seconds": 9.040689193003345,
+          "svd_seconds": 8.556990078854142,
+          "svd_fraction": 0.9464975397535464,
+          "svd_calls": 510,
+          "iterations": 510,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 1.921417970413139,
+          "row_weight_min": 1.0,
+          "row_weight_max": 1.0,
+          "primal_residual": 7.23240617709113e-08,
+          "dual_residual": 9.466146650293421e-06,
+          "original_relative_primal": 7.232406177090927e-08,
+          "effective_rank": 147,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9984836537280826,
+            "vocal_mean": 0.1763816430298287,
+            "complement_error": 0.0,
+            "clipped_entries": 41979.0
+          },
+          "complement_error": 2.265797294332349e-16,
+          "baseline_rss_mb": 94.49609375,
+          "peak_rss_mb": 112.70703125,
+          "peak_rss_delta_mb": 18.2109375
+        }
+      },
+      "rms_clipped": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -8.580274807759098,
+            "si_sdr_improvement": 0.005369471576091911,
+            "sdr": -8.34223552802943,
+            "sir": -7.86619530882591,
+            "sar": 10.018683574457006,
+            "nsdr": 0.13672727626249603
+          },
+          "accompaniment": {
+            "si_sdr": 3.3217229851467707,
+            "si_sdr_improvement": -5.212586546298763,
+            "sdr": 5.34611852245889,
+            "sir": 9.910232973773281,
+            "sar": 7.63656987606937,
+            "nsdr": -3.208930654816524
+          }
+        },
+        "diagnostics": {
+          "seconds": 7.256036807986675,
+          "svd_seconds": 6.841945016873069,
+          "svd_fraction": 0.942931409794143,
+          "svd_calls": 411,
+          "iterations": 411,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 0.5521546524059767,
+          "row_weight_min": 0.25,
+          "row_weight_max": 2.865776061844035,
+          "primal_residual": 4.2790540183707816e-08,
+          "dual_residual": 9.52391561823723e-06,
+          "original_relative_primal": 1.5977104009979555e-08,
+          "effective_rank": 145,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9975125040207291,
+            "vocal_mean": 0.17533443839508112,
+            "complement_error": 0.0,
+            "clipped_entries": 41069.0
+          },
+          "complement_error": 2.2639240096845794e-16,
+          "baseline_rss_mb": 94.49609375,
+          "peak_rss_mb": 113.9453125,
+          "peak_rss_delta_mb": 19.44921875
+        }
+      }
+    }
+  },
+  {
+    "dataset": "MUSDB18",
+    "member": "test/Sambasevam Shanmugam - Kaathaadi.stem.mp4",
+    "offset_seconds": 0.0,
+    "duration_seconds": 6.0,
+    "arms": {
+      "base": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -6.139913464361512,
+            "si_sdr_improvement": -1.4454505072836223,
+            "sdr": -6.033257813305891,
+            "sir": -5.648448149864955,
+            "sar": 11.377683458789585,
+            "nsdr": -1.3609517837264429
+          },
+          "accompaniment": {
+            "si_sdr": 0.8437426828501758,
+            "si_sdr_improvement": -3.8795550925678906,
+            "sdr": 1.163333761117917,
+            "sir": 3.224202219254986,
+            "sar": 7.081212634076507,
+            "nsdr": -3.600241222122686
+          }
+        },
+        "diagnostics": {
+          "seconds": 70.68960487400182,
+          "svd_seconds": 67.31890066061169,
+          "svd_fraction": 0.9523168332968034,
+          "svd_calls": 4000,
+          "iterations": 4000,
+          "stop_reason": "max_iterations",
+          "converged": false,
+          "scaling_factor": 764.4967114598105,
+          "row_weight_min": 1.0,
+          "row_weight_max": 1.0,
+          "primal_residual": 0.00029666822226830775,
+          "dual_residual": 1.9092795249367764e-05,
+          "original_relative_primal": 0.00029666822226830775,
+          "effective_rank": 135,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9918645000734674,
+            "vocal_mean": 0.1769281907647938,
+            "complement_error": 0.0,
+            "clipped_entries": 39070.0
+          },
+          "complement_error": 2.2497132514137752e-16,
+          "baseline_rss_mb": 114.7265625,
+          "peak_rss_mb": 122.6875,
+          "peak_rss_delta_mb": 7.9609375
+        }
+      },
+      "plain_clipped": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -6.2186027461652005,
+            "si_sdr_improvement": -1.524139789087311,
+            "sdr": -6.112849342675323,
+            "sir": -5.7181906221072065,
+            "sar": 11.248092552038386,
+            "nsdr": -1.4405433130958754
+          },
+          "accompaniment": {
+            "si_sdr": 0.8126431850224324,
+            "si_sdr_improvement": -3.910654590395634,
+            "sdr": 1.1790477384416036,
+            "sir": 3.2039711334656107,
+            "sar": 7.1633090952383185,
+            "nsdr": -3.5845272447989993
+          }
+        },
+        "diagnostics": {
+          "seconds": 59.93854565199581,
+          "svd_seconds": 57.08552175128716,
+          "svd_fraction": 0.9524008487414201,
+          "svd_calls": 3447,
+          "iterations": 3447,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 197.29686467818442,
+          "row_weight_min": 0.25,
+          "row_weight_max": 3.5524811166565864,
+          "primal_residual": 3.9752753100266026e-08,
+          "dual_residual": 9.92208324364886e-06,
+          "original_relative_primal": 1.4413711421911118e-08,
+          "effective_rank": 147,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9851004036296354,
+            "vocal_mean": 0.17937070600874075,
+            "complement_error": 0.0,
+            "clipped_entries": 41997.0
+          },
+          "complement_error": 2.24726799028219e-16,
+          "baseline_rss_mb": 111.82421875,
+          "peak_rss_mb": 119.8984375,
+          "peak_rss_delta_mb": 8.07421875
+        }
+      },
+      "rms_base": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -6.139729592368238,
+            "si_sdr_improvement": -1.4452666352903485,
+            "sdr": -6.03301650555917,
+            "sir": -5.648212248867946,
+            "sar": 11.37779772172072,
+            "nsdr": -1.3607104759797215
+          },
+          "accompaniment": {
+            "si_sdr": 0.8438229683551957,
+            "si_sdr_improvement": -3.879474807062871,
+            "sdr": 1.1634095703700729,
+            "sir": 3.2243553953061372,
+            "sar": 7.081111648240748,
+            "nsdr": -3.6001654128705303
+          }
+        },
+        "diagnostics": {
+          "seconds": 9.576288201991701,
+          "svd_seconds": 9.059115263167769,
+          "svd_fraction": 0.9459944262416444,
+          "svd_calls": 549,
+          "iterations": 549,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 2.0952901919504083,
+          "row_weight_min": 1.0,
+          "row_weight_max": 1.0,
+          "primal_residual": 8.19342906225389e-08,
+          "dual_residual": 9.84987170643534e-06,
+          "original_relative_primal": 8.193429062253477e-08,
+          "effective_rank": 149,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9945433930772359,
+            "vocal_mean": 0.181272264833336,
+            "complement_error": 0.0,
+            "clipped_entries": 42877.0
+          },
+          "complement_error": 2.2481167791630615e-16,
+          "baseline_rss_mb": 111.82421875,
+          "peak_rss_mb": 118.91015625,
+          "peak_rss_delta_mb": 7.0859375
+        }
+      },
+      "rms_clipped": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -6.219366150930982,
+            "si_sdr_improvement": -1.5249031938530928,
+            "sdr": -6.113508413533988,
+            "sir": -5.718787397689866,
+            "sar": 11.24724933446329,
+            "nsdr": -1.4412023839545398
+          },
+          "accompaniment": {
+            "si_sdr": 0.8123634967321104,
+            "si_sdr_improvement": -3.910934278685956,
+            "sdr": 1.1786216196307844,
+            "sir": 3.2031272283908265,
+            "sar": 7.163859413324339,
+            "nsdr": -3.5849533636098183
+          }
+        },
+        "diagnostics": {
+          "seconds": 7.731077288015513,
+          "svd_seconds": 7.304432528762845,
+          "svd_fraction": 0.9448143197437646,
+          "svd_calls": 444,
+          "iterations": 444,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 0.5407403057017581,
+          "row_weight_min": 0.25,
+          "row_weight_max": 3.5524811166565864,
+          "primal_residual": 6.556989835873454e-08,
+          "dual_residual": 9.383428982431202e-06,
+          "original_relative_primal": 2.780429439344655e-08,
+          "effective_rank": 147,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9856244619566937,
+            "vocal_mean": 0.17936565051260803,
+            "complement_error": 0.0,
+            "clipped_entries": 42020.0
+          },
+          "complement_error": 2.245288379914115e-16,
+          "baseline_rss_mb": 111.82421875,
+          "peak_rss_mb": 119.1484375,
+          "peak_rss_delta_mb": 7.32421875
+        }
+      }
+    }
+  },
+  {
+    "dataset": "MUSDB18",
+    "member": "test/Secretariat - Over The Top.stem.mp4",
+    "offset_seconds": 0.0,
+    "duration_seconds": 6.0,
+    "arms": {
+      "base": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -2.673617424046219,
+            "si_sdr_improvement": 3.6345401778036295,
+            "sdr": -2.4911304945056703,
+            "sir": -1.146896834708449,
+            "sar": 6.878257734711632,
+            "nsdr": 3.748695968246248
+          },
+          "accompaniment": {
+            "si_sdr": 7.535310236560159,
+            "si_sdr_improvement": 1.1904658474591496,
+            "sdr": 7.836302214770573,
+            "sir": 9.804284602329812,
+            "sar": 12.652918423107097,
+            "nsdr": 1.4719130517314962
+          }
+        },
+        "diagnostics": {
+          "seconds": 68.95164559502155,
+          "svd_seconds": 65.68541165348142,
+          "svd_fraction": 0.9526300799153667,
+          "svd_calls": 4000,
+          "iterations": 4000,
+          "stop_reason": "max_iterations",
+          "converged": false,
+          "scaling_factor": 799.2521822108746,
+          "row_weight_min": 1.0,
+          "row_weight_max": 1.0,
+          "primal_residual": 6.486945556902125e-05,
+          "dual_residual": 2.6565612176039808e-05,
+          "original_relative_primal": 6.486945556902123e-05,
+          "effective_rank": 147,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9982941511560243,
+            "vocal_mean": 0.18161751900710973,
+            "complement_error": 0.0,
+            "clipped_entries": 42430.0
+          },
+          "complement_error": 2.316517856947157e-16,
+          "baseline_rss_mb": 84.4921875,
+          "peak_rss_mb": 113.703125,
+          "peak_rss_delta_mb": 29.2109375
+        }
+      },
+      "plain_clipped": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -2.8282181477924304,
+            "si_sdr_improvement": 3.4799394540574182,
+            "sdr": -2.6358013544465484,
+            "sir": -1.2058564746199667,
+            "sar": 6.539167959470089,
+            "nsdr": 3.60402510830537
+          },
+          "accompaniment": {
+            "si_sdr": 7.437276033361019,
+            "si_sdr_improvement": 1.0924316442600093,
+            "sdr": 7.697887470428419,
+            "sir": 9.542358300549683,
+            "sar": 12.764238750996835,
+            "nsdr": 1.333498307389342
+          }
+        },
+        "diagnostics": {
+          "seconds": 45.60056364999036,
+          "svd_seconds": 43.49327548244037,
+          "svd_fraction": 0.9537881113986967,
+          "svd_calls": 2649,
+          "iterations": 2649,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 231.70916366749054,
+          "row_weight_min": 0.25,
+          "row_weight_max": 1.939987564429144,
+          "primal_residual": 7.05808196324905e-08,
+          "dual_residual": 9.948063519910457e-06,
+          "original_relative_primal": 2.5381453582912328e-08,
+          "effective_rank": 147,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9923857318684777,
+            "vocal_mean": 0.17955029143062548,
+            "complement_error": 0.0,
+            "clipped_entries": 41919.0
+          },
+          "complement_error": 2.313414562969686e-16,
+          "baseline_rss_mb": 94.609375,
+          "peak_rss_mb": 115.55859375,
+          "peak_rss_delta_mb": 20.94921875
+        }
+      },
+      "rms_base": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -2.6729373294357983,
+            "si_sdr_improvement": 3.6352202724140503,
+            "sdr": -2.490440235817913,
+            "sir": -1.1460808963392737,
+            "sar": 6.878140061835349,
+            "nsdr": 3.7493862269340053
+          },
+          "accompaniment": {
+            "si_sdr": 7.5357593239269,
+            "si_sdr_improvement": 1.1909149348258907,
+            "sdr": 7.836775736032799,
+            "sir": 9.804641644459322,
+            "sar": 12.653561330395481,
+            "nsdr": 1.4723865729937229
+          }
+        },
+        "diagnostics": {
+          "seconds": 8.495462701976066,
+          "svd_seconds": 8.038444395759143,
+          "svd_fraction": 0.9462044243793079,
+          "svd_calls": 504,
+          "iterations": 504,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 2.190546058836046,
+          "row_weight_min": 1.0,
+          "row_weight_max": 1.0,
+          "primal_residual": 5.784307635892139e-08,
+          "dual_residual": 9.651792508546424e-06,
+          "original_relative_primal": 5.784307635892927e-08,
+          "effective_rank": 150,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9975658471421123,
+            "vocal_mean": 0.18198758453164424,
+            "complement_error": 0.0,
+            "clipped_entries": 42962.0
+          },
+          "complement_error": 2.317838246450102e-16,
+          "baseline_rss_mb": 94.6015625,
+          "peak_rss_mb": 112.6875,
+          "peak_rss_delta_mb": 18.0859375
+        }
+      },
+      "rms_clipped": {
+        "scores": {
+          "vocals": {
+            "si_sdr": -2.8286700396984883,
+            "si_sdr_improvement": 3.4794875621513603,
+            "sdr": -2.6362390581668915,
+            "sir": -1.206448294277396,
+            "sar": 6.539462254482784,
+            "nsdr": 3.603587404585027
+          },
+          "accompaniment": {
+            "si_sdr": 7.437057420870391,
+            "si_sdr_improvement": 1.092213031769382,
+            "sdr": 7.697608483447825,
+            "sir": 9.541983282522828,
+            "sar": 12.764178758933031,
+            "nsdr": 1.3332193204087481
+          }
+        },
+        "diagnostics": {
+          "seconds": 6.6975452810002025,
+          "svd_seconds": 6.334309965866851,
+          "svd_fraction": 0.9457659037910817,
+          "svd_calls": 392,
+          "iterations": 392,
+          "stop_reason": "converged",
+          "converged": true,
+          "scaling_factor": 0.6350556264532047,
+          "row_weight_min": 0.25,
+          "row_weight_max": 1.939987564429144,
+          "primal_residual": 8.698200205893573e-08,
+          "dual_residual": 9.535300938130257e-06,
+          "original_relative_primal": 3.392661767161346e-08,
+          "effective_rank": 147,
+          "mask": {
+            "vocal_min": 0.0,
+            "vocal_max": 0.9927145187805311,
+            "vocal_mean": 0.1795488390114471,
+            "complement_error": 0.0,
+            "clipped_entries": 41940.0
+          },
+          "complement_error": 2.3186651416791844e-16,
+          "baseline_rss_mb": 94.6015625,
+          "peak_rss_mb": 113.92578125,
+          "peak_rss_delta_mb": 19.32421875
+        }
+      }
+    }
+  }
+]
