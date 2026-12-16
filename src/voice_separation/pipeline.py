@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from typing import Literal
 
 import numpy as np
@@ -99,6 +99,9 @@ class PipelineResult:
             "iterations": len(self.rpca_result.history),
             "primal_residual": final.primal_residual if final else 0.0,
             "dual_residual": final.dual_residual if final else 0.0,
+            "lambda": self.rpca_result.lambda_,
+            "effective_rank": final.rank if final else 0,
+            "svt_history": [asdict(step) for step in self.rpca_result.svt_history],
             "mask": mask_diagnostics(self.masks),
         }
 

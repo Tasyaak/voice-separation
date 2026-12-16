@@ -56,3 +56,15 @@ full SVD; fixed-rank partial SVD requires `target_rank`.
 
 Keep numerical kernels independent from audio I/O so they can be unit-tested on
 small deterministic matrices.
+
+The CLI preserves the file rate and averages channels. Its window needs at least
+`ceil(n_fft / 2)` input samples. Explicit `mu` applies to the unit-Frobenius
+matrix (equivalent original-unit penalty is `mu / scaling_factor` for nonzero
+input). Soft-mask epsilon uses restored magnitude raised to the mask power,
+so changing waveform gain can change quiet-bin weights.
+
+In `run.json`, `svt_history` contains one diagnostics record per partial
+sweep, including dense retries and coverage even on budget exhaustion.
+Full SVT and silence leave this list empty. Elapsed time covers the numerical
+pipeline and excludes file I/O. Both backends also compute a dense spectral
+norm during nonzero IALM initialization.

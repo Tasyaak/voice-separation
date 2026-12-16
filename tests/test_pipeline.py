@@ -1,8 +1,14 @@
+import runpy
+import sys
+from pathlib import Path
+
 import numpy as np
 import pytest
+import soundfile as sf
 
 from voice_separation.pipeline import PipelineConfig, separate
-from voice_separation.stft import STFTConfig, istft, relative_error
+from voice_separation.rpca import ialm
+from voice_separation.stft import STFTConfig, istft, relative_error, stft
 
 SMALL_STFT = STFTConfig(sample_rate=8000, n_fft=64, hop_length=16)
 
@@ -17,9 +23,7 @@ def test_pipeline_runs_end_to_end_and_restores_component_scale():
     assert np.isfinite(result.vocals).all()
     assert np.isfinite(result.accompaniment).all()
     assert result.spectrogram.config == SMALL_STFT
-    assert result.scaling_factor == pytest.approx(
-        np.linalg.norm(result.spectrogram.magnitude)
-    )
+    assert result.scaling_factor == pytest.approx(np.linalg.norm(result.spectrogram.magnitude))
     np.testing.assert_allclose(
         result.low_rank,
         result.rpca_result.low_rank * result.scaling_factor,
@@ -84,3 +88,111 @@ def test_multichannel_input_is_downmixed_before_stft():
 
     assert result.vocals.shape == expected_mono.shape
     assert relative_error(reconstructed_mixture, expected_mono) < 1e-12
+
+
+@pytest.mark.parametrize("gain", [1.0, 2**-20])
+@pytest.mark.parametrize("backend,rank", [("full", None), ("partial", 1)])
+def test_normalized_solver_agreement_and_coverage(gain, backend, rank):
+    audio = np.random.default_rng(7).normal(size=256)
+    options = {"mu": 100, "max_iterations": 1, "svd_backend": backend, "target_rank": rank}
+    result = separate(gain * audio, config=PipelineConfig(stft=SMALL_STFT, **options))
+
+    spectrum = stft(audio, SMALL_STFT)
+    scale = np.linalg.norm(spectrum.magnitude)
+    reference = ialm(spectrum.magnitude / scale, **options)
+    np.testing.assert_allclose(result.low_rank / (gain * scale), reference.low_rank, atol=1e-13)
+    np.testing.assert_allclose(result.sparse / (gain * scale), reference.sparse, atol=1e-13)
+    np.testing.assert_array_equal(result.spectrogram.complex, gain * spectrum.complex)
+    assert result.stop_reason == "max_iterations" and not result.converged
+    steps = result.diagnostics["svt_history"]
+    if rank:
+        assert steps[0]["coverage"] == "insufficient"
+        assert steps[0]["method"] == "arpack"
+    else:
+        assert steps == []
+
+
+@pytest.mark.parametrize(
+    "name,options,message",
+    [
+        ("vocals.wav", [], "aliases"),
+        ("input.wav", ["--duration-seconds", "0.0001"], "at least"),
+        ("input.wav", ["--svd-backend", "partial", "--target-rank", "100"], "target_rank"),
+        ("input.wav", ["--start-seconds", "1e308"], "past the end"),
+    ],
+)
+def test_cli_rejects_invalid_run(tmp_path, monkeypatch, capsys, name, options, message):
+    path = tmp_path / name
+    sf.write(path, np.ones(256), 8000)
+    original = path.read_bytes()
+    script = Path(__file__).resolve().parents[1] / "scripts" / "separate_audio.py"
+    args = [
+        str(script),
+        str(path),
+        "--output-dir",
+        str(tmp_path),
+        "--n-fft",
+        "64",
+        "--hop-length",
+        "16",
+        *options,
+    ]
+    monkeypatch.setattr(sys, "argv", args)
+    with pytest.raises(SystemExit) as error:
+        runpy.run_path(str(script), run_name="__main__")
+    assert error.value.code == 2
+    assert message in capsys.readouterr().err
+    assert path.read_bytes() == original
+    assert not (tmp_path / "run.json").exists()
+
+
+@pytest.mark.parametrize(
+    "mu,reason,coverage",
+    [
+        (1, "converged", "estimated_covered"),
+        (3, "unverified_svt", "uncertain"),
+        (100, "inexact_svt", "insufficient"),
+    ],
+)
+def test_coverage_qualifies_outer_residual_stop(mu, reason, coverage):
+    audio = np.random.default_rng(7).normal(size=256)
+    config = PipelineConfig(
+        stft=SMALL_STFT,
+        svd_backend="partial",
+        target_rank=1,
+        mu=mu,
+        max_iterations=1,
+        tolerance=1e4,
+        dual_tolerance=1e4,
+    )
+    diagnostics = separate(audio, config=config).diagnostics
+    assert diagnostics["stop_reason"] == reason
+    assert diagnostics["converged"] == (reason == "converged")
+    assert diagnostics["svt_history"][0]["coverage"] == coverage
+
+
+def test_cli_rejects_estimates_outside_float_wav_range(tmp_path, monkeypatch, capsys):
+    path = tmp_path / "large.wav"
+    sf.write(path, np.full(256, 1e40), 8000, subtype="DOUBLE")
+    script = Path(__file__).resolve().parents[1] / "scripts" / "separate_audio.py"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            str(script),
+            str(path),
+            "--output-dir",
+            str(tmp_path),
+            "--n-fft",
+            "64",
+            "--hop-length",
+            "16",
+            "--max-iterations",
+            "1",
+        ],
+    )
+    with pytest.raises(SystemExit) as error:
+        runpy.run_path(str(script), run_name="__main__")
+    assert error.value.code == 2
+    assert "FLOAT WAV range" in capsys.readouterr().err
+    assert not (tmp_path / "vocals.wav").exists()

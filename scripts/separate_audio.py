@@ -78,13 +78,15 @@ def main() -> int:
         info = sf.info(args.input)
     except (OSError, RuntimeError) as error:
         parser.error(f"cannot read audio metadata: {error}")
+    if args.start_seconds >= info.frames / info.samplerate:
+        parser.error("--start-seconds is past the end of the input file")
     start_frame = round(args.start_seconds * info.samplerate)
     if start_frame >= info.frames:
         parser.error("--start-seconds is past the end of the input file")
     frames = (
         -1
         if args.duration_seconds is None
-        else max(1, round(args.duration_seconds * info.samplerate))
+        else max(1, round(min(args.duration_seconds, info.duration) * info.samplerate))
     )
 
     try:
@@ -124,6 +126,18 @@ def main() -> int:
 
     duration = audio.shape[0] / sample_rate
     output_dir = args.output_dir or Path("artifacts/separated") / args.input.stem
+    outputs = [output_dir / name for name in ("vocals.wav", "accompaniment.wav", "run.json")]
+    existing = [args.input]
+    for path in outputs:
+        if path.exists() and not path.is_file():
+            parser.error(f"output path is not a regular file: {path}")
+        if any(
+            path.resolve() == other.resolve()
+            or (path.exists() and other.exists() and path.samefile(other))
+            for other in existing
+        ):
+            parser.error(f"output path aliases the input or another output: {path}")
+        existing.append(path)
     print(
         f"Separating {duration:.2f}s at {sample_rate} Hz with {args.svd_backend} SVD "
         f"(max {args.max_iterations} iterations).",
@@ -132,10 +146,17 @@ def main() -> int:
     started = time.perf_counter()
     try:
         result = separate(audio, config=config)
+    except (TypeError, ValueError) as error:
+        parser.error(str(error))
     except KeyboardInterrupt:
         print("Interrupted; no output files were written.", file=sys.stderr)
         return 130
     elapsed = time.perf_counter() - started
+
+    float_limit = np.finfo(np.float32).max
+    for estimate in (result.vocals, result.accompaniment):
+        if not np.all(np.isfinite(estimate) & (np.abs(estimate) <= float(float_limit))):
+            parser.error("estimate exceeds finite FLOAT WAV range")
 
     output_dir.mkdir(parents=True, exist_ok=True)
     sf.write(output_dir / "vocals.wav", result.vocals, sample_rate, subtype="FLOAT")
@@ -146,6 +167,8 @@ def main() -> int:
         subtype="FLOAT",
     )
     run_info = {
+        "start_frame": start_frame,
+        "input_path": str(args.input),
         "input_name": args.input.name,
         "sample_rate": sample_rate,
         "input_channels": info.channels,
@@ -155,6 +178,8 @@ def main() -> int:
         "elapsed_seconds": elapsed,
         "config": {
             "n_fft": args.n_fft,
+            "window": config.stft.window,
+            "win_length": config.stft.effective_win_length,
             "hop_length": args.hop_length,
             "lambda_scale": args.lambda_scale,
             "tolerance": args.tolerance,
