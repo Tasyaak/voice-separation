@@ -117,18 +117,15 @@
   #v(10pt)
   #split(
     [
-      #head[How thresholding works]
+      #head[What sets the threshold?]
       #v(5pt)
-      Subtract the same threshold from every singular value. Replace any negative result with zero.
+      At each iteration, IALM uses $tau = 1 slash mu$, where $mu$ is the current penalty for a mismatch between $M$ and $L + S$.
 
-      #block(fill: tint, width: 100%, inset: 14pt)[
-        *Example: threshold = 3*
-        #v(6pt)
-        #align(center)[#text(size: 32pt, fill: skoltech-blue)[$
-          (8, 5, 3, 2) arrow.r (5, 2, 0, 0)
-        $]]
+      #block(fill: tint, width: 100%, inset: 12pt)[
+        For the current input $A = U "diag"(sigma_i) V^top$:
+        #display[$ "SVT"_tau (A) = U "diag"(max(sigma_i - tau, 0)) V^top $]
       ]
-      Only two patterns remain. We use them to rebuild $L$.
+      We rebuild $L$ from the patterns above $tau$, reducing each strength by $tau$.
     ],
     [
       #head[Time per synthetic SVT call ↓]

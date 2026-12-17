@@ -22,7 +22,7 @@ Target **5:30**, including two eight-second excerpts and speaker changes. Stop o
 | 1. Singing Voice Separation via Robust PCA | Amir | 0:12 | Introduce the one-recording question. |
 | 2. One mixture, two sources | Amir | 0:28 | Define M, L, S and identify the roles of the two penalties. |
 | 3. Can the solver finish and still get the split wrong? | Oleg | 0:46 | Explain IALM and the nine synthetic checks; distinguish stopping from recovery. |
-| 4. Can we speed up singular value thresholding (SVT)? | Oleg | 0:45 | Walk through threshold 3, then compare one call with the whole solve. |
+| 4. Can we speed up singular value thresholding (SVT)? | Oleg | 0:45 | Explain the SVT formula and the reciprocal penalty, then compare one call with the whole solve. |
 | 5. Weighted RPCA shrinks each singular value differently | Amir | 0:29 | Contrast a fixed-weight step with the outer iteration. |
 | 6. From a magnitude decomposition back to sound | Olesia | 0:32 | Follow the magnitude and complex phase along their two paths. |
 | 7. Did separation improve the sound estimates? | Olesia | 0:34 | Explain the combined sample and distinguish validation from held-out results. |

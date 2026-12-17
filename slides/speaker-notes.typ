@@ -110,8 +110,8 @@
   [Oleg],
   [0:45 target · 1:26–2:11 on the clock],
   70,
-  [Trace the example, then point to the bars. Hand over to Amir.],
-  [Each singular value tells us how strong a pattern is. Thresholding subtracts the same amount from each value and stops at zero. With a threshold of three, eight becomes five, and two disappears. That leaves fewer patterns in the backing estimate. Randomized SVD made this step six times faster here. But missing a pattern can slow the whole solver. Amir will show what happens when we shrink strong patterns less.],
+  [Point to the threshold and the maximum in the formula, then point to the bars. Hand over to Amir.],
+  [Each singular value tells us how strong a pattern is. The solver sets the threshold to one divided by its current penalty. We subtract that threshold from every singular value and set negative results to zero. Then we rebuild the backing estimate. Randomized SVD made this step six times faster here. But missing a pattern can slow the whole solver. Amir will show how we can shrink strong patterns less.],
 )
 
 #note(
