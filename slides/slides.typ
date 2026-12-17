@@ -31,7 +31,7 @@
   project-long: "Singing Voice Separation via Robust PCA",
   course: "Numerical Linear Algebra",
   affiliation: "Skoltech",
-  author: "TODO: team",
+  author: "Vocal separation team",
   date: "2026",
 )
 
