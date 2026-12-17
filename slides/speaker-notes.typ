@@ -151,8 +151,8 @@
   [Olesia],
   [0:34 target · 3:12–3:46 on the clock],
   50,
-  [Point to Gain for vocals and backing. Hand over to Amir.],
-  [We checked the pipeline on DSD100 development tracks and MUSDB18 training clips. We then froze the settings and tested six unseen MUSDB18 clips. We kept classical RPCA and full SVD fixed, testing Frobenius and RMS with and without row scaling. Neither source improved at the median. Amir will compare runtimes.],
+  [Point to vocal Gain. All rows use classical full SVD; only normalization and row scaling vary. Hand over to Amir.],
+  [We checked the pipeline on DSD100 development tracks and MUSDB18 training clips, then tested six unseen MUSDB18 clips. Base means Frobenius normalization alone, not the original mixture. Vocal gain was negative because the estimate scored worse than the mix. Repeating vocals can get mistaken for backing. Amir will compare runtimes.],
 )
 
 #note(
