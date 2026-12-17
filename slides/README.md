@@ -15,7 +15,7 @@ standalone rehearsal script `slides/speaker-notes.typ` to
 
 ## Six-minute defense slot
 
-Target **5:30**, including two eight-second excerpts and speaker changes. Stop on slide 11. Slides 12–14 cover SVT diagnostics, the equivalent RMS tolerance and references.
+Target **5:30**, including two eight-second excerpts and speaker changes. Stop on slide 12. Slides 13–15 cover SVT diagnostics, the equivalent RMS tolerance and references.
 
 | Slide | Speaker | Target | Cue |
 | --- | --- | ---: | --- |
@@ -24,12 +24,13 @@ Target **5:30**, including two eight-second excerpts and speaker changes. Stop o
 | 3. Can the solver finish and still get the split wrong? | Oleg | 0:46 | Explain IALM and the nine synthetic checks; distinguish stopping from recovery. |
 | 4. Can we speed up singular value thresholding (SVT)? | Oleg | 0:45 | Explain the SVT formula and the reciprocal penalty, then compare one call with the whole solve. |
 | 5. Weighted RPCA shrinks each singular value differently | Amir | 0:29 | Contrast a fixed-weight step with the outer iteration. |
-| 6. From a magnitude decomposition back to sound | Olesia | 0:32 | Follow the magnitude and complex phase along their two paths. |
-| 7. Did separation improve the sound estimates? | Olesia | 0:34 | Explain the combined sample and distinguish validation from held-out results. |
-| 8. Input scaling changed the time to stop | Amir | 0:37 | Read the time and stopping count together. |
-| 9. Live Audio Demonstration | Olesia | 0:35 | Play the two eight-second phone files at the same volume. |
-| 10. What did we learn beyond the original paper? | Kirill | 0:22 | Contrast the paper’s aim with our timing and recovery tests. |
-| 11. Team contributions | Kirill | 0:10 | Invite questions and hold this slide. |
+| 6. From a magnitude decomposition back to sound | Olesia | 0:16 | Explain complementary masks. |
+| 7. From one recording to two audio tracks | Olesia | 0:16 | Trace the magnitude and phase paths. |
+| 8. Did separation improve the sound estimates? | Olesia | 0:34 | Explain the combined sample and distinguish validation from held-out results. |
+| 9. Input scaling changed the time to stop | Amir | 0:37 | Read the time and stopping count together. |
+| 10. Live Audio Demonstration | Olesia | 0:35 | Play the two eight-second phone files at the same volume. |
+| 11. What did we learn beyond the original paper? | Kirill | 0:22 | Contrast the paper’s aim with our timing and recovery tests. |
+| 12. Team contributions | Kirill | 0:10 | Invite questions and hold this slide. |
 
 ## Reproduce the external listening example
 

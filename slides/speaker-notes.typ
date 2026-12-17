@@ -129,14 +129,24 @@
   [6],
   [From a magnitude decomposition back to sound],
   [Olesia],
-  [0:32 target · 2:40–3:12 on the clock],
-  52,
+  [0:16 target · 2:40–2:56 on the clock],
+  25,
   [Point to the mask denominator and then to the lower spectrogram.],
-  [We keep the complex spectrogram and separate its magnitude. After we restore the original units, each bin gets a vocal share and a remaining share for the backing. Both use the mixture phase. Adding the outputs gives the mixture back within rounding error. To judge the split itself, we need reference recordings.],
+  [Each mask gives the singer or the band a share of each cell. The two shares add up to one. That preserves the original mixture.],
 )
 
 #note(
   [7],
+  [From one recording to two audio tracks],
+  [Olesia],
+  [0:16 target · 2:56–3:12 on the clock],
+  27,
+  [Trace the outer route, then the shortcut from X.],
+  [Follow the two paths. We split the normalized magnitude, then apply both masks to the original spectrum. That keeps the original phase. How good is the separation?],
+)
+
+#note(
+  [8],
   [Did separation improve the sound estimates?],
   [Olesia],
   [0:34 target · 3:12–3:46 on the clock],
@@ -146,7 +156,7 @@
 )
 
 #note(
-  [8],
+  [9],
   [Input scaling changed the time to stop],
   [Amir],
   [0:37 target · 3:46–4:23 on the clock],
@@ -156,12 +166,12 @@
 )
 
 #note(
-  [9],
+  [10],
   [Live Audio Demonstration],
   [Olesia],
   [0:35 target · 4:23–4:58 on the clock],
   22,
-  [Keep slide 9 on screen. Disable autoplay and keep the phone volume fixed. Point to the left waveform.],
+  [Keep slide 10 on screen. Disable autoplay and keep the phone volume fixed. Point to the left waveform.],
   [First, the original mixture.],
 )
 
@@ -185,7 +195,7 @@
 ]
 
 #note(
-  [10],
+  [11],
   [What did we learn beyond the original paper?],
   [Kirill],
   [0:22 target · 4:58–5:20 on the clock],
@@ -195,12 +205,12 @@
 )
 
 #note(
-  [11],
+  [12],
   [Team contributions],
   [Kirill],
   [0:10 target · 5:20–5:30 on the clock],
   15,
-  [Stop on slide 11. Open a backup only if a question calls for it.],
+  [Stop on slide 12. Open a backup only if a question calls for it.],
   [These four parts came together in one pipeline. Thank you. What questions do you have?],
 )
 
@@ -215,11 +225,11 @@
   stroke: none,
   fill: (col, row) => if row == 0 { tint },
   [*Speaker*], [*Slides*], [*Spoken words*], [*Target including cues*],
-  [Amir], [1, 2, 5, 8], [161], [1:46],
+  [Amir], [1, 2, 5, 9], [161], [1:46],
   [Oleg], [3, 4], [142], [1:31],
-  [Olesia], [6, 7, 9], [124], [1:41],
-  [Kirill], [10, 11], [47], [0:32],
-  [*Team*], [*1–11*], [*474*], [*5:30*],
+  [Olesia], [6, 7, 8, 10], [124], [1:41],
+  [Kirill], [11, 12], [47], [0:32],
+  [*Team*], [*1–12*], [*474*], [*5:30*],
 )
 #v(4pt)
 #text(size: 9.5pt, fill: muted)[
@@ -251,34 +261,34 @@
   [Amir, 5],
   [“Weights let strong modes shrink less. Poor settings can send even a constant matrix into the sparse part. Olesia will show the audio pipeline.”],
 
-  [Olesia, 6–7],
+  [Olesia, 6–8],
   [“The two masks share the mixture phase. Their outputs add up, but quality varies. Vocals improved on three of eight recordings. Both held-out medians were negative. Amir compared the runtimes.”],
 
-  [Amir, 8],
+  [Amir, 9],
   [“Five baselines hit the cap. RMS changes the stopping scale and row scaling changes the objective. Here is one listening example.”],
 
-  [Olesia, 9],
+  [Olesia, 10],
   [“Mixture.” [Play file 01 for eight seconds.] “Estimated voice.” [Play file 02 for eight seconds.] “Some backing remains. Kirill?”],
 
-  [Kirill, 10–11],
-  [“Our strongest speed result is for synthetic thresholding. The source paper's full gammatone system remains out of scope; our audio comparison of backends and weighting is open. These are our contributions. Thank you.”],
+  [Kirill, 11–12],
+  [“Our strongest speed result is for synthetic thresholding. We also compared solvers on the same recordings at matched accuracy. These are our contributions. Thank you.”],
 )
 
 #v(6pt)
 #h[Backup slides · only if asked]
 #v(2pt)
 #backup-note(
-  [12],
+  [13],
   [Oleg],
   [With exact leading triplets, only discarded values above the threshold contribute to SVT error. A randomized sketch can also give inaccurate directions for values it keeps. In the two-block example the residual was nearly zero, yet the capped split cost forty and the full solution cost thirty-six.],
 )
 #backup-note(
-  [13],
+  [14],
   [Amir (Oleg for the residual)],
   [Fix the row weights. The RMS-normalized input is larger by the square root of the number of entries. With our initialization the dual statistic falls by that factor along corresponding sweeps. To keep the test equivalent we would divide its tolerance by the same factor. The benchmark kept it fixed.],
 )
 #backup-note(
-  [14],
+  [15],
   [Kirill],
-  [The first column gives the numerical methods and the audio paper. The second points to our records. Li and colleagues use a gammatone filterbank, harmonic masking and voice activity detection. We implemented weighted shrinkage and classical RPCA in our STFT pipeline; the held-out benchmark used classical RPCA throughout.],
+  [The first column gives the numerical methods and the audio paper. The second points to our records. Li and colleagues use a gammatone filterbank, harmonic masking and voice activity detection. We implemented weighted shrinkage and classical RPCA in our STFT pipeline; the four scaling settings used classical RPCA throughout.],
 )

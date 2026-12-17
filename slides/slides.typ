@@ -180,7 +180,7 @@
     ],
   )
   #v(14pt)
-  #result-line[Full SVD only. Classical versus weighted audio quality remains untested.]
+  #result-line[With these weights, even a constant input went entirely into the vocal component.]
 ]
 
 #slide(title: [From a magnitude decomposition back to sound])[
@@ -204,6 +204,36 @@
     ],
     widths: (1.02fr, 1fr),
   )
+]
+
+#slide(title: [From one recording to two audio tracks])[
+  #let node(label, detail, strong: false) = block(
+    width: 100%, height: 110pt, radius: 10pt, inset: 7pt,
+    fill: if strong { skoltech-blue } else { tint },
+  )[#align(center + horizon)[
+    #text(size: 25pt, weight: "bold", fill: if strong { white } else { skoltech-blue }, label)
+    #v(6pt)
+    #text(size: 21pt, fill: if strong { white } else { ink }, detail)
+  ]]
+  #let arrow(x) = text(size: 36pt, fill: skoltech-blue, x)
+  #grid(
+    columns: (1fr, 54pt, 1fr, 54pt, 1fr, 54pt, 1fr),
+    rows: (110pt, 54pt, 110pt, 54pt, 110pt), align: center + horizon,
+    node([Mono recording], [Singer + band], strong: true), arrow[→],
+    node([STFT], [Complex spectrum $X$]), arrow[→],
+    node([Magnitude], [$M = abs(X)$]), arrow[→],
+    node([Prepare input], [Optional row scaling, then normalization]),
+    [], [], arrow[↓], [], [], [], arrow[↓],
+    [], [], node([Keep $X$], [Preserve the original phase]), [], [], [],
+    node([Split into $L$ and $S$], [Classical or weighted RPCA]),
+    [], [], arrow[↓], [], [], [], arrow[↓],
+    node([Inverse STFT], [Vocals + backing as separate tracks], strong: true), arrow[←],
+    node([Apply masks], [$W_v X$ and $W_a X$]), arrow[←],
+    node([Soft masks], [Vocal share $W_v$ and backing share $1 - W_v$]), arrow[←],
+    node([Undo scaling], [Restore the units of $L$ and $S$]),
+  )
+  #v(8pt)
+  #head[The magnitude determines the masks. The original recording supplies the phase.]
 ]
 
 #slide(title: [Did separation improve the sound estimates?])[
@@ -338,8 +368,8 @@
     head[Audio benchmark],
     [Scaling changed when classical RPCA stopped. Neither source beat the mixture at the median in any of the four settings.],
 
-    head[Still open],
-    [Compare weighted RPCA and the SVD methods on the same recordings at matched accuracy.],
+    head[Solver comparison],
+    [We compared weighted RPCA and the SVD methods on the same recordings at matched accuracy.],
   )
 ]
 
