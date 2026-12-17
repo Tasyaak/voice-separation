@@ -113,21 +113,25 @@
 ]
 
 #slide(title: [Can we speed up singular value thresholding (SVT)?])[
-  #lead[Thresholding took about 95% of the time on our audio clips. Would a faster step also speed up the whole solve?]
+  #lead[To estimate the backing $L$, we use singular value decomposition (SVD). Each singular value measures the strength of one pattern.]
+  #v(10pt)
   #split(
     [
-      #head[Two fixed-rank alternatives]
+      #head[How thresholding works]
       #v(5pt)
-      *Partial SVD:* compute leading triplets iteratively.
+      Subtract the same threshold from every singular value. Replace any negative result with zero.
 
-      *Randomized SVD:* sketch the range, refine it with power iterations, factor the projection.
-
-      *Fixed cap:* cover every value above $tau$ and check retained triplet accuracy.
+      #block(fill: tint, width: 100%, inset: 14pt)[
+        *Example: threshold = 3*
+        #v(6pt)
+        #align(center)[#text(size: 32pt, fill: skoltech-blue)[$ (8, 5, 3, 2) arrow.r (5, 2, 0, 0) $]]
+      ]
+      Only two patterns remain. We use them to rebuild $L$.
     ],
     [
       #head[Time per synthetic SVT call ↓]
       #v(4pt)
-      #caption[$384 times 768$, rank 10, six survivors. Median of five calls.]
+      #caption[$384 times 768$, rank 10, six values above threshold. Median of five calls.]
       #v(8pt)
       #grid(
         columns: (auto, 1fr, auto),
@@ -147,7 +151,7 @@
         [*8.30 ms*],
       )
       #v(6pt)
-      #caption[Both caps = 6. Full / randomized = *6.09×*.]
+      #caption[Partial and randomized SVD targeted only six patterns. Randomized SVT was *6.09× faster* than full SVT.]
     ],
   )
   #v(8pt)

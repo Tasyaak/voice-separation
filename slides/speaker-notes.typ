@@ -110,8 +110,8 @@
   [Oleg],
   [0:45 target · 1:26–2:11 on the clock],
   70,
-  [Point first to the bars, then below them. Hand over to Amir.],
-  [Partial SVD seeks only the leading directions. Randomized SVD samples a smaller space and works there. On this synthetic matrix, one thresholding call was about six times faster with the sketch. But our rank stays fixed. We can miss a mode above the threshold, or get its direction wrong. Then even cheap updates can need more sweeps. Here the randomized solver hit its limit. Amir will change what we shrink.],
+  [Trace the example, then point to the bars. Hand over to Amir.],
+  [Each singular value tells us how strong a pattern is. Thresholding subtracts the same amount from each value and stops at zero. With a threshold of three, eight becomes five, and two disappears. That leaves fewer patterns in the backing estimate. Randomized SVD made this step six times faster here. But missing a pattern can slow the whole solver. Amir will show what happens when we shrink strong patterns less.],
 )
 
 #note(
