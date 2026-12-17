@@ -147,12 +147,12 @@
 
 #note(
   [8],
-  [Did separation improve the sound estimates?],
+  [BENCH-01: Did input scaling improve separation?],
   [Olesia],
   [0:34 target · 3:12–3:46 on the clock],
   50,
-  [Point to the combined row, then the test row. Hand over to Amir.],
-  [We counted each individual recording once. The score measures how closely the estimate matches the isolated source. A win means it beat the original mixture. Across eight recordings, vocals won three times and backing twice. Only the six test clips were used to compare settings. Amir will show the timings.],
+  [Point to Gain for vocals and backing. Hand over to Amir.],
+  [We checked the pipeline on DSD100 development tracks and MUSDB18 training clips. We then froze the settings and tested six unseen MUSDB18 clips. We kept classical RPCA and full SVD fixed, testing Frobenius and RMS with and without row scaling. Neither source improved at the median. Amir will compare runtimes.],
 )
 
 #note(
@@ -216,6 +216,7 @@
 
 #pagebreak()
 #let h(body) = text(size: 13pt, weight: "bold", fill: blue, body)
+#set par(leading: 0.48em, spacing: 0.65em)
 #h[Timing check]
 #v(2pt)
 #table(
@@ -262,7 +263,7 @@
   [“Weights let strong modes shrink less. Poor settings can send even a constant matrix into the sparse part. Olesia will show the audio pipeline.”],
 
   [Olesia, 6–8],
-  [“The two masks share the mixture phase. Their outputs add up, but quality varies. Vocals improved on three of eight recordings. Both held-out medians were negative. Amir compared the runtimes.”],
+  [“The two masks share the mixture phase. Their outputs add up, but quality varies. All four settings had negative median gains for both sources on MUSDB18. Amir compared the runtimes.”],
 
   [Amir, 9],
   [“Five baselines hit the cap. RMS changes the stopping scale and row scaling changes the objective. Here is one listening example.”],
@@ -290,5 +291,5 @@
 #backup-note(
   [15],
   [Kirill],
-  [The first column gives the numerical methods and the audio paper. The second points to our records. Li and colleagues use a gammatone filterbank, harmonic masking and voice activity detection. We implemented weighted shrinkage and classical RPCA in our STFT pipeline; the four scaling settings used classical RPCA throughout.],
+  [The first column gives the numerical methods and the audio paper. The second points to our records. Li and colleagues use a gammatone filterbank, harmonic masking and voice activity detection. We implemented weighted shrinkage and classical RPCA in our STFT pipeline; BENCH-01 varied Frobenius versus RMS normalization with and without clipped row scaling. We excluded the song shared with DSD100 validation from the MUSDB18 test selection. SDR measures overall quality, SIR interference rejection, and SAR freedom from artifacts. NSDR is the SDR gain over the mixture. SI-SDR ignores overall volume; Gain uses that score instead.],
 )
