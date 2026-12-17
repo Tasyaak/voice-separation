@@ -22,7 +22,6 @@
 | LEAN-04 | Audit axioms sorry declarations and trusted code | A | M5 | 9–10 | LEAN-03 | Automated audit fails on forbidden sorry or unexpected axioms |
 | LEAN-05 | Integrate Lean checks into CI and reproduction docs | A | M6 | 11–11 | LEAN-04 | lake build and audit pass from a clean checkout |
 | REPORT-01 | Draft methods and experimental setup in report | K | M6 | 10–10 | RPCA-02;BENCH-01 | Claims map to experiment manifests and citations |
-| SLIDES-01 | Draft results-oriented presentation | K | M6 | 10–11 | — | Slides contain verified results and clear limitations |
 | REPRO-01 | Create clean reproduction command and audit | O | M6 | 11–11 | BENCH-01 | Fresh checkout reproduces headline table or documents blockers |
 | REVIEW-01 | Cross-review code report slides Lean proofs and results | K | M6 | 11–11 | SLIDES-01 | Every team member signs off; open issues are triaged |
 | FINAL-01 | Finalize report slides and repository release | K | M6 | 12–12 | REVIEW-01 | Report and slides compile; final commit is tagged |
@@ -43,7 +42,7 @@
 
 | ID | Task | Owner | Milestone | Weeks | Depends on | Acceptance |
 |---|---|---|---|---:|---|---|
-| BENCH-01 | Run controlled quality/runtime/memory and convergence benchmarks | K | M5 | 9–10 | DATA-01;EVAL-01;PIPE-01;SVD-01;WRPCA-01 | Reduced-scope held-out preconditioning benchmark is documented; full partial/randomized-SVD and weighted-RPCA audio comparisons remain untested |
+| — | No tasks | — | — | — | — | — |
 
 ## Blocked
 
@@ -66,6 +65,8 @@
 | WRPCA-01 | Implement weighted singular-value penalty | A | M3 | 5–6 | RPCA-01 | Weights, nonconvex caveat, and convergence are documented |
 | SVD-01 | Implement partial/truncated SVD backend for RPCA | O | M4 | 5–6 | RPCA-01 | Partial SVT is compared with full SVT; threshold coverage, approximation error, and any insufficient fixed-rank truncation are checked and reported |
 | RSVD-01 | Implement randomized SVD with oversampling, power iterations, and residual checks | O | M4 | 6–8 | RPCA-01 | Configurable oversampling and power iterations are implemented; approximation error, orthogonality, residual checks, reproducibility, and runtime are evaluated against full SVD |
+| BENCH-01 | Run controlled quality/runtime/memory and convergence benchmarks | K | M5 | 9–10 | DATA-01;EVAL-01;PIPE-01;SVD-01;WRPCA-01 | Reduced-scope held-out preconditioning benchmark is documented; full partial/randomized-SVD and weighted-RPCA audio comparisons remain untested |
+| SLIDES-01 | Draft results-oriented presentation | K | M6 | 10–11 | — | Slides contain verified results and clear limitations |
 
 ## Tracking rules
 

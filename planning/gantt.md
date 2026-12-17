@@ -33,13 +33,13 @@ gantt
     LEAN-03 Prove decomposition and residual invariants :backlog, 7, 2w
     section M5
     STAB-01 Evaluate numerical stability and convergence of RPCA variants :backlog, 9, 1w
-    BENCH-01 Run controlled quality/runtime/memory and convergence benchmarks :review, 9, 2w
+    BENCH-01 Run controlled quality/runtime/memory and convergence benchmarks :done, 9, 2w
     TUNE-01 Run bounded RPCA parameter and ablation experiments :backlog, 8, 2w
     LEAN-04 Audit axioms sorry declarations and trusted code :backlog, 9, 2w
     section M6
     LEAN-05 Integrate Lean checks into CI and reproduction docs :backlog, 11, 1w
     REPORT-01 Draft methods and experimental setup in report :backlog, 10, 1w
-    SLIDES-01 Draft results-oriented presentation :backlog, 10, 2w
+    SLIDES-01 Draft results-oriented presentation :done, 10, 2w
     REPRO-01 Create clean reproduction command and audit :backlog, 11, 1w
     REVIEW-01 Cross-review code report slides Lean proofs and results :backlog, 11, 1w
     FINAL-01 Finalize report slides and repository release :backlog, 12, 1w
