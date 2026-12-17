@@ -1,0 +1,284 @@
+// Standalone speaker script for the defense deck (slides/slides.typ).
+// Build: typst compile --font-path fonts speaker-notes.typ speaker-notes.pdf
+#set page(
+  width: 210mm,
+  height: 297mm,
+  margin: (x: 18mm, y: 16mm),
+  footer: context [
+    #set text(size: 9pt, fill: rgb("#4A4A4A"))
+    SVS-RPCA · Defense speaker notes · #counter(page).display("1 / 1", both: true)
+  ],
+)
+#set text(font: "Liberation Sans", size: 10.5pt, fill: rgb("#1B1B1B"))
+#set par(leading: 0.62em, spacing: 0.8em)
+#let blue = rgb("#3030F0")
+#let muted = rgb("#4A4A4A")
+#let tint = rgb("#F2F4FF")
+
+#let notes-title = [
+  #text(
+    size: 20pt,
+    weight: "bold",
+    fill: blue,
+  )[Defense rehearsal · 17 December 2026]
+  #v(4pt)
+  #text(size: 10pt, fill: muted)[
+    Main talk: 5:30. Speak at about 110 words per minute. Square brackets are silent
+    directions. The heading times include slide changes, pointing, handoffs and phone
+    playback. Read the numbers in the script as written. Say "S-V-D," "R-M-S" and
+    "L one." Set the phone to local playback and queue the mixture before the talk.
+  ]
+]
+
+#let note(
+  num,
+  title,
+  who,
+  target,
+  words,
+  direction,
+  spoken,
+) = block(
+  width: 100%,
+  inset: (x: 10pt, y: 8pt),
+  radius: 6pt,
+  fill: tint,
+  stroke: (left: 3pt + blue),
+  breakable: false,
+)[
+  #text(size: 12pt, weight: "bold", fill: blue)[#num. #title] \
+  #text(
+    size: 9.5pt,
+    fill: muted,
+  )[#who · #target · #words spoken words · about #calc.round(words * 60 / 110) s]
+  #v(2pt)
+
+  #text(size: 9.5pt, style: "italic", fill: muted)[\[#direction\]]
+  #v(1pt)
+
+  #spoken
+]
+
+#let backup-note(num, who, text-body) = block(
+  width: 100%,
+  inset: (x: 10pt, y: 7pt),
+  radius: 6pt,
+  fill: rgb("#FAFAFA"),
+  stroke: (left: 2pt + rgb("#8C8C8C")),
+  breakable: false,
+)[
+  #text(size: 11pt, weight: "bold", fill: rgb("#303030"))[#num · #who] \
+  #text-body
+]
+
+#notes-title
+
+#v(4pt)
+#note(
+  [1],
+  [Singing Voice Separation via Robust PCA],
+  [Amir],
+  [0:12 target · 0:00–0:12 on the clock],
+  17,
+  [Face the room. Start the clock on the first word.],
+  [Can we separate a singer from a band using just one recording? We tried a matrix model.],
+)
+
+#note(
+  [2],
+  [One mixture, two sources],
+  [Amir],
+  [0:28 target · 0:12–0:40 on the clock],
+  43,
+  [Point to M, then L and S. Hand over to Oleg.],
+  [Imagine a guitar repeating a chord while the singer changes notes. M shows which frequencies are strong at each moment. We call the repeating part L and use it for the backing. We use the sparse part S for vocals. Over to Oleg.],
+)
+
+#note(
+  [3],
+  [Can the solver finish and still get the split wrong?],
+  [Oleg],
+  [0:46 target · 0:40–1:26 on the clock],
+  72,
+  [Point to the two counts, then the spike example.],
+  [Before trying music, we made mixtures where we knew the answer. Our solver, called IALM, alternates between finding repeating patterns and picking out individual entries. It uses the mismatch to correct the next round. In nine runs, eight passed both stopping checks, but only six recovered both parts. Why? A single spike fits either part. We put it in L. The solver put it in S. Can we speed up each round?],
+)
+
+#note(
+  [4],
+  [Can we speed up singular value thresholding (SVT)?],
+  [Oleg],
+  [0:45 target · 1:26–2:11 on the clock],
+  70,
+  [Point first to the bars, then below them. Hand over to Amir.],
+  [Partial SVD seeks only the leading directions. Randomized SVD samples a smaller space and works there. On this synthetic matrix, one thresholding call was about six times faster with the sketch. But our rank stays fixed. We can miss a mode above the threshold, or get its direction wrong. Then even cheap updates can need more sweeps. Here the randomized solver hit its limit. Amir will change what we shrink.],
+)
+
+#note(
+  [5],
+  [Weighted RPCA shrinks each singular value differently],
+  [Amir],
+  [0:29 target · 2:11–2:40 on the clock],
+  42,
+  [Point to the inverse weight and then L = 0. Hand over to Olesia.],
+  [A smaller weight lets a strong mode keep more energy. The formula solves one fixed-weight step. Refreshing the weights gives a nonconvex problem. Here even a constant matrix went entirely into the sparse part. Olesia will show how we get sound back.],
+)
+
+#pagebreak()
+#note(
+  [6],
+  [From a magnitude decomposition back to sound],
+  [Olesia],
+  [0:32 target · 2:40–3:12 on the clock],
+  52,
+  [Point to the mask denominator and then to the lower spectrogram.],
+  [We keep the complex spectrogram and separate its magnitude. After we restore the original units, each bin gets a vocal share and a remaining share for the backing. Both use the mixture phase. Adding the outputs gives the mixture back within rounding error. To judge the split itself, we need reference recordings.],
+)
+
+#note(
+  [7],
+  [Separation quality varied across recordings],
+  [Olesia],
+  [0:34 target · 3:12–3:46 on the clock],
+  50,
+  [Indicate the left and right tables separately. Hand over to Amir.],
+  [An up arrow means better than the mixture. A down arrow means worse. We checked both validation tracks in our DSD100 subset. On MUSDB18 we compared four settings on the same six unseen clips. Each row gives the medians. Both sources scored below zero in every setting. Amir compared runtimes.],
+)
+
+#note(
+  [8],
+  [Input scaling changed the time to stop],
+  [Amir],
+  [0:37 target · 3:46–4:23 on the clock],
+  59,
+  [Trace the time and stopping-count columns together. Signal Olesia to ready the phone.],
+  [All four rows used full SVD. The baseline hit four thousand sweeps on five clips. With RMS normalization, the same numerical tolerance makes the dual test easier to pass. Scaling frequency rows also changes the objective. So the shorter times describe these settings. A fair speed comparison also needs checks on achieved accuracy. Now listen to one validation example.],
+)
+
+#note(
+  [9],
+  [Live Audio Demonstration],
+  [Olesia],
+  [0:35 target · 4:23–4:58 on the clock],
+  22,
+  [Keep slide 9 on screen. Disable autoplay and keep the phone volume fixed. Point to the left waveform.],
+  [First, the original mixture.],
+)
+
+#block(
+  width: 100%,
+  inset: (x: 18pt, y: 2pt),
+)[
+  #text(size: 9.5pt, style: "italic", fill: muted)[
+    [Play 01-original-mixture.wav from 0:00 through 0:08. Let it finish. Point right.]
+  ]
+  #v(2pt)
+  #text(size: 10.5pt)[Now the estimated voice.]
+  #v(2pt)
+  #text(size: 9.5pt, style: "italic", fill: muted)[
+    [Play 02-estimated-vocals.wav from 0:00 through 0:08 at the same volume. Let it finish.]
+  ]
+  #v(2pt)
+  #text(
+    size: 10.5pt,
+  )[Some backing still leaks through, and the voice can sound thin. Kirill will close.]
+]
+
+#note(
+  [10],
+  [What did we learn beyond the original paper?],
+  [Kirill],
+  [0:22 target · 4:58–5:20 on the clock],
+  32,
+  [Point to the SVD comparison, then advance to the team.],
+  [We took the paper’s separation idea and tested what happens when we change the solver. One step ran six times faster, but the whole solve could still take longer. Here’s our team.],
+)
+
+#note(
+  [11],
+  [Team contributions],
+  [Kirill],
+  [0:10 target · 5:20–5:30 on the clock],
+  15,
+  [Stop on slide 11. Open a backup only if a question calls for it.],
+  [These four parts came together in one pipeline. Thank you. What questions do you have?],
+)
+
+#pagebreak()
+#let h(body) = text(size: 13pt, weight: "bold", fill: blue, body)
+#h[Timing check]
+#v(2pt)
+#table(
+  columns: (auto, auto, auto, auto),
+  inset: (x: 8pt, y: 4pt),
+  align: (left, left, left, left),
+  stroke: none,
+  fill: (col, row) => if row == 0 { tint },
+  [*Speaker*], [*Slides*], [*Spoken words*], [*Target including cues*],
+  [Amir], [1, 2, 5, 8], [161], [1:46],
+  [Oleg], [3, 4], [142], [1:31],
+  [Olesia], [6, 7, 9], [124], [1:41],
+  [Kirill], [10, 11], [47], [0:32],
+  [*Team*], [*1–11*], [*474*], [*5:30*],
+)
+#v(4pt)
+#text(size: 9.5pt, fill: muted)[
+  At 110 wpm the words take about 4:19. The two WAVs take 0:16. That leaves about
+  0:55 for pointing, pauses, taps and handoffs. At 105–115 wpm, speech alone takes
+  4:07–4:31. Timings are estimates. Use the cumulative marks for rehearsal.
+]
+
+#v(6pt)
+#h[If time is short]
+#parbreak()
+#text(
+  size: 9.5pt,
+)[Use the replacement for the speaker's current turn. Keep the two audio files intact.]
+#v(3pt)
+#table(
+  columns: (auto, 1fr),
+  inset: (x: 6pt, y: 4pt),
+  align: (left + top, left + top),
+  stroke: none,
+  fill: (col, row) => if row == 0 { tint },
+  [*Turn*], [*Replacement*],
+  [Amir, 1–2],
+  [“We separate one recording by treating repeated backing as low rank and local vocal energy as sparse. M is the spectrogram, L the backing, S the voice. Oleg will show how we solve that model.”],
+
+  [Oleg, 3–4],
+  [“We shrink singular values and entries. Eight runs passed our checks, but only six recovered both originals. A sketch made one synthetic call six times faster. In the full solve it missed the stopping target. Amir will explain weighting.”],
+
+  [Amir, 5],
+  [“Weights let strong modes shrink less. Poor settings can send even a constant matrix into the sparse part. Olesia will show the audio pipeline.”],
+
+  [Olesia, 6–7],
+  [“The two masks share the mixture phase. Their outputs add up, but quality varies. Track fifty five improved. Both held-out medians were negative. Amir compared the runtimes.”],
+
+  [Amir, 8],
+  [“Five baselines hit the cap. RMS changes the stopping scale and row scaling changes the objective. Here is one listening example.”],
+
+  [Olesia, 9],
+  [“Mixture.” [Play file 01 for eight seconds.] “Estimated voice.” [Play file 02 for eight seconds.] “Some backing remains. Kirill?”],
+
+  [Kirill, 10–11],
+  [“Our strongest speed result is for synthetic thresholding. The source paper's full gammatone system remains out of scope; our audio comparison of backends and weighting is open. These are our contributions. Thank you.”],
+)
+
+#v(6pt)
+#h[Backup slides · only if asked]
+#v(2pt)
+#backup-note(
+  [12],
+  [Oleg],
+  [With exact leading triplets, only discarded values above the threshold contribute to SVT error. A randomized sketch can also give inaccurate directions for values it keeps. In the two-block example the residual was nearly zero, yet the capped split cost forty and the full solution cost thirty-six.],
+)
+#backup-note(
+  [13],
+  [Amir (Oleg for the residual)],
+  [Fix the row weights. The RMS-normalized input is larger by the square root of the number of entries. With our initialization the dual statistic falls by that factor along corresponding sweeps. To keep the test equivalent we would divide its tolerance by the same factor. The benchmark kept it fixed.],
+)
+#backup-note(
+  [14],
+  [Kirill],
+  [The first column gives the numerical methods and the audio paper. The second points to our records. Li and colleagues use a gammatone filterbank, harmonic masking and voice activity detection. We implemented weighted shrinkage and classical RPCA in our STFT pipeline; the held-out benchmark used classical RPCA throughout.],
+)

@@ -1,29 +1,3 @@
-// slides.typ — starter deck: Singing Voice Separation via Robust PCA
-// Course project, Numerical Linear Algebra (Skoltech).
-//
-// This is an editable skeleton, not a finished talk. Every claim that still
-// needs data is marked TODO (red) and no experimental numbers are invented.
-//
-// Compile from this directory:
-//   typst compile slides.typ
-// or with a watch loop:
-//   typst watch slides.typ
-//
-// Slide order:
-//   1  title
-//   2  motivation
-//   3  problem formulation
-//   4  RPCA / IALM
-//   5  weighted RPCA (Li et al., 2023)
-//   6  randomized SVD
-//   7  Lean 4 verification (small verified kernel + roadmap)
-//   8  experiment design
-//   9  metrics
-//  10  team plan
-//  11  risks
-//  12  conclusion
-//  13  references
-
 #import "skoltech-slides.typ": *
 
 #show: skoltech-slides.with(
@@ -31,248 +5,442 @@
   project-long: "Singing Voice Separation via Robust PCA",
   course: "Numerical Linear Algebra",
   affiliation: "Skoltech",
-  author: "Vocal separation team",
-  date: "2026",
+  author: "Amir · Kirill · Oleg · Olesia",
+  date: "17 December 2026",
 )
 
-// Compact gloss under a formula.
-#let gloss(body) = align(center, text(size: 18pt, fill: rgb("#4A4A4A"), body))
+#let muted = rgb("#414755")
+#let tint = rgb("#eff1ff")
+#let head(body) = text(size: 28pt, weight: "bold", fill: skoltech-blue, body)
+#let caption(body) = text(size: 21pt, fill: muted, body)
+#let display(body) = {
+  show math.equation.where(block: true): set text(size: 34pt)
+  body
+}
+#let split(
+  a,
+  b,
+  widths: (1fr, 1fr),
+) = grid(columns: widths, column-gutter: 46pt, align: top, a, b)
+#let data-table(widths, ..cells) = {
+  set text(size: 25pt)
+  table(
+    columns: widths, stroke: none, inset: (x: 12pt, y: 13pt),
+    align: (col, row) => if col == 0 { left + horizon } else {
+      right + horizon
+    },
+    fill: (col, row) => if row == 0 { tint },
+    ..cells,
+  )
+}
+#let result-line(body) = block(
+  width: 95%,
+  inset: (left: 15pt, y: 5pt),
+  stroke: (left: 4pt + skoltech-blue),
+  text(size: 27pt, body),
+)
+#let lead(body) = block(width: 94%, text(size: 24pt, fill: muted, body))
 
-// Slightly smaller display maths for long lines.
-#let eq(body) = align(center, text(size: 31pt, body))
-
-// ===========================================================================
-// 1 — title
 #title-slide(
-  title: [Vocal and Accompaniment Separation],
-  subtitle: [Singing Voice Separation via Robust Principal Component Analysis],
+  title: [Singing Voice Separation via Robust PCA],
+  subtitle: [#block(width: 74%)[
+    #text(
+      fill: ink,
+      size: 29pt,
+    )[Can we split one mono recording into two tracks: the singer and the backing band?]
+    #v(12pt)
+    #text(
+      fill: muted,
+    )[We test how well robust PCA separates them without training data and how long it takes.]
+  ]],
 )
 
-// ===========================================================================
-// 2 — motivation
-#slide(title: [Why Separate Vocals and Music])[
-  - Input: a single mono recording — a mixture of vocals and instrumental accompaniment
-  - Output: an estimate of the vocal track (and, optionally, the accompaniment)
-  - Applications: karaoke, remixes, transcription, performance analysis
-  - Classical source separation methods require multiple channels
-    or a trained model
-  #v(10pt)
-  #keybox(title: [Key Idea of RPCA])[
-    In the spectrogram, the accompaniment repeats and is well described by a
-    low-rank matrix, while the vocals are sparse.
-  ]
-  #v(8pt)
-  #gloss[We need a training-free method with an interpretable linear-algebraic model]
-]
-
-// ===========================================================================
-// 3 — problem formulation
-#slide(title: [Problem Formulation])[
-  Let $V in RR^(m times n)$ be the magnitude spectrogram of the mixture
-  (frequency $times$ time). We seek the decomposition
-  #v(4pt)
-  #eq[$ V = L + S, $]
-  #gloss[$L$ — low-rank accompaniment matrix; $S$ — sparse vocal matrix]
-  #v(10pt)
-  #eq[$ min_(L,S) norm(L)_* + lambda norm(S)_1 quad "s.t." quad V = L + S $]
-  #gloss[$norm(dot)_*$ — nuclear norm (sum of singular values); $norm(dot)_1$ — sum of absolute values]
-  #v(8pt)
-  - Typical choice: $lambda = 1 \/ sqrt(max(m, n))$
-  - After decomposition: a mask from $S$, inverse STFT, signal estimate
-  - #note[TODO: fix the STFT parameters (window, hop, $n_("fft")$)]
-]
-
-// ===========================================================================
-// 4 — RPCA / IALM
-#slide(title: [RPCA and the IALM Algorithm])[
-  The RPCA problem is convex but contains nonsmooth norms. We solve it via the
-  augmented Lagrangian:
-  #v(2pt)
-  #eq[$
-    cal(L)_mu (L,S,Y) = norm(L)_* + lambda norm(S)_1 + <Y, V - L - S> + frac(mu, 2) norm(V - L - S)_F^2
-  $]
-  #v(4pt)
-  IALM: alternate two proximal steps and update the multiplier
-  #v(2pt)
-  #eq[$ L_(k+1) = cal(S)_(1\/mu_k)(V - S_k + Y_k\/mu_k) $]
-  #eq[$ S_(k+1) = cal(T)_(lambda\/mu_k)(V - L_(k+1) + Y_k\/mu_k) $]
-  #eq[$ Y_(k+1) = Y_k + mu_k (V - L_(k+1) - S_(k+1)) $]
-  #v(4pt)
-  #gloss[$cal(S)_tau$ — singular value shrinkage (SVT), $cal(T)_tau$ — soft-thresholding]
-]
-
-// ===========================================================================
-// 5 — weighted RPCA
-#slide(title: [Weighted RPCA: Li et al. (2023)])[
-  Plain RPCA confuses vocals with loud drums and reverberation.
-  Li et al. add weights from an auditory model and a vocal detector:
-  #v(4pt)
-  #eq[$
-    min_(L,S) norm(L)_* + lambda norm(W dot S)_1 quad "s.t." quad V = L + S
-  $]
-  #gloss[$W$ — weight matrix; $dot$ — elementwise product]
-  #v(8pt)
-  - Weights are built from a gammatone filterbank (cochleagram) and vocal activity
-    detection (VAD)
-  - In regions of likely vocals, the weight is adjusted so as not to penalize
-    useful sparse structure
-  - Additionally: coalescent masking on the gammatone representation
-  - #note[TODO: reproduce the exact weight formula and mask order from the paper]
-]
-
-// ===========================================================================
-// 6 — randomized SVD
-#slide(title: [Randomized SVD for Speedup])[
-  Each IALM iteration needs an SVD of the $m times n$ matrix for SVT.
-  A full SVD costs $O(m n min(m, n))$ — expensive for long tracks.
-  #v(6pt)
-  The randomized range finder idea:
-  #v(2pt)
-  #eq[$ Omega in RR^(n times (k+p)), quad Y = (V V^T)^q V Omega $]
-  #eq[$ Q = op("qr")(Y), quad B = Q^T V, quad B = U_B Sigma_B V_B^T $]
-  #gloss[Approximate SVD: $L approx Q U_B Sigma_B V_B^T$; keep only the $k$ leading components]
-  #v(6pt)
-  - Complexity $O(m n k)$ instead of a full SVD; memory $O((m+n)k)$
-  - $p$ — oversampling, $q$ — number of power iterations
-  - #note[TODO: compare accuracy and runtime against a full SVD on real spectrograms]
-]
-
-// ===========================================================================
-// 7 — Lean 4 verification (small exact-arithmetic kernel + roadmap)
-#slide(title: [Verification in Lean 4])[
-  #grid(
-    columns: (1fr, 1fr),
-    column-gutter: 36pt,
-    [
-      *Already proved in `proofs/`*
-      - $cal(S)_0(x)=x$ for the integer model
-      - Residual is zero $arrow.l.r.double m=l+s$
-      - Additional weights and masks preserve the mixture
-    ],
-    [
-      *Scope and Limits*
-      - These are exact scalar statements, not full RPCA/SVD
-      - Lean does not prove `f32`/`f64` behavior
-      - Matrix-level results, SVT, and convergence are roadmap
-    ],
-  )
-  #v(10pt)
-  - Local audit: `make lean` → `lake build` + `#print axioms`
-  - `sorry` and project-declared `axiom` are forbidden in the sources
-  - #note[TODO: wire the audit into CI; it currently runs locally]
-]
-
-// ===========================================================================
-// 8 — experiment design
-#slide(title: [Experiment Plan])[
-  #grid(
-    columns: (1fr, 1fr),
-    column-gutter: 36pt,
-    [
-      *Data*
-      - Public datasets: ccMixter, DSD100
-      - #note[TODO: choose a subset of tracks and the split]
-      - Mono, uniform sampling rate
-      - #note[TODO: specify the sample rate]
-    ],
-    [
-      *Pipeline*
-      - STFT $arrow.r$ magnitude $arrow.r$ RPCA
-      - Mask $arrow.r$ inverse STFT
-      - Baselines: RPCA, weighted RPCA
-      - #note[TODO: add an oracle mask / IRM as an upper bound]
-    ],
-  )
-  #v(10pt)
-  - Protocol: track-level split, no leakage between train/val/test
-  - All methods receive identical STFT parameters and postprocessing
-  - #note[TODO: fix the IALM iteration budget and stopping criterion]
-]
-
-// ===========================================================================
-// 9 — metrics
-#slide(title: [Quality Metrics])[
-  We evaluate the reconstructed signal $hat(s)$ against the clean $s$:
-  #v(4pt)
-  #eq[$ "SDR" = 10 log_10 frac(norm(s)^2, norm(s - hat(s))^2) $]
-  #v(2pt)
-  #gloss[SDR — overall error; SIR — interference; SAR — artifacts; SI-SDR — scale-invariant variant]
-  #v(8pt)
-  - BSS Eval: SDR, SIR, SAR (higher is better)
-  - SI-SDR is convenient when the estimate's loudness is arbitrary
-  - Additionally: subjective evaluation or MUSHRA, when possible
-  - #note[TODO: results table; there are no numbers yet and none are invented]
-]
-
-// ===========================================================================
-// 10 — team plan
-#slide(title: [Team and Work Plan])[
-  *Roles (A/O/L/K; names to be confirmed)*
-  - A — weighted RPCA, stability, ablations, Lean 4, and proof audit
-  - O — classical RPCA and full/partial/randomized/adaptive SVD
-  - L — STFT/masks, data, metrics, gammatone/harmonic/VAD, and listening checks
-  - K — integration, controlled benchmarks, reproducibility, report, slides, and plan
-  #v(10pt)
-  *Schedule (12 weeks; details in `planning/`)*
-  - Weeks 1–4: data, STFT, metrics, RPCA baseline
-  - Weeks 5–8: weighted RPCA, SVD speedup, Lean kernel
-  - Weeks 9–10: robustness, benchmark, and ablation
-  - Weeks 11–12: reproduction, audit, report, and defense
-]
-
-// ===========================================================================
-// 11 — risks
-#slide(title: [Risks and Mitigations])[
-  - *The low-rank assumption breaks* (drums, reverberation)
-    $arrow.r$ weights, robust norms, preprocessing
-  - *Choosing the rank and $lambda$* $arrow.r$ validation on held-out tracks,
-    parameter grid
-  - *Randomized SVD error* $arrow.r$ oversampling, power iterations,
-    residual monitoring
-  - *Incomparable evaluation* $arrow.r$ unified preprocessing, BSS Eval + SI-SDR
-  - *Compute time* $arrow.r$ randomized SVD, STFT caching, GPU
-  - #note[TODO: update after the first measurements]
-]
-
-// ===========================================================================
-// 12 — conclusion
-#slide(title: [Expected Outcome])[
-  #keybox(title: [Project Goal])[
-    A working implementation of RPCA and weighted RPCA for single-channel
-    singing voice separation, accelerated by randomized SVD, with an honest
-    comparison on SDR/SI-SDR.
-  ]
+#slide(title: [One mixture, two sources])[
+  #lead[Imagine a guitar repeating a chord while the singer changes notes. What would that look like in a matrix?]
   #v(12pt)
-  - Linear-algebraic model: low-rank accompaniment + sparse vocals
-  - IALM provides a practical algorithm; SVT is the key computational step
-  - Weighted RPCA adds acoustic weights; randomized SVD reduces the cost
-  #v(10pt)
-  #note[TODO: fill in the final numbers and conclusions after the experiments]
+  #head[$M$ — the recording we have]
+  #v(5pt)
+  The magnitude spectrogram $M = abs("STFT"(x))$ shows how strong each frequency is over time. Each column is one short moment. Each row is one frequency band.
+  #v(16pt)
+  #split(
+    [
+      #head[$L$ — repeating patterns]
+      #v(5pt)
+      The chord produces similar columns. We use this *low-rank* part to estimate the backing.
+    ],
+    [
+      #head[$S$ — isolated details]
+      #v(5pt)
+      The singer’s notes may stand out in just a few cells. We use this *sparse* part to estimate the voice.
+    ],
+  )
+  #v(14pt)
+  #display[$
+    min_(L,S) norm(L)_* + lambda norm(S)_1 quad "subject to" quad M = L + S
+  $]
+  #caption[Principal component pursuit (PCP) favors low rank in $L$ and sparsity in $S$. We choose $lambda = 1 slash sqrt(max(m, n))$ for an $m times n$ matrix.]
 ]
 
-// ===========================================================================
-// 13 — references
-#slide(title: [References])[
-  #set text(size: 19pt)
-  #set par(leading: 0.62em)
-  #enum(
-    indent: 1.2em,
-    spacing: 0.8em,
+#slide(title: [Can the solver finish and still get the split wrong?])[
+  #lead[We made our own mixtures by adding two known matrices. That let us check each answer against the originals.]
+  #v(14pt)
+  #split(
     [
-      F. Li, Y. Hu, L. Wang. Unsupervised Single-Channel Singing Voice
-      Separation with Weighted Robust Principal Component Analysis Based on
-      Gammatone Auditory Filterbank and Vocal Activity Detection.
-      *Sensors*, 23(6):3015, 2023.
-      DOI: #link("https://doi.org/10.3390/s23063015")[10.3390/s23063015]
+      #head[How we split the mixture]
+      #v(6pt)
+      *IALM* (Inexact Augmented Lagrange Multiplier) solves the problem on slide 2 by repeating three steps:
+
+      *1. Estimate $L$.* Shrink the singular values to keep the strongest patterns.
+
+      *2. Estimate $S$.* Shrink individual entries so small ones become zero.
+
+      *3. Correct the mismatch.* Feed $M - L - S$ back into the next round.
     ],
     [
-      E. J. Candès, X. Li, Y. Ma, J. Wright. Robust Principal Component
-      Analysis? *Journal of the ACM*, 58(3):1–37, 2011.
+      #head[What happened in nine runs?]
+      #v(6pt)
+      We ran three random examples, three scale checks, two ambiguous splits and one run limited to five rounds.
+
+      *8 of 9* passed both checks: the sum fit $M$ and the scaled change in $S$ was small.
+
+      *6 of 9* recovered both originals with less than 0.01% relative error in each.
+
+      #caption[The five-round run stopped too early.]
+    ],
+  )
+  #v(12pt)
+  #result-line[Why the gap? A single spike is both low rank and sparse. The solver put it in $S$, even though we put it in $L$.]
+]
+
+#slide(title: [Can we speed up singular value thresholding (SVT)?])[
+  #lead[Thresholding took about 95% of the time on our audio clips. Would a faster step also speed up the whole solve?]
+  #split(
+    [
+      #head[Two fixed-rank alternatives]
+      #v(5pt)
+      *Partial SVD:* compute leading triplets iteratively.
+
+      *Randomized SVD:* sketch the range, refine it with power iterations, factor the projection.
+
+      *Fixed cap:* cover every value above $tau$ and check retained triplet accuracy.
     ],
     [
-      N. Halko, P.-G. Martinsson, J. A. Tropp. Finding Structure with
-      Randomness: Probabilistic Algorithms for Constructing Approximate
-      Matrix Decompositions. *SIAM Review*, 53(2):217–288, 2011.
+      #head[Time per synthetic SVT call ↓]
+      #v(4pt)
+      #caption[$384 times 768$, rank 10, six survivors. Median of five calls.]
+      #v(8pt)
+      #grid(
+        columns: (auto, 1fr, auto),
+        column-gutter: 12pt,
+        row-gutter: 15pt,
+        align: (left + horizon, left + horizon, right + horizon),
+        [Full],
+        rect(width: 100%, height: 15pt, fill: rgb("#606879"), stroke: none),
+        [50.54 ms],
+
+        [Partial],
+        rect(width: 27.46%, height: 15pt, fill: skoltech-navy, stroke: none),
+        [13.88 ms],
+
+        [Randomized],
+        rect(width: 16.42%, height: 15pt, fill: skoltech-blue, stroke: none),
+        [*8.30 ms*],
+      )
+      #v(6pt)
+      #caption[Both caps = 6. Full / randomized = *6.09×*.]
+    ],
+  )
+  #v(8pt)
+  #result-line[Whole solve on a $48 times 64$ draw: full SVD converged in *39 sweeps (17 ms)*. At cap~3, randomized hit the *100-sweep limit (40 ms)*.]
+]
+
+#slide(title: [Weighted RPCA shrinks each singular value differently])[
+  #lead[Can we preserve strong patterns by shrinking them less? We tested this idea on a matrix with a constant value.]
+  #split(
+    [
+      #head[With weights fixed for one sweep]
+      #v(4pt)
+      Weighted penalty $sum_i w_i sigma_(i) (L)$, largest singular value first.
+      #display[$ 0 <= w_1 <= dots <= w_d, quad d = min(m, n) $]
+      #display[$ hat(sigma)_i = max(sigma_(i) (A) - w_i slash mu, 0) $]
+      Global proximal solution for fixed, ordered weights. Unit weights give classical SVT.
+    ],
+    [
+      #head[Refreshing the weights]
+      #v(4pt)
+      #display[$
+        w_i^("next") = C / (sigma_(i) (L^+) + epsilon), quad C, epsilon > 0
+      $]
+      Large modes shrink less. Refreshing weights makes the outer iteration nonconvex.
+
+      *All-sparse outcome.* With $M_(i j) = 1/8$ ($8 times 8$), $C=8$ and $epsilon=10^(-6)$: *$L=0$, $S=M$*.
+    ],
+  )
+  #v(14pt)
+  #result-line[Full SVD only. Classical versus weighted audio quality remains untested.]
+]
+
+#slide(title: [From a magnitude decomposition back to sound])[
+  #lead[The split tells us how much of each time-frequency cell to give to the singer. We give the rest to the backing.]
+  #split(
+    [
+      #head[Analysis and synthesis]
+      #v(4pt)
+      #display[$ X = "STFT"(x), quad M = abs(X) $]
+      Optionally scale rows, normalize $M$, then solve PCP.
+
+      Restore component units before masking.
+      #display[$
+        W_v = abs(S)^p / (abs(S)^p + abs(L)^p + epsilon), quad W_a = 1 - W_v
+      $]
+      Invert each masked complex STFT. Complementary masks preserve the mixture up to floating-point error.
+    ],
+    [
+      #image("assets/demo-055-spectrograms.png", width: 100%)
+      #caption[Track 055, 30–38 s, shared dB reference.]
+    ],
+    widths: (1.02fr, 1fr),
+  )
+]
+
+#slide(title: [Separation quality varied across recordings])[
+  #lead[Both tables show the change in SI-SDR (dB) relative to using the original mixture as the estimate for each source.]
+  #caption[↑ Positive: better than the mixture     •     0 dB: no change     •     ↓ Negative: worse than the mixture]
+  #v(8pt)
+  #split(
+    [
+      #head[DSD100: check the pipeline]
+      #v(4pt)
+      #caption[Our subset has two validation tracks and two reserved for testing. We checked both validation tracks separately.]
+      #v(6pt)
+      #data-table(
+        (1fr, auto, auto),
+        [*Track*],
+        [*Vocals*],
+        [*Accomp.*],
+        [055],
+        [↑ +3.581],
+        [↑ +2.716],
+        [081],
+        [↑ +0.038],
+        [↓ −1.804],
+      )
+      #v(6pt)
+      On 055 both estimates improved. On 081 the vocal score barely changed.
+    ],
+    [
+      #head[MUSDB18: compare four settings]
+      #v(4pt)
+      #caption[We ran each setting on the same six unseen clips (6 s each). Each row shows the median across those clips.]
+      #v(6pt)
+      #data-table(
+        (1fr, auto, auto),
+        [*Norm / row scaling*],
+        [*Vocals*],
+        [*Accomp.*],
+        [Frobenius / none],
+        [↓ −0.451],
+        [↓ −3.005],
+        [Frobenius / clipped],
+        [↓ −0.498],
+        [↓ −2.924],
+        [RMS / none],
+        [↓ −0.451],
+        [↓ −3.005],
+        [RMS / clipped],
+        [↓ −0.498],
+        [↓ −2.925],
+      )
+      #v(6pt)
+
+    ],
+  )
+  #v(6pt)
+  #result-line[On MUSDB18, both medians were below zero in every setting.]
+]
+
+#slide(title: [Input scaling changed the time to stop])[
+  #lead[These are the same six MUSDB18 clips. Does a shorter runtime mean we solved the same problem faster?]
+  #caption[Classical RPCA, full SVD and soft masks. Median separation time, one run per cell. Cap: 4,000 sweeps.]
+  #v(12pt)
+  #data-table(
+    (1.25fr, 1fr, 1fr, 1fr, 1.15fr),
+    [*Configuration*],
+    [*Row scaling*],
+    [*Scalar norm*],
+    [*Time ↓*],
+    [*Converged ↑*],
+    [base],
+    [None],
+    [Frobenius],
+    [69.74 s],
+    [1 / 6],
+    [plain_clipped],
+    [Clipped],
+    [Frobenius],
+    [40.05 s],
+    [6 / 6],
+    [rms_base],
+    [None],
+    [RMS],
+    [8.46 s],
+    [6 / 6],
+    [rms_clipped],
+    [Clipped],
+    [RMS],
+    [6.22 s],
+    [6 / 6],
+  )
+  #v(11pt)
+  #result-line[Base hit the cap on *5/6 clips*. RMS relaxes the effective dual test. Clipped row scaling changes the PCP objective.]
+  #v(6pt)
+  #caption[Base / RMS time ratios: 8.25× and 11.2×. Matched-tolerance speedup remains unmeasured.]
+]
+
+#slide(title: [Live Audio Demonstration])[
+  #lead[Listen for two things: how much of the band remains, and whether the singer still sounds natural.]
+  #text(size: 34pt, weight: "bold")[Angels In Amplifiers, #emph[I'm Alright]]
+  #v(6pt)
+  #caption[Selected listening example from DSD100 validation track 055, 00:30–00:38.]
+  #v(16pt)
+  #grid(
+    columns: (1fr, 1fr),
+    align: center,
+    head[Original Mixture], head[Estimated Vocals],
+  )
+  #v(5pt)
+  #image("assets/demo-055-waveforms.png", width: 96%)
+  #v(9pt)
+  #block(
+    width: 86%,
+  )[#caption[Same interval and playback gain. Classical full SVD, RMS normalization, soft mask.]]
+]
+
+#slide(title: [What did we learn beyond the original paper?])[
+  #lead[Li, Hu & Wang (2023) used a gammatone filterbank, harmonic masks and voice activity detection. We kept the RPCA and masking idea, but used a Fourier spectrogram instead of reproducing their full system.]
+  #v(15pt)
+  #grid(
+    columns: (auto, 1fr),
+    column-gutter: 30pt,
+    row-gutter: 24pt,
+    head[Our question],
+    [Which numerical choices change the speed or reliability of the split?],
+
+    head[Recovery tests],
+    [Two runs passed both stopping checks but returned the wrong components.],
+
+    head[SVD comparison],
+    [Randomization made one synthetic thresholding step *6.09× faster*. In a separate test, a low rank limit kept the solver from converging in time.],
+
+    head[Audio benchmark],
+    [Scaling changed when classical RPCA stopped. Neither source beat the mixture at the median in any of the four settings.],
+
+    head[Still open],
+    [Compare weighted RPCA and the SVD methods on the same recordings at matched accuracy.],
+  )
+]
+
+#slide(title: [Team contributions])[
+
+  #v(14pt)
+  #grid(
+    columns: (auto, 1fr),
+    column-gutter: 35pt,
+    row-gutter: 34pt,
+    head[Oleg],
+    [Classical IALM, planted recovery, partial and randomized SVD, numerical diagnostics.],
+
+    head[Amir],
+    [Fixed-weight and reweighted RPCA, input normalization and frequency-row scaling.],
+
+    head[Olesia],
+    [DSD100 splits and manifest, STFT, masks, evaluation, validation runs and initial deck.],
+
+    head[Kirill], [End-to-end pipeline and the held-out MUSDB18 benchmark.],
+  )
+]
+
+#backup-slide(title: [Which SVT errors can the solver detect?])[
+  #lead[A small reconstruction error can hide a missing singular direction.]
+  For the *exact* leading rank-$r$ truncation $A_r$, discarded modes give the identity
+  #display[$
+    norm(D_(tau) (A) - D_(tau) (A_r))_F^2 = sum_(i>r) max(sigma_(i) (A)-tau, 0)^2.
+  $]
+  A sketch can also perturb retained triplets. On a slowly decaying spectrum, cap 8 and eight extra columns gave 4.95–7.72% relative SVT error with one power iteration and 1.03–1.46% with two (three seeds).
+  #v(10pt)
+  #grid(
+    columns: (auto, 1fr),
+    column-gutter: 20pt,
+    row-gutter: 14pt,
+    [*inexact_svt*],
+    [Both outer tests passed, but at least one sweep had known insufficient rank.],
+
+    [*unverified_svt*],
+    [Both passed, with no known insufficiency. Coverage or randomized proximal accuracy remained unresolved on at least one sweep.],
+
+    [*max_iterations*],
+    [The solver used its sweep budget before meeting both outer tests.],
+  )
+  #v(12pt)
+  #result-line[Two-block example, partial cap 1: primal residual $8.57 times 10^(-16)$, feasible cost 40. Full SVD reached cost 36. A small residual alone cannot identify the split.]
+]
+
+#backup-slide(title: [Why the RMS dual tolerance changes])[
+  #lead[The same numerical tolerance can be easier to meet after rescaling the input.]
+  #split(
+    [
+      #head[Scalar normalization]
+      #v(4pt)
+      Fix the row weights. RMS normalization multiplies the unit-Frobenius input by $g=sqrt(m n)$.
+      #display[$ d_k = mu_k norm(S_(k+1)-S_k)_F / norm(M)_F $]
+      With default initialization, $mu_0$ falls by $g$. Along corresponding sweeps, $d_k$ also falls by $g$. Equivalent tolerances satisfy
+      #display[$ eta_("RMS") = eta_("Frob") / sqrt(m n) $]
+    ],
+    [
+      #head[What BENCH-01 measured]
+      #v(4pt)
+      All arms used $10^(-7)$ primal and $10^(-5)$ dual tolerances. When only the dual test passes, IALM multiplies $mu$ by 1.6 for the next sweep.
+
+      Row scaling by a positive diagonal $D$ effectively penalizes $norm(D L)_* + lambda norm(D S)_1$ in restored coordinates.
+
+      Complete SVT calls accounted for 94.4–95.3% of wall time (per-arm medians, field `svd_seconds`).
+    ],
+  )
+  #v(12pt)
+  #caption[Six clips, 0–6 s. Hann 512, hop 256, mask power 1, one pinned CPU core.]
+]
+
+#backup-slide(title: [References and experiment records])[
+  #lead[The papers describe the methods. The experiment files contain our measurements.]
+  #split(
+    [
+      #head[Methods]
+      #v(5pt)
+      Candès, Li, Ma & Wright (2011). #emph[Robust Principal Component Analysis?]
+
+      Lin, Chen & Ma (2010). #emph[The Augmented Lagrange Multiplier Method for Exact Recovery of Corrupted Low-Rank Matrices.]
+
+      Halko, Martinsson & Tropp (2011). #emph[Finding Structure with Randomness.]
+
+      Gu et al. (2017), weighted nuclear norm minimization. Li, Hu & Wang (2023), singing voice separation, #emph[Sensors] 23, 3015.
+    ],
+    [
+      #head[Committed artifacts in experiments/]
+      #v(5pt)
+      *EXP-2026-12-13-rpca-02* \
+      Planted recovery and scaling · metrics.csv
+
+      *EXP-2026-12-14-svd-01* \
+      Truncation failures · outer.csv
+
+      *EXP-2026-12-16-rsvd-01* \
+      Operator and solver · timing.csv, outer.csv
+
+      *EXP-2026-12-14-eval-01-smoke* \
+      DSD100 validation · metrics.csv
+
+      *EXP-2026-12-16-bench-01* \
+      Held-out clips · per_track.json, summary.json
     ],
   )
 ]

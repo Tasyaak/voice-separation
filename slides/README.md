@@ -2,14 +2,16 @@
 
 ## Build the defense PDF
 
-From `slides/` run the following command with Typst 0.15.1. It compiles **defense.typ** to **slides.pdf**. The deck uses the local Skoltech theme, bundled Liberation Sans fonts and the figures in `assets/`. The earlier project-planning deck is `slides.typ`.
+From `slides/` run the following command with Typst 0.15.1. It compiles **slides.typ** to **slides.pdf**. The deck uses the local Skoltech theme, bundled Liberation Sans fonts and the figures in `assets/`.
 
 ```powershell
-typst compile --font-path fonts defense.typ slides.pdf
+typst compile --font-path fonts slides.typ slides.pdf
 ```
 
-From the repository root, `make slides` compiles `slides/defense.typ` to
-`slides/slides.pdf` with the bundled fonts.
+From the repository root, `make slides` compiles `slides/slides.typ` to
+`slides/slides.pdf` with the bundled fonts. `make speaker-notes` compiles the
+standalone rehearsal script `slides/speaker-notes.typ` to
+`slides/speaker-notes.pdf`.
 
 ## Six-minute defense slot
 
@@ -18,15 +20,15 @@ Target **5:30**, including two eight-second excerpts and speaker changes. Stop o
 | Slide | Speaker | Target | Cue |
 | --- | --- | ---: | --- |
 | 1. Singing Voice Separation via Robust PCA | Amir | 0:12 | Introduce the one-recording question. |
-| 2. One mixture, two sources | Amir | 0:28 | Identify the roles of the two penalties. |
-| 3. Classical IALM recovered both components in 6 of 9 cases | Oleg | 0:46 | Trace the updates, then distinguish stopping from recovery. |
+| 2. One mixture, two sources | Amir | 0:28 | Define M, L, S and identify the roles of the two penalties. |
+| 3. Can the solver finish and still get the split wrong? | Oleg | 0:46 | Explain IALM and the nine synthetic checks; distinguish stopping from recovery. |
 | 4. Can we speed up singular value thresholding (SVT)? | Oleg | 0:45 | Use the bars for one call and the bottom line for the entire solve. |
 | 5. Weighted RPCA shrinks each singular value differently | Amir | 0:29 | Contrast a fixed-weight step with the outer iteration. |
 | 6. From a magnitude decomposition back to sound | Olesia | 0:32 | Follow the magnitude and complex phase along their two paths. |
-| 7. Separation quality varied across recordings | Olesia | 0:34 | Compare each source with its own mixture baseline. |
+| 7. Separation quality varied across recordings | Olesia | 0:34 | Explain the two-track DSD100 smoke check vs six MUSDB18 clips; read ↑/↓ as better/worse. |
 | 8. Input scaling changed the time to stop | Amir | 0:37 | Read the time and stopping count together. |
 | 9. Live Audio Demonstration | Olesia | 0:35 | Play the two eight-second phone files at the same volume. |
-| 10. Conclusions and limitations | Kirill | 0:22 | State the open matched-accuracy comparison. |
+| 10. What did we learn beyond the original paper? | Kirill | 0:22 | Contrast the paper’s aim with our timing and recovery tests. |
 | 11. Team contributions | Kirill | 0:10 | Invite questions and hold this slide. |
 
 ## Reproduce the external listening example

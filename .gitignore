@@ -37,6 +37,8 @@ result-*
 /report/*.pdf
 /report/.typst-cache/
 /slides/*.pdf
+!/slides/speaker-notes.pdf
+!/slides/slides.pdf
 /slides/.typst-cache/
 
 # Secrets
