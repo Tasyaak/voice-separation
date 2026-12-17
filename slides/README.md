@@ -2,14 +2,14 @@
 
 ## Build the defense PDF
 
-From `slides/` run the following command with Typst 0.15.1. It compiles **defense.typ** to **defense.pdf**. The deck uses the local Skoltech theme, bundled Liberation Sans fonts and the figures in `assets/`. The earlier project-planning deck is `slides.typ`.
+From `slides/` run the following command with Typst 0.15.1. It compiles **defense.typ** to **slides.pdf**. The deck uses the local Skoltech theme, bundled Liberation Sans fonts and the figures in `assets/`. The earlier project-planning deck is `slides.typ`.
 
 ```powershell
-typst compile --font-path fonts defense.typ defense.pdf
+typst compile --font-path fonts defense.typ slides.pdf
 ```
 
 From the repository root, `make slides` compiles `slides/defense.typ` to
-`slides/defense.pdf` with the bundled fonts.
+`slides/slides.pdf` with the bundled fonts.
 
 ## Six-minute defense slot
 

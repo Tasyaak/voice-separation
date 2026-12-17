@@ -1,6 +1,6 @@
-# Generated report outputs (keep source assets in fonts/ and images/)
-/main.pdf
+# Built report deliverable is tracked; other scratch PDFs stay ignored.
 /*.pdf
+!/main.pdf
 /*.png
 
 # Typst/LSP scratch files, if any

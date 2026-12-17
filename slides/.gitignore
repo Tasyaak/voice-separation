@@ -1,3 +1,4 @@
-# Keep the slide source tree source-only.
+# The built defense deck is tracked; scratch PDFs and slide images stay ignored.
 /*.pdf
+!/slides.pdf
 /slide-*.png

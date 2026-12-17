@@ -15,7 +15,7 @@ help:
 	  'make plan                Regenerate planning/gantt.md and planning/kanban.md' \
 	  'make lean                Build Lean proofs and run sorry/axiom audit' \
 	  'make report              Compile report/main.typ to report/main.pdf' \
-	  'make slides              Compile slides/defense.typ to slides/defense.pdf' \
+	  'make slides              Compile slides/defense.typ to slides/slides.pdf' \
 	  'make data-fetch          Download LFS dataset archives into data/raw/' \
 	  'make data-extract        Extract data/raw archives into data/extracted/' \
 	  'make clean               Remove generated planning and Typst outputs'
@@ -60,7 +60,7 @@ report:
 	typst compile --font-path report/fonts report/main.typ report/main.pdf
 
 slides:
-	typst compile --root . --font-path slides/fonts slides/defense.typ slides/defense.pdf
+	typst compile --root . --font-path slides/fonts slides/defense.typ slides/slides.pdf
 
 data-fetch:
 	git lfs pull
