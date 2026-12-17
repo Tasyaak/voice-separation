@@ -25,7 +25,7 @@ Target **5:30**, including two eight-second excerpts and speaker changes. Stop o
 | 4. Can we speed up singular value thresholding (SVT)? | Oleg | 0:45 | Use the bars for one call and the bottom line for the entire solve. |
 | 5. Weighted RPCA shrinks each singular value differently | Amir | 0:29 | Contrast a fixed-weight step with the outer iteration. |
 | 6. From a magnitude decomposition back to sound | Olesia | 0:32 | Follow the magnitude and complex phase along their two paths. |
-| 7. Separation quality varied across recordings | Olesia | 0:34 | Explain the two-track DSD100 smoke check vs six MUSDB18 clips; read ↑/↓ as better/worse. |
+| 7. MUSDB18: separation quality on held-out clips | Olesia | 0:34 | Compare median gains and win counts for both sources. |
 | 8. Input scaling changed the time to stop | Amir | 0:37 | Read the time and stopping count together. |
 | 9. Live Audio Demonstration | Olesia | 0:35 | Play the two eight-second phone files at the same volume. |
 | 10. What did we learn beyond the original paper? | Kirill | 0:22 | Contrast the paper’s aim with our timing and recovery tests. |

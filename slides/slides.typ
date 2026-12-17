@@ -203,60 +203,40 @@
   )
 ]
 
-#slide(title: [Separation quality varied across recordings])[
-  #lead[Both tables show the change in SI-SDR (dB) relative to using the original mixture as the estimate for each source.]
-  #caption[↑ Positive: better than the mixture     •     0 dB: no change     •     ↓ Negative: worse than the mixture]
-  #v(8pt)
-  #split(
-    [
-      #head[DSD100: check the pipeline]
-      #v(4pt)
-      #caption[Our subset has two validation tracks and two reserved for testing. We checked both validation tracks separately.]
-      #v(6pt)
-      #data-table(
-        (1fr, auto, auto),
-        [*Track*],
-        [*Vocals*],
-        [*Accomp.*],
-        [055],
-        [↑ +3.581],
-        [↑ +2.716],
-        [081],
-        [↑ +0.038],
-        [↓ −1.804],
-      )
-      #v(6pt)
-      On 055 both estimates improved. On 081 the vocal score barely changed.
-    ],
-    [
-      #head[MUSDB18: compare four settings]
-      #v(4pt)
-      #caption[We ran each setting on the same six unseen clips (6 s each). Each row shows the median across those clips.]
-      #v(6pt)
-      #data-table(
-        (1fr, auto, auto),
-        [*Norm / row scaling*],
-        [*Vocals*],
-        [*Accomp.*],
-        [Frobenius / none],
-        [↓ −0.451],
-        [↓ −3.005],
-        [Frobenius / clipped],
-        [↓ −0.498],
-        [↓ −2.924],
-        [RMS / none],
-        [↓ −0.451],
-        [↓ −3.005],
-        [RMS / clipped],
-        [↓ −0.498],
-        [↓ −2.925],
-      )
-      #v(6pt)
-
-    ],
+#slide(title: [MUSDB18: separation quality on held-out clips])[
+  #caption[6 test clips × 6 seconds each · Classical RPCA · Full SVD · Median scores in dB]
+  #v(18pt)
+  #set text(size: 23pt)
+  #table(
+    columns: (1.25fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr),
+    align: center + horizon,
+    inset: (x: 4pt, y: 13pt),
+    stroke: none,
+    fill: (x, y) => if y == 0 { skoltech-blue } else if y == 1 {
+      tint
+    } else if calc.even(y) { rgb("#f6f7fa") },
+    table.cell(colspan: 2, text(fill: white, weight: "bold")[Preprocessing]),
+    table.cell(colspan: 3, text(fill: white, weight: "bold")[Vocals]),
+    table.cell(colspan: 3, text(fill: white, weight: "bold")[Accompaniment]),
+    [*Norm*],
+    [*Rows*],
+    [*SI-SDR ↑*],
+    [*Gain ↑*],
+    [*Wins ↑*],
+    [*SI-SDR ↑*],
+    [*Gain ↑*],
+    [*Wins ↑*],
+    table.vline(x: 2, stroke: 1pt + white),
+    table.vline(x: 5, stroke: 1pt + white),
+    [Frobenius], [None], [−8.214], [−0.451], [1/6], [5.075], [−3.005], [1/6],
+    [Frobenius], [Clipped], [−8.190], [−0.498], [2/6], [5.272], [−2.924], [1/6],
+    [RMS], [None], [−8.214], [−0.451], [1/6], [5.075], [−3.005], [1/6],
+    [RMS], [Clipped], [−8.190], [−0.498], [2/6], [5.272], [−2.925], [1/6],
   )
   #v(6pt)
-  #result-line[On MUSDB18, both medians were below zero in every setting.]
+  #caption[*Gain:* median SI-SDR change vs. mixture.   *Wins:* clips with positive gain.]
+  #v(14pt)
+  #result-line[No setting improved the median for either source. Vocals improved on at most 2 of 6 clips.]
 ]
 
 #slide(title: [Input scaling changed the time to stop])[
