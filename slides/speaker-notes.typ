@@ -137,7 +137,7 @@
 
 #note(
   [7],
-  [From one recording to two audio tracks],
+  [Separation pipeline: one recording to two tracks],
   [Olesia],
   [0:16 target · 2:56–3:12 on the clock],
   27,

@@ -206,7 +206,7 @@
   )
 ]
 
-#slide(title: [From one recording to two audio tracks])[
+#slide(title: [Separation pipeline: one recording to two tracks])[
   #let node(label, detail, strong: false) = block(
     width: 100%,
     height: 110pt,
