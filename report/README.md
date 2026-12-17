@@ -1,12 +1,13 @@
-# Report — Typst starter
+# Report — Singing Voice Separation via Robust PCA
 
 **Singing Voice Separation via Robust Principal Component Analysis.**
 
-This directory is a reusable course-report starter built on the Typst port of
-the Skoltech thesis template (`skthesis.typ`). The report is written in
-English; the bundled CMU Serif fonts also include Cyrillic coverage. All
-experimental numbers and conclusions are intentionally absent and marked `TODO`
-or in red placeholder boxes.
+This directory contains the compiled-source course report built on the Typst
+port of the Skoltech thesis template (`skthesis.typ`). The report is written in
+English; the bundled CMU Serif fonts also include Cyrillic coverage. It reports
+verified results from the repository experiments, including the synthetic
+RPCA/SVD studies, DSD100 validation smoke test, held-out MUSDB18 BENCH-01
+benchmark, limitations, and the bounded Lean 4 audit.
 
 ## Files
 
@@ -99,7 +100,7 @@ typst compile --font-path report/fonts report/main.typ report/main.pdf
 The `--font-path fonts` flag is required because the template uses the bundled
 CMU Serif family. Without it Typst may report `unknown font family: cmu serif`.
 
-Current checked build: Typst 0.15.1, exit code 0, 25 pages, no diagnostics.
+Current checked build: Typst 0.15.1, exit code 0, 22 pages, no diagnostics.
 
 Windows PowerShell uses the same arguments:
 
@@ -228,15 +229,14 @@ The audit rejects unfinished or trust-extending declarations, runs
 the explicit allowlist. CI is not configured yet, so do not add a CI badge or a
 broad “verified” claim. Keep formal statements synchronized with `main.typ`.
 
-## Typical edit workflow
+## Delivery workflow
 
-1. Replace the title-page placeholders in the `thesis.with(...)` block of
-   `main.typ` (`TODO: author name`, program, date, supervisor).
-2. Fill in the abstract and the introduction.
-3. Add real dataset, STFT, RPCA, and metric parameters in the experimental
-   setup. Do not invent values.
-4. Run the experiments, then replace the red `TODO` boxes and table cells with
-   actual results and figures.
-5. Update the Lean section when `proofs/` gains, changes, or loses a theorem;
+1. Keep table and figure numbers synchronized with the committed artifacts in
+   `experiments/`, `docs/`, and `experiments/registry.csv`.
+2. Update `main.typ` when a result artifact changes; do not invent values.
+3. Update the Lean section when `proofs/` gains, changes, or loses a theorem;
    keep the exact-model/floating-point boundary explicit.
-6. Compile before committing and confirm that `main.pdf` is not staged.
+4. Compile with Typst 0.15.1 before committing and confirm that `main.pdf` is
+   not staged (generated PDFs are ignored).
+5. Run `make english` and check that no placeholder or unresolved citation
+   warning remains.

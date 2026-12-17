@@ -38,7 +38,7 @@ gantt
     LEAN-04 Audit axioms sorry declarations and trusted code :backlog, 9, 2w
     section M6
     LEAN-05 Integrate Lean checks into CI and reproduction docs :backlog, 11, 1w
-    REPORT-01 Draft methods and experimental setup in report :backlog, 10, 1w
+    REPORT-01 Draft methods and experimental setup in report :done, 10, 1w
     SLIDES-01 Draft results-oriented presentation :done, 10, 2w
     REPRO-01 Create clean reproduction command and audit :backlog, 11, 1w
     REVIEW-01 Cross-review code report slides Lean proofs and results :backlog, 11, 1w

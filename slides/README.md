@@ -8,6 +8,9 @@ From `slides/` run the following command with Typst 0.15.1. It compiles **defens
 typst compile --font-path fonts defense.typ defense.pdf
 ```
 
+From the repository root, `make slides` compiles `slides/defense.typ` to
+`slides/defense.pdf` with the bundled fonts.
+
 ## Six-minute defense slot
 
 Target **5:30**, including two eight-second excerpts and speaker changes. Stop on slide 11. Slides 12–14 cover SVT diagnostics, the equivalent RMS tolerance and references.
