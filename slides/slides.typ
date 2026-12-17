@@ -203,40 +203,32 @@
   )
 ]
 
-#slide(title: [MUSDB18: separation quality on held-out clips])[
-  #caption[6 test clips × 6 seconds each · Classical RPCA · Full SVD · Median scores in dB]
-  #v(18pt)
-  #set text(size: 23pt)
+#slide(title: [Did separation improve the sound estimates?])[
+  #result-line[Across 8 recordings, separation improved vocals on *3* and accompaniment on *2*.]
+  #v(10pt)
+  #set text(size: 24pt)
   #table(
-    columns: (1.25fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr, 1fr),
-    align: center + horizon,
-    inset: (x: 4pt, y: 13pt),
-    stroke: none,
-    fill: (x, y) => if y == 0 { skoltech-blue } else if y == 1 {
-      tint
-    } else if calc.even(y) { rgb("#f6f7fa") },
-    table.cell(colspan: 2, text(fill: white, weight: "bold")[Preprocessing]),
+    columns: (2.4fr, 1fr, 1fr, 0.8fr, 1fr, 1fr, 0.8fr),
+    align: center + horizon, inset: (x: 4pt, y: 12pt), stroke: none,
+    fill: (x,y) => if y == 0 { skoltech-blue } else if y == 1 or y == 4 { tint },
+    text(fill: white, weight: "bold")[Median scores (dB)],
     table.cell(colspan: 3, text(fill: white, weight: "bold")[Vocals]),
     table.cell(colspan: 3, text(fill: white, weight: "bold")[Accompaniment]),
-    [*Norm*],
-    [*Rows*],
-    [*SI-SDR ↑*],
-    [*Gain ↑*],
-    [*Wins ↑*],
-    [*SI-SDR ↑*],
-    [*Gain ↑*],
-    [*Wins ↑*],
-    table.vline(x: 2, stroke: 1pt + white),
-    table.vline(x: 5, stroke: 1pt + white),
-    [Frobenius], [None], [−8.214], [−0.451], [1/6], [5.075], [−3.005], [1/6],
-    [Frobenius], [Clipped], [−8.190], [−0.498], [2/6], [5.272], [−2.924], [1/6],
-    [RMS], [None], [−8.214], [−0.451], [1/6], [5.075], [−3.005], [1/6],
-    [RMS], [Clipped], [−8.190], [−0.498], [2/6], [5.272], [−2.925], [1/6],
+    [*Sample*], [*SI-SDR ↑*], [*Gain ↑*], [*Wins ↑*], [*SI-SDR ↑*], [*Gain ↑*], [*Wins ↑*],
+    table.vline(x: 1, stroke: 2pt + white), table.vline(x: 4, stroke: 2pt + white),
+    [DSD100 validation], [−1.17], [+1.81], [2/2], [3.40], [+0.46], [1/2],
+    [MUSDB18 test], [−8.21], [−0.45], [1/6], [5.07], [−3.00], [1/6],
+    [*Combined sample*], [*−6.98*], [*−0.10*], [*3/8*], [*4.84*], [*−2.05*], [*2/8*],
   )
-  #v(6pt)
-  #caption[*Gain:* median SI-SDR change vs. mixture.   *Wins:* clips with positive gain.]
-  #v(14pt)
-  #result-line[No setting improved the median for either source. Vocals improved on at most 2 of 6 clips.]
+  #v(10pt)
+  #block(width: 100%, fill: tint, inset: 14pt)[
+    #grid(columns: (auto, 1fr), column-gutter: 22pt, row-gutter: 10pt,
+      head[SI-SDR], [How closely the estimate matches the isolated source, ignoring overall volume.],
+      head[Gain], [Change in SI-SDR from the original mix to the estimate. Positive means better.],
+      head[Wins], [Number of recordings with positive gain out of all recordings in that row.])
+  ]
+  #v(8pt)
+  #block(width: 89%)[*Descriptive only:* 2 unscaled validation tracks and 6 test clips (Frobenius baseline). Different preprocessing; each recording counts once.]
 ]
 
 #slide(title: [Input scaling changed the time to stop])[

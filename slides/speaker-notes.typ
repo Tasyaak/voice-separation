@@ -137,12 +137,12 @@
 
 #note(
   [7],
-  [MUSDB18: separation quality on held-out clips],
+  [Did separation improve the sound estimates?],
   [Olesia],
   [0:34 target · 3:12–3:46 on the clock],
   50,
-  [Point to vocal wins, then both gain columns. Hand over to Amir.],
-  [We tested four settings on the same six clips. With row scaling, vocals improved on two clips instead of one. The backing improved on just one clip in every setting. Neither source improved at the median. Did changing the settings at least save time? Amir will show us the timings.],
+  [Point to the combined row, then the test row. Hand over to Amir.],
+  [We counted each individual recording once. The score measures how closely the estimate matches the isolated source. A win means it beat the original mixture. Across eight recordings, vocals won three times and backing twice. Only the six test clips were used to compare settings. Amir will show the timings.],
 )
 
 #note(
@@ -252,7 +252,7 @@
   [“Weights let strong modes shrink less. Poor settings can send even a constant matrix into the sparse part. Olesia will show the audio pipeline.”],
 
   [Olesia, 6–7],
-  [“The two masks share the mixture phase. Their outputs add up, but quality varies. Vocals improved on at most two of six clips. Both held-out medians were negative. Amir compared the runtimes.”],
+  [“The two masks share the mixture phase. Their outputs add up, but quality varies. Vocals improved on three of eight recordings. Both held-out medians were negative. Amir compared the runtimes.”],
 
   [Amir, 8],
   [“Five baselines hit the cap. RMS changes the stopping scale and row scaling changes the objective. Here is one listening example.”],
