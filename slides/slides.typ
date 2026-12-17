@@ -262,11 +262,11 @@
   #lead[*MUSDB18 test:* 6 unseen clips, 6 seconds each · Classical RPCA · Full SVD · Soft masks]
   #v(6pt)
   // BENCH-01 summary.json: per-source medians, same configuration order as the timing slide.
-  #set text(size: 23pt)
+  #set text(size: 22pt)
   #table(
     columns: (1fr, 1.65fr, 1fr, 1fr, 1fr, 1fr, 1.25fr, 1fr),
     align: (x, y) => if x < 2 { left + horizon } else { right + horizon },
-    inset: (x: 9pt, y: 8pt), stroke: none,
+    inset: (x: 9pt, y: 6pt), stroke: none,
     fill: (x, y) => if y == 0 or x == 7 { tint } else if y >= 5 { rgb("#f5f6fa") },
     [*Source*], [*Setting*], [*SDR ↑*], [*SIR ↑*], [*SAR ↑*], [*NSDR ↑*], [*SI-SDR ↑*], [*Gain ↑*],
     table.cell(rowspan: 4, [*Vocals*]), [base], [−7.842], [−7.032], [7.044], [−0.335], [−8.214], [*−0.451*],
@@ -278,9 +278,9 @@
     [rms_base], [5.655], [8.817], [9.306], [−2.728], [5.075], [*−3.005*],
     [rms_clipped], [5.826], [8.760], [9.715], [−2.521], [5.272], [*−2.925*],
   )
-  #v(6pt)
-  *Medians in dB.* Gain is the change in SI-SDR over the original mixture. Higher is better.
-  #v(10pt)
+  #v(4pt)
+  #block(width: 100%, text(size: 18pt, fill: muted)[*Medians in dB, higher is better.* *SDR*: overall quality · *SIR*: little leakage from the other source · *SAR*: few processing artifacts · *NSDR*: change in SDR over the original mixture · *SI-SDR*: SDR that ignores volume · *Gain*: change in SI-SDR over the original mixture.])
+  #v(8pt)
   #result-line[All four settings had negative median gains for both vocals and backing.]
 ]
 
