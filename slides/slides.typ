@@ -124,7 +124,9 @@
       #block(fill: tint, width: 100%, inset: 14pt)[
         *Example: threshold = 3*
         #v(6pt)
-        #align(center)[#text(size: 32pt, fill: skoltech-blue)[$ (8, 5, 3, 2) arrow.r (5, 2, 0, 0) $]]
+        #align(center)[#text(size: 32pt, fill: skoltech-blue)[$
+          (8, 5, 3, 2) arrow.r (5, 2, 0, 0)
+        $]]
       ]
       Only two patterns remain. We use them to rebuild $L$.
     ],
@@ -213,26 +215,54 @@
   #set text(size: 24pt)
   #table(
     columns: (2.4fr, 1fr, 1fr, 0.8fr, 1fr, 1fr, 0.8fr),
-    align: center + horizon, inset: (x: 4pt, y: 12pt), stroke: none,
-    fill: (x,y) => if y == 0 { skoltech-blue } else if y == 1 or y == 4 { tint },
+    align: center + horizon,
+    inset: (x: 4pt, y: 12pt),
+    stroke: none,
+    fill: (x, y) => if y == 0 { skoltech-blue } else if y == 1 or y == 4 {
+      tint
+    },
     text(fill: white, weight: "bold")[Median scores (dB)],
     table.cell(colspan: 3, text(fill: white, weight: "bold")[Vocals]),
     table.cell(colspan: 3, text(fill: white, weight: "bold")[Accompaniment]),
-    [*Sample*], [*SI-SDR ↑*], [*Gain ↑*], [*Wins ↑*], [*SI-SDR ↑*], [*Gain ↑*], [*Wins ↑*],
-    table.vline(x: 1, stroke: 2pt + white), table.vline(x: 4, stroke: 2pt + white),
+    [*Sample*],
+    [*SI-SDR ↑*],
+    [*Gain ↑*],
+    [*Wins ↑*],
+    [*SI-SDR ↑*],
+    [*Gain ↑*],
+    [*Wins ↑*],
+    table.vline(x: 1, stroke: 2pt + white),
+    table.vline(x: 4, stroke: 2pt + white),
     [DSD100 validation], [−1.17], [+1.81], [2/2], [3.40], [+0.46], [1/2],
     [MUSDB18 test], [−8.21], [−0.45], [1/6], [5.07], [−3.00], [1/6],
-    [*Combined sample*], [*−6.98*], [*−0.10*], [*3/8*], [*4.84*], [*−2.05*], [*2/8*],
+    [*Combined sample*],
+    [*−6.98*],
+    [*−0.10*],
+    [*3/8*],
+    [*4.84*],
+    [*−2.05*],
+    [*2/8*],
   )
   #v(10pt)
   #block(width: 100%, fill: tint, inset: 14pt)[
-    #grid(columns: (auto, 1fr), column-gutter: 22pt, row-gutter: 10pt,
-      head[SI-SDR], [How closely the estimate matches the isolated source, ignoring overall volume.],
-      head[Gain], [Change in SI-SDR from the original mix to the estimate. Positive means better.],
-      head[Wins], [Number of recordings with positive gain out of all recordings in that row.])
+    #grid(
+      columns: (auto, 1fr),
+      column-gutter: 22pt,
+      row-gutter: 10pt,
+      head[SI-SDR],
+      [How closely the estimate matches the isolated source, ignoring overall volume.],
+
+      head[Gain],
+      [Change in SI-SDR from the original mix to the estimate. Positive means better.],
+
+      head[Wins],
+      [Number of recordings with positive gain out of all recordings in that row.],
+    )
   ]
   #v(8pt)
-  #block(width: 89%)[*Descriptive only:* 2 unscaled validation tracks and 6 test clips (Frobenius baseline). Different preprocessing; each recording counts once.]
+  #block(
+    width: 89%,
+  )[*Descriptive only:* 2 unscaled validation tracks and 6 test clips (Frobenius baseline). Different preprocessing; each recording counts once.]
 ]
 
 #slide(title: [Input scaling changed the time to stop])[
