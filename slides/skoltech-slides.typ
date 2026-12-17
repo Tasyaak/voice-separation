@@ -49,9 +49,9 @@
 
 // ----------------------------------------------------------------- fonts ---
 // Arial replacement: Liberation Sans is metric-compatible with Arial.
-// TeX Gyre Heros / Arial are listed as graceful fallbacks.
+// All four Liberation Sans faces are bundled in fonts/.
 
-#let font-sans = ("Liberation Sans", "TeX Gyre Heros")
+#let font-sans = "Liberation Sans"
 #let font-mono = ("Liberation Mono", "DejaVu Sans Mono")
 
 // ---------------------------------------------------------------- assets ---
