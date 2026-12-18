@@ -36,7 +36,7 @@ result-*
 # Typst build products
 /report/*.pdf
 /report/.typst-cache/
-/slides/*.pdf
+# /slides/*.pdf
 /slides/.typst-cache/
 
 # Secrets
